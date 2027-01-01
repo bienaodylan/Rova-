@@ -127,7 +127,7 @@ export function PaymentMethodModal({
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       isSelected
-                        ? 'bg-[var(--rova-ink)] text-white'
+                        ? 'bg-[var(--rova-accent)] text-white'
                         : 'bg-[var(--rova-surface)] text-[var(--rova-ink)]'
                     }`}
                   >

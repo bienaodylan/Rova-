@@ -256,7 +256,7 @@ export function RovaAccountView({
             <button
               type="button"
               onClick={() => void signInWithApple().catch(() => {})}
-              className="min-h-[40px] inline-flex items-center gap-2 px-5 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-2 px-5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
             >
               <AppleLogo className="w-3.5 h-3.5" />
               <span>Apple</span>
@@ -277,7 +277,7 @@ export function RovaAccountView({
                 className="w-11 h-11 rounded-full object-cover border border-[var(--rova-border)] shrink-0"
               />
             ) : (
-              <div className="w-11 h-11 rounded-full bg-[var(--rova-ink)] text-white font-display text-sm font-bold flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-full bg-[var(--rova-accent)] text-white font-display text-sm font-bold flex items-center justify-center shrink-0">
                 {initials}
               </div>
             )}
@@ -399,7 +399,7 @@ export function RovaAccountView({
                     className="w-14 h-14 rounded-full object-cover border border-[var(--rova-border)] shrink-0"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-full bg-[var(--rova-ink)] text-white font-display text-lg font-bold flex items-center justify-center shrink-0">
+                  <div className="w-14 h-14 rounded-full bg-[var(--rova-accent)] text-white font-display text-lg font-bold flex items-center justify-center shrink-0">
                     {initials}
                   </div>
                 )}
@@ -444,7 +444,7 @@ export function RovaAccountView({
                   <button
                     type="button"
                     onClick={() => void signInWithApple().catch(() => {})}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
                   >
                     <AppleLogo className="w-3.5 h-3.5" />
                     <span>Apple</span>

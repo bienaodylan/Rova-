@@ -1048,7 +1048,7 @@ export function OperationsCenter({
                 type="button"
                 onClick={() => setSection(item.id)}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors ${
-                  active ? 'bg-neutral-950 text-white font-medium' : 'text-neutral-700 hover:bg-neutral-100'
+                  active ? 'bg-[var(--rova-accent)] text-white font-medium' : 'text-neutral-700 hover:bg-neutral-100'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -1058,7 +1058,7 @@ export function OperationsCenter({
                 {item.badge && item.badge > 0 ? (
                   <span
                     className={`font-mono text-[11px] px-2 py-0.5 rounded-full tabular-nums ${
-                      active ? 'bg-white text-neutral-950' : 'bg-neutral-950 text-white'
+                      active ? 'bg-white text-neutral-950' : 'bg-[var(--rova-accent)] text-white'
                     }`}
                   >
                     {item.badge}
@@ -1092,7 +1092,7 @@ export function OperationsCenter({
               <button
                 type="button"
                 onClick={onRequestSignIn}
-                className="px-3 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                className="px-3 py-1.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
               >
                 {t('Connexion', 'Sign in')}
               </button>
@@ -1129,7 +1129,7 @@ export function OperationsCenter({
                 onClick={() => setSection(item.id)}
                 className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                   section === item.id
-                    ? 'bg-neutral-950 text-white border-neutral-950'
+                    ? 'bg-[var(--rova-accent)] text-white border-neutral-950'
                     : 'bg-white text-neutral-700 border-neutral-200'
                 }`}
               >
@@ -1150,7 +1150,7 @@ export function OperationsCenter({
             <button
               type="button"
               onClick={onRequestSignIn}
-              className="px-4 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-[var(--rova-ink-hover)]"
+              className="px-4 py-1.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium hover:bg-[var(--rova-accent-hover)]"
             >
               {t('Connexion Admin Google', 'Admin Google Sign-In')}
             </button>
@@ -1158,7 +1158,7 @@ export function OperationsCenter({
         )}
 
         {statusBanner && (
-          <div className="bg-neutral-950 text-white px-4 sm:px-6 py-2.5 text-xs flex items-center justify-between">
+          <div className="bg-[var(--rova-accent)] text-white px-4 sm:px-6 py-2.5 text-xs flex items-center justify-between">
             <span>{statusBanner}</span>
             <button type="button" onClick={() => setStatusBanner(null)} className="text-neutral-400 hover:text-white">
               <X className="w-3.5 h-3.5" />
@@ -1211,7 +1211,7 @@ export function OperationsCenter({
                   type="button"
                   disabled={reconciling}
                   onClick={() => void handleRunReconciliation()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-950 hover:bg-red-600 text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--rova-accent)] hover:bg-red-600 text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${reconciling ? 'animate-spin' : ''}`} />
                   <span>
@@ -1295,7 +1295,7 @@ export function OperationsCenter({
                   onClick={() => setDispatchTab('deliveries')}
                   className={`px-4 py-2 rounded-full text-xs font-medium border ${
                     dispatchTab === 'deliveries'
-                      ? 'bg-neutral-950 text-white border-neutral-950'
+                      ? 'bg-[var(--rova-accent)] text-white border-neutral-950'
                       : 'bg-white text-neutral-700 border-neutral-300'
                   }`}
                 >
@@ -1306,7 +1306,7 @@ export function OperationsCenter({
                   onClick={() => setDispatchTab('reservations')}
                   className={`px-4 py-2 rounded-full text-xs font-medium border ${
                     dispatchTab === 'reservations'
-                      ? 'bg-neutral-950 text-white border-neutral-950'
+                      ? 'bg-[var(--rova-accent)] text-white border-neutral-950'
                       : 'bg-white text-neutral-700 border-neutral-300'
                   }`}
                 >
@@ -1376,7 +1376,7 @@ export function OperationsCenter({
                               type="button"
                               disabled={busyId === del.id}
                               onClick={() => handleAssignDeliveryDriver(del)}
-                              className="px-4 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                              className="px-4 py-1.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                             >
                               {t('Assigner', 'Assign')}
                             </button>
@@ -1446,7 +1446,7 @@ export function OperationsCenter({
                             onClick={() => setResFilter(ft.id)}
                             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                               resFilter === ft.id
-                                ? 'bg-neutral-950 text-white border-neutral-950'
+                                ? 'bg-[var(--rova-accent)] text-white border-neutral-950'
                                 : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-400'
                             }`}
                           >
@@ -1538,7 +1538,7 @@ export function OperationsCenter({
                                 type="button"
                                 disabled={busyId === res.id || res.status === 'cancelled' || res.status === 'completed'}
                                 onClick={() => void handleAssignReservationDriver(res)}
-                                className="px-3.5 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium disabled:opacity-40"
+                                className="px-3.5 py-1.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium disabled:opacity-40"
                               >
                                 {t('Affecter (anti-conflit)', 'Assign (conflict-safe)')}
                               </button>
@@ -1549,7 +1549,7 @@ export function OperationsCenter({
                                   type="button"
                                   disabled={busyId === res.id}
                                   onClick={() => handleUpdateReservation(res, 'confirmed')}
-                                  className="px-4 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                                  className="px-4 py-1.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                                 >
                                   {t('Confirmer', 'Approve')}
                                 </button>
@@ -1596,7 +1596,7 @@ export function OperationsCenter({
                     onClick={() => setDriverFilter(f)}
                     className={`px-4 py-1.5 rounded-full text-xs font-medium border ${
                       driverFilter === f
-                        ? 'bg-neutral-950 text-white border-neutral-950'
+                        ? 'bg-[var(--rova-accent)] text-white border-neutral-950'
                         : 'bg-white text-neutral-700 border-neutral-300'
                     }`}
                   >
@@ -1648,7 +1648,7 @@ export function OperationsCenter({
                           <button
                             type="button"
                             onClick={() => handleDriverApproval(drv, 'approved')}
-                            className="px-4 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                            className="px-4 py-1.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                           >
                             {t('Valider', 'Approve')}
                           </button>
@@ -1683,7 +1683,7 @@ export function OperationsCenter({
                 <button
                   type="button"
                   onClick={() => setShowVehicleForm((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {t('Ajouter un véhicule', 'Register vehicle')}
@@ -1741,7 +1741,7 @@ export function OperationsCenter({
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                      className="px-5 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                     >
                       {t('Enregistrer', 'Save')}
                     </button>
@@ -1814,7 +1814,7 @@ export function OperationsCenter({
                 <button
                   type="button"
                   onClick={() => setShowEquipForm((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {t('Ajouter un article', 'Add stock item')}
@@ -1864,7 +1864,7 @@ export function OperationsCenter({
                     />
                   </div>
                   <div className="flex justify-end">
-                    <button type="submit" className="px-5 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium">
+                    <button type="submit" className="px-5 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium">
                       {t('Ajouter au stock', 'Add to stock')}
                     </button>
                   </div>
@@ -1938,7 +1938,7 @@ export function OperationsCenter({
                   />
                   <button
                     type="submit"
-                    className="w-full py-2.5 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                    className="w-full py-2.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                   >
                     {t('Attribuer', 'Assign')}
                   </button>
@@ -1956,7 +1956,7 @@ export function OperationsCenter({
                         <button
                           type="button"
                           onClick={() => handleReturnEquipment(a)}
-                          className="min-h-[36px] px-4 py-2 rounded-full border border-neutral-300 font-semibold text-neutral-700 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white transition-colors"
+                          className="min-h-[36px] px-4 py-2 rounded-full border border-neutral-300 font-semibold text-neutral-700 hover:border-neutral-950 hover:bg-[var(--rova-accent)] hover:text-white transition-colors"
                         >
                           {t('Marquer restitué', 'Mark returned')}
                         </button>
@@ -1980,7 +1980,7 @@ export function OperationsCenter({
                 <button
                   type="button"
                   onClick={() => setShowPartnerForm((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {t('Nouveau partenaire', 'Add partner')}
@@ -2047,7 +2047,7 @@ export function OperationsCenter({
                     />
                   </div>
                   <div className="flex justify-end">
-                    <button type="submit" className="px-5 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium">
+                    <button type="submit" className="px-5 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium">
                       {t('Enregistrer', 'Save')}
                     </button>
                   </div>
@@ -2073,7 +2073,7 @@ export function OperationsCenter({
                           <button
                             type="button"
                             onClick={() => handleUpdatePartnerStatus(pt, 'active')}
-                            className="px-3.5 py-1.5 rounded-full bg-neutral-950 text-white"
+                            className="px-3.5 py-1.5 rounded-full bg-[var(--rova-accent)] text-white"
                           >
                             {t('Activer', 'Activate')}
                           </button>
@@ -2122,7 +2122,7 @@ export function OperationsCenter({
                       setEditingRuleId(null);
                       setShowPricingForm((v) => !v);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     {t('Nouvelle règle', 'New rule')}
@@ -2174,7 +2174,7 @@ export function OperationsCenter({
                     />
                   </div>
                   <div className="flex justify-end">
-                    <button type="submit" className="px-5 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium">
+                    <button type="submit" className="px-5 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium">
                       {t('Enregistrer la règle', 'Save rule')}
                     </button>
                   </div>
@@ -2244,7 +2244,7 @@ export function OperationsCenter({
                     onClick={() => setGovTab(tb.id as typeof govTab)}
                     className={`px-4 py-2 rounded-full text-xs font-medium border ${
                       govTab === tb.id
-                        ? 'bg-neutral-950 text-white border-neutral-950'
+                        ? 'bg-[var(--rova-accent)] text-white border-neutral-950'
                         : 'bg-white text-neutral-700 border-neutral-300'
                     }`}
                   >
@@ -2340,7 +2340,7 @@ export function OperationsCenter({
                             <button
                               type="button"
                               onClick={() => handleUpdateIncident(inc, 'resolved')}
-                              className="px-4 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium"
+                              className="px-4 py-1.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium"
                             >
                               {t('Résoudre', 'Resolve')}
                             </button>

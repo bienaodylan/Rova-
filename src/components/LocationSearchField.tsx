@@ -215,7 +215,7 @@ export function LocationSearchField({
             onClick={openPicker}
             aria-label={t('Choisir sur la carte', 'Choose location on map')}
             title={t('Choisir sur la carte', 'Choose on map')}
-            className="mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--rova-ink)] text-white transition hover:bg-[var(--rova-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--rova-accent)] focus:ring-offset-2 cursor-pointer"
+            className="mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--rova-accent)] text-white transition hover:bg-[var(--rova-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--rova-accent)] focus:ring-offset-2 cursor-pointer"
           >
             <MapIcon className="h-4 w-4" />
           </button>

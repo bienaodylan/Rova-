@@ -303,7 +303,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
         type="button"
         onClick={() => setLang('fr')}
         className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-          lang === 'fr' ? 'bg-neutral-950 text-white shadow-xs' : 'text-neutral-600 hover:text-neutral-950'
+          lang === 'fr' ? 'bg-[var(--rova-accent)] text-white shadow-xs' : 'text-neutral-600 hover:text-neutral-950'
         }`}
       >
         Français
@@ -312,7 +312,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
         type="button"
         onClick={() => setLang('en')}
         className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-          lang === 'en' ? 'bg-neutral-950 text-white shadow-xs' : 'text-neutral-600 hover:text-neutral-950'
+          lang === 'en' ? 'bg-[var(--rova-accent)] text-white shadow-xs' : 'text-neutral-600 hover:text-neutral-950'
         }`}
       >
         English

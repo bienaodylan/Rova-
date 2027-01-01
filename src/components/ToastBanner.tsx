@@ -29,7 +29,7 @@ export function ToastBanner({ toast, onDismiss }: ToastBannerProps) {
             className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium ${
               toast.kind === 'error'
                 ? 'bg-red-950 text-white border-red-800'
-                : 'bg-neutral-950 text-white border-neutral-800'
+                : 'bg-[var(--rova-accent)] text-white border-neutral-800'
             }`}
           >
             {toast.kind === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}

@@ -177,7 +177,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
         <button
           type="button"
           onClick={() => void requestSignIn()}
-          className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
+          className="px-5 py-2.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
         >
           {t('Se connecter', 'Sign in')}
         </button>
@@ -203,7 +203,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700">
-          <span className="w-1.5 h-1.5 rounded-full bg-neutral-950" aria-hidden="true" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--rova-accent)]" aria-hidden="true" />
           {getRoleDisplayLabel(profile?.role, lang)}
         </span>
       </div>
@@ -218,7 +218,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
             className="w-14 h-14 rounded-full object-cover border border-neutral-200 shrink-0"
           />
         ) : (
-          <div className="w-14 h-14 rounded-full bg-neutral-950 text-white font-display text-lg font-bold flex items-center justify-center shrink-0">
+          <div className="w-14 h-14 rounded-full bg-[var(--rova-accent)] text-white font-display text-lg font-bold flex items-center justify-center shrink-0">
             {initials}
           </div>
         )}
@@ -351,7 +351,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] disabled:opacity-40 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] disabled:opacity-40 transition-colors cursor-pointer"
           >
             {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
             <span>{t('Enregistrer les modifications', 'Save changes')}</span>
@@ -391,7 +391,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
                 <span className="inline-flex items-center gap-1.5 font-medium text-neutral-950">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      driverDoc.approvalStatus === 'approved' ? 'bg-neutral-950' : 'bg-red-600'
+                      driverDoc.approvalStatus === 'approved' ? 'bg-[var(--rova-accent)]' : 'bg-red-600'
                     }`}
                     aria-hidden="true"
                   />
@@ -466,7 +466,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
                   <button
                     type="submit"
                     disabled={savingDriver}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] disabled:opacity-40 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] disabled:opacity-40 transition-colors cursor-pointer"
                   >
                     {savingDriver && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>{t('Mettre à jour le dossier chauffeur', 'Update driver dossier')}</span>

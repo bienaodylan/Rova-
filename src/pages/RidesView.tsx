@@ -77,7 +77,7 @@ export function RidesView() {
                 <span className="mt-2 flex items-center gap-3">
                   <span className="min-w-0 flex-1 space-y-1.5 text-[15px] font-semibold">
                     <span className="flex items-center gap-2.5">
-                      <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[var(--rova-ink)] shrink-0" />
+                      <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[var(--rova-accent)] shrink-0" />
                       <span className="truncate">{ride.pickupAddress}</span>
                     </span>
                     <span className="flex items-center gap-2.5">

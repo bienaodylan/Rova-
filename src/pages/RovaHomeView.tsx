@@ -3,12 +3,9 @@ import { motion } from 'motion/react';
 import {
   ArrowRight,
   Bell,
-  Bookmark,
   CalendarClock,
   ChevronRight,
-  CreditCard,
-  HelpCircle,
-  MapPin,
+  Clock,
   RefreshCw,
   Search,
   User,
@@ -16,10 +13,9 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useRovaApp } from '../context/RovaAppContext';
-import { CarPicker } from '../components/CarPicker';
-import { saveCar } from '../lib/cars';
+import berline from '../assets/cars/berline.webp';
+import { loadRecentPlaces } from '../lib/recentPlaces';
 import { VehicleIllustration } from '../components/VehicleIllustration';
-import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { RovaWordmark } from '../components/RovaSplashScreen';
 import { BottomSheet } from '../components/BottomSheet';
 import { PrimaryTab } from '../components/InterfaceExplorerBar';
@@ -36,25 +32,23 @@ interface RovaHomeViewProps {
 
 export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
   const { firebaseUser, profile } = useAuth();
-  const { lang, t, region } = useLanguage();
+  const { lang, t } = useLanguage();
   const {
     loadingData,
     deliveries,
     activeDeliveries,
     upcomingReservations,
-    recipients,
     notifications,
     unreadNotifCount,
     openComposer,
     openShipmentDetail,
-    openSupportSheet,
     repeatDelivery,
     markAllNotificationsRead,
     requestSignIn,
   } = useRovaApp();
 
   const [notifsOpen, setNotifsOpen] = useState(false);
-  const { hidden: headerHidden, scrolled: headerScrolled } = useHideOnScroll();
+  const [places] = useState(() => loadRecentPlaces().slice(0, 3));
 
   const firstName = useMemo(() => {
     const raw = profile?.displayName || firebaseUser?.displayName || '';
@@ -72,169 +66,57 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 sm:pt-7 pb-10 space-y-7">
-      {/* ================================================================== */}
-      {/* 1. IDENTITÉ ROVIA & ACCÈS COMPTE                                   */}
-      {/* ================================================================== */}
-      <header
-        className={`sticky top-0 z-30 -mx-4 px-4 py-3 flex items-center justify-between gap-3 transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none sm:static sm:mx-0 sm:px-0 sm:py-0 sm:translate-y-0 sm:pointer-events-auto sm:bg-transparent sm:backdrop-blur-none sm:border-none ${
-          headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
-        } ${
-          headerScrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)]'
-            : 'bg-white border-b border-transparent'
-        }`}
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <RovaWordmark size="md" />
-          <span className="hidden sm:inline-flex items-center gap-1 text-xs text-[var(--rova-muted)] truncate">
-            <MapPin className="w-3.5 h-3.5 shrink-0 text-[var(--rova-muted)]" />
-            <span className="truncate">{region.city}</span>
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          {firebaseUser ? (
-            <>
-              <button
-                type="button"
-                onClick={openNotifs}
-                aria-label={t('Notifications', 'Notifications')}
-                className="relative min-w-[42px] min-h-[42px] rounded-full border border-[var(--rova-border)] hover:border-[var(--rova-ink)] bg-white flex items-center justify-center text-[var(--rova-ink)] transition-colors active:scale-[0.97] cursor-pointer"
-              >
-                <Bell className="w-4 h-4" />
-                {unreadNotifCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--rova-accent)] text-[var(--rova-on-accent)] font-mono text-[9px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
-                    {unreadNotifCount > 9 ? '9+' : unreadNotifCount}
-                  </span>
-                )}
+    <div className="pb-10">
+      {/* Aplat vert : logo, question, destination */}
+      <section aria-label={t('Commander une course', 'Book a ride')} className="bg-[var(--rova-accent)] text-white overflow-hidden">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 pt-[max(1rem,env(safe-area-inset-top))]">
+          <header className="flex items-center justify-between gap-3 min-h-[48px]">
+            <RovaWordmark size="lg" inverse />
+            {firebaseUser ? (
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={openNotifs} aria-label={t('Notifications', 'Notifications')} className="relative w-11 h-11 rounded-full bg-white/12 flex items-center justify-center cursor-pointer">
+                  <Bell className="w-5 h-5" />
+                  {unreadNotifCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[var(--rova-ink)] text-[10px] font-bold flex items-center justify-center tabular-nums">
+                      {unreadNotifCount > 9 ? '9+' : unreadNotifCount}
+                    </span>
+                  )}
+                </button>
+                <button type="button" onClick={() => onNavigateTab('account')} aria-label={t('Mon compte', 'My account')} className="w-11 h-11 rounded-full bg-white text-[var(--rova-ink)] font-display text-sm font-bold flex items-center justify-center cursor-pointer">
+                  {firstName ? firstName.charAt(0).toUpperCase() : <User className="w-5 h-5" />}
+                </button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => void requestSignIn()} className="min-h-[44px] px-4 rounded-full bg-white/12 text-sm font-semibold whitespace-nowrap cursor-pointer">
+                {t('Se connecter', 'Sign in')}
               </button>
-              <button
-                type="button"
-                onClick={() => onNavigateTab('account')}
-                aria-label={t('Mon compte', 'My account')}
-                className="min-w-[42px] min-h-[42px] rounded-full bg-[var(--rova-ink)] text-white font-display text-xs font-bold flex items-center justify-center hover:bg-[var(--rova-ink-hover)] transition-colors active:scale-[0.97] cursor-pointer"
-              >
-                {firstName ? firstName.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void requestSignIn()}
-              className="min-h-[42px] px-4 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors active:scale-[0.97] cursor-pointer whitespace-nowrap"
-            >
-              {t('Se connecter', 'Sign in')}
-            </button>
-          )}
-        </div>
-      </header>
+            )}
+          </header>
 
-      {/* ================================================================== */}
-      {/* 2 & 3. ACCUEIL DISCRET + TITRE ACTION + BARRE « OÙ LIVRER ? »      */}
-      {/* ================================================================== */}
-      <section aria-label={t('Commander une course', 'Book a ride')} className="space-y-4">
-        <div className="rounded-[28px] bg-[var(--rova-ink)] text-white p-5 sm:p-7 space-y-5">
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-white/75 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-white" />
-              {region.city}
-              {firstName ? ` · ${t('Bonjour', 'Hello')} ${firstName}` : ''}
-            </p>
-            <h1 className="font-display text-[32px] leading-[1.08] sm:text-[42px] font-bold tracking-tight">
-              {t('On vous emmène où ?', 'Where to?')}
-            </h1>
-          </div>
+          <h1 className="mt-9 font-display text-[46px] sm:text-[64px] leading-[1] font-extrabold tracking-[-0.03em] max-w-[9ch]">
+            {t('On vous emmène où ?', 'Where to?')}
+          </h1>
+
           <motion.button
             type="button"
             whileTap={{ scale: 0.985 }}
             onClick={() => openComposer('single')}
-            className="group w-full min-h-[60px] pl-5 pr-2.5 rounded-full bg-white text-[var(--rova-ink)] flex items-center justify-between gap-3 text-left cursor-pointer"
+            className="mt-7 w-full sm:max-w-xl min-h-[68px] pl-5 pr-3 rounded-[22px] bg-white text-[var(--rova-ink)] flex items-center gap-3.5 text-left cursor-pointer"
           >
-            <span className="font-display text-base font-bold truncate">
-              {t('Votre destination', 'Your destination')}
-            </span>
-            <span className="w-11 h-11 rounded-full bg-[var(--rova-accent)] text-[var(--rova-on-accent)] flex items-center justify-center shrink-0 group-hover:bg-[var(--rova-accent-hover)] transition-colors">
+            <Search className="w-6 h-6 shrink-0" />
+            <span className="font-display text-lg font-bold flex-1 truncate">{t('Votre destination', 'Your destination')}</span>
+            <span className="w-12 h-12 rounded-2xl bg-[var(--rova-accent)] text-white flex items-center justify-center shrink-0">
               <ArrowRight className="w-5 h-5" />
             </span>
           </motion.button>
-          <p className="text-[13px] leading-snug text-white/85">
-            {t('Prix annoncé avant de monter. Il ne dépasse jamais le maximum.', 'Price shown before you ride. Never above the maximum.')}
-          </p>
-        </div>
 
-        {/* Quick Saved Destinations Strip (1-tap launch to map booking) */}
-        {recipients.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5">
-            {recipients.slice(0, 5).map((rec) => (
-              <button
-                key={rec.id}
-                type="button"
-                onClick={() => openComposer('single', rec)}
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 rounded-full border border-[var(--rova-border)] bg-white hover:border-[var(--rova-ink)] text-xs font-medium text-[var(--rova-ink)] whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] cursor-pointer"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[var(--rova-accent-text)] shrink-0" />
-                <span className="max-w-[140px] truncate">{rec.name}</span>
-              </button>
-            ))}
+          <div className="mt-1 flex justify-end">
+            <img src={berline} alt="" width={720} height={342} className="w-[112%] max-w-[460px] h-auto -mr-16 -mb-3 shrink-0" />
           </div>
-        )}
-      </section>
-
-      {/* ================================================================== */}
-      {/* 4. SERVICES PRINCIPAUX — ILLUSTRATED 1-CLICK SERVICE CARDS         */}
-      {/* ================================================================== */}
-      <section aria-label={t('Nos voitures', 'Our cars')} className="space-y-3">
-        <div>
-          <h2 className="font-display text-lg font-bold text-[var(--rova-ink)]">{t('Une seule formule', 'One simple offer')}</h2>
-          <p className="text-sm text-[var(--rova-muted)] mt-0.5">
-            {t('Climatisation, 4 places, même prix pour chaque voiture.', 'Air-conditioned, 4 seats, same price for every car.')}
-          </p>
         </div>
-        <CarPicker
-          onSelect={(car) => {
-            saveCar(car);
-            openComposer('single');
-          }}
-        />
       </section>
 
-      {/* ================================================================== */}
-      {/* 5. ACTION DE PLANIFICATION SIMPLIFIÉE                              */}
-      {/* ================================================================== */}
-      <section aria-label={t('Planification', 'Scheduling')}>
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.985 }}
-          onClick={() => openComposer('scheduled')}
-          className="group w-full rounded-[26px] border border-[var(--rova-border)] hover:border-[var(--rova-ink)]/40 bg-white px-5 py-4 text-left flex items-center justify-between gap-4 transition-colors cursor-pointer min-h-[76px]"
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-[var(--rova-surface)] text-[var(--rova-ink)] flex items-center justify-center shrink-0">
-              <CalendarClock className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="font-display text-sm sm:text-base font-bold text-[var(--rova-ink)] truncate">
-                {t('Réserver à l’avance', 'Book ahead')}
-              </p>
-              <p className="text-xs text-[var(--rova-muted)] truncate mt-0.5">
-                {t(
-                  'Aéroport, rendez-vous',
-                  'Airport, appointments, early mornings'
-                )}
-              </p>
-            </div>
-          </div>
-          <span className="px-3.5 py-2 rounded-full bg-[var(--rova-surface)] group-hover:bg-[var(--rova-ink)] group-hover:text-white text-xs font-semibold text-[var(--rova-ink)] transition-colors shrink-0 inline-flex items-center gap-1 whitespace-nowrap">
-            <span>{t('Réserver', 'Book')}</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </span>
-        </motion.button>
-      </section>
-
-      {/* ================================================================== */}
-      {/* 6. EXPÉDITIONS EN COURS & ACTIVITÉS RÉCENTES                       */}
-      {/* ================================================================== */}
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 pt-7 space-y-8">
       {(loadingData || activeDeliveries.length > 0 || upcomingReservations.length > 0 || recentCompleted.length > 0) && (
         <section className="space-y-4">
           {loadingData && (
@@ -327,7 +209,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
                         <span className="hidden sm:inline font-mono text-xs font-semibold text-[var(--rova-ink)] tabular-nums">
                           {formatFare(del.quotedPrice)}
                         </span>
-                        <span className="px-4 py-2 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold whitespace-nowrap">
+                        <span className="px-4 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold whitespace-nowrap">
                           {t('Suivre', 'Track')}
                         </span>
                       </div>
@@ -435,7 +317,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
                     <button
                       type="button"
                       onClick={() => void repeatDelivery(del)}
-                      className="min-h-[36px] px-3.5 rounded-full bg-[var(--rova-surface)] hover:bg-[var(--rova-ink)] hover:text-white text-xs font-semibold text-[var(--rova-ink)] inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+                      className="min-h-[36px] px-3.5 rounded-full bg-[var(--rova-surface)] hover:bg-[var(--rova-accent)] hover:text-white text-xs font-semibold text-[var(--rova-ink)] inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>{t('Refaire', 'Repeat')}</span>
@@ -448,51 +330,54 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
         </section>
       )}
 
-      {/* ================================================================== */}
-      {/* 7. AUTRES FONCTIONNALITÉS SECONDAIRES                              */}
-      {/* ================================================================== */}
-      <section className="space-y-2.5">
-        <h2 className="text-xs font-medium text-[var(--rova-muted)]">
-          {t('Accès direct', 'Quick access')}
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          {[
-            {
-              label: t('Adresses', 'Addresses'),
-              icon: Bookmark,
-              onClick: () => onNavigateTab('account', 'addresses'),
-            },
-            {
-              label: t('Paiements', 'Payments'),
-              icon: CreditCard,
-              onClick: () => onNavigateTab('account', 'payments'),
-            },
-            {
-              label: t('Assistance', 'Support'),
-              icon: HelpCircle,
-              onClick: () => openSupportSheet(),
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={item.onClick}
-                className="min-h-[48px] px-4 py-3 rounded-2xl bg-[var(--rova-surface)]/80 hover:bg-[var(--rova-surface-2)] text-left flex items-center justify-between gap-2 transition-colors active:scale-[0.98] cursor-pointer"
-              >
-                <span className="inline-flex items-center gap-2.5 min-w-0">
-                  <Icon className="w-4 h-4 text-[var(--rova-ink)] shrink-0" />
-                  <span className="text-xs font-semibold text-[var(--rova-ink)] truncate">
-                    {item.label}
+        {places.length > 0 && (
+          <ul aria-label={t('Vos lieux', 'Your places')} className="divide-y divide-[var(--rova-border)] -mt-3">
+            {places.map((place) => (
+              <li key={place.address}>
+                <button type="button" onClick={() => openComposer('single', { id: place.address, ownerId: '', phone: '', name: place.address, address: place.address, lat: place.lat, lng: place.lng })} className="w-full min-h-[64px] flex items-center gap-4 text-left cursor-pointer">
+                  <Clock className="w-5 h-5 shrink-0 text-[var(--rova-accent-text)]" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-semibold truncate">{place.address}</span>
+                    {place.detail && <span className="block text-sm text-[var(--rova-muted)] truncate">{place.detail}</span>}
                   </span>
-                </span>
-                <ChevronRight className="w-3.5 h-3.5 text-[var(--rova-muted)] shrink-0" />
-              </button>
-            );
-          })}
-        </div>
-      </section>
+                  <ChevronRight className="w-5 h-5 shrink-0 text-[var(--rova-muted)]" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <section aria-label={t('Nos prix', 'Our prices')}>
+          <h2 className="font-display text-[26px] leading-tight font-extrabold tracking-tight">{t('Le petit prix, toujours.', 'Always the low price.')}</h2>
+          <dl className="mt-4 grid grid-cols-2 gap-x-5">
+            <div className="border-t-2 border-[var(--rova-accent)] pt-3">
+              <dd className="font-display text-[34px] leading-none font-extrabold tracking-tight tabular-nums">650 F</dd>
+              <dt className="mt-1.5 text-sm text-[var(--rova-muted)]">{t('au départ', 'to start')}</dt>
+            </div>
+            <div className="border-t-2 border-[var(--rova-accent)] pt-3">
+              <dd className="font-display text-[34px] leading-none font-extrabold tracking-tight tabular-nums">140 F</dd>
+              <dt className="mt-1.5 text-sm text-[var(--rova-muted)]">{t('par kilomètre', 'per kilometre')}</dt>
+            </div>
+          </dl>
+          <p className="mt-4 text-[15px] leading-relaxed">
+            {t('Une voiture propre et contrôlée. Le prix maximum est annoncé avant de monter.', 'A clean, checked car. The maximum price is shown before you ride.')}
+          </p>
+        </section>
+
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.985 }}
+          onClick={() => openComposer('scheduled')}
+          className="w-full min-h-[84px] rounded-[24px] bg-[var(--rova-accent-soft)] px-5 flex items-center gap-4 text-left cursor-pointer"
+        >
+          <CalendarClock className="w-7 h-7 shrink-0 text-[var(--rova-accent-text)]" />
+          <span className="flex-1 min-w-0">
+            <span className="block font-display text-lg font-bold">{t('Réserver à l’avance', 'Book ahead')}</span>
+            <span className="block text-sm text-[var(--rova-muted)]">{t('Aéroport, rendez-vous', 'Airport, appointments')}</span>
+          </span>
+          <ChevronRight className="w-5 h-5 shrink-0" />
+        </motion.button>
+      </div>
 
       {/* Notifications Bottom Sheet */}
       <BottomSheet

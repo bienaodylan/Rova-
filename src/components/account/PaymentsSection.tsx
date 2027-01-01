@@ -277,7 +277,7 @@ export function PaymentsSection() {
             <button
               type="button"
               onClick={() => copyReference(activeReceipt.reference)}
-              className="w-full min-h-[44px] rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
+              className="w-full min-h-[44px] rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>{t('Copier la référence du reçu', 'Copy receipt reference')}</span>

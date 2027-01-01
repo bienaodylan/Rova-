@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  /* Palette Rovia : noir et blanc, le rouge reste sur le point du logo */
-  --rova-ink: #171717;
+  /* Palette Rovia : vert lagune en aplat, textes noirs, fond blanc */
+  --rova-ink: #111111;
   --rova-ink-hover: #262626;
-  --rova-dot: #E52B32;
-  --rova-accent: #171717;
-  --rova-accent-hover: #333333;
-  --rova-accent-soft: #F3F3F3;
-  --rova-accent-text: #171717;
+  --rova-dot: #063B43;
+  --rova-accent: #063B43;
+  --rova-accent-hover: #0B4F59;
+  --rova-accent-soft: #E3EEEC;
+  --rova-accent-text: #063B43;
   --rova-on-accent: #FFFFFF;
   --rova-white: #FFFFFF;
-  --rova-surface: #F3F3F3;
-  --rova-surface-2: #EAEAEA;
+  --rova-surface: #F0F5F4;
+  --rova-surface-2: #E3EBEA;
   --rova-muted: #6B6B6B;
-  --rova-border: #E5E5E5;
+  --rova-border: #DDE6E5;
   --rova-success: #15803D;
   --rova-warning: #B45309;
   --rova-error: #B91C1C;

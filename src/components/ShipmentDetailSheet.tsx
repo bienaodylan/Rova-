@@ -254,7 +254,7 @@ export function ShipmentDetailContent({
                       isCurrent
                         ? 'border-[var(--rova-accent)] bg-[var(--rova-accent)] text-[var(--rova-on-accent)]'
                         : done
-                        ? 'border-[var(--rova-ink)] bg-[var(--rova-ink)] text-white'
+                        ? 'border-[var(--rova-ink)] bg-[var(--rova-accent)] text-white'
                         : 'border-[var(--rova-border)] bg-white'
                     }`}
                   >
@@ -286,7 +286,7 @@ export function ShipmentDetailContent({
 
         <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-4 divide-y divide-[var(--rova-border)]">
           <div className="py-3.5 flex items-start gap-3">
-            <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-[var(--rova-ink)] shrink-0" aria-hidden="true" />
+            <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-[var(--rova-accent)] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <p className="text-[11px] text-[var(--rova-muted)]">{t('Départ', 'Pickup')}</p>
               <p className="text-sm font-medium text-[var(--rova-ink)]">{delivery.pickupAddress}</p>

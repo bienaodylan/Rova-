@@ -109,7 +109,7 @@ export function SecuritySection() {
           <button
             type="button"
             onClick={() => void requestSignIn()}
-            className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
           >
             {t('Se connecter', 'Sign in')}
           </button>
@@ -253,7 +253,7 @@ export function SecuritySection() {
                 deleteConfirmText.trim().toUpperCase() !== 'SUPPRIMER'
               }
               onClick={() => void handleRequestAccountDeletion()}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-40 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-40 transition-colors cursor-pointer"
             >
               {submittingDelete && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{t('Confirmer et déconnecter', 'Confirm & sign out')}</span>

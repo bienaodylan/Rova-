@@ -193,7 +193,7 @@ function RovaApplicationShell({
             <button
               type="button"
               onClick={returnToMainApp}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--rova-surface)] hover:bg-[var(--rova-ink)] hover:text-white text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--rova-surface)] hover:bg-[var(--rova-accent)] hover:text-white text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               {t('Retour à Rovia', 'Back to Rovia')}
@@ -253,7 +253,7 @@ function RovaApplicationShell({
       />
 
       {authError && (
-        <div className="bg-[var(--rova-ink)] text-white text-xs px-4 py-2.5 text-center">
+        <div className="bg-[var(--rova-accent)] text-white text-xs px-4 py-2.5 text-center">
           {t('Connexion interrompue :', 'Sign-in could not be completed:')} {authError}
         </div>
       )}

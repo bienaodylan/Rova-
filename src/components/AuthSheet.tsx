@@ -121,7 +121,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
             type="button"
             disabled={pendingProvider !== null}
             onClick={() => void handleApple()}
-            className="w-full min-h-[48px] px-5 py-3 rounded-full bg-neutral-950 hover:bg-[var(--rova-ink-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[48px] px-5 py-3 rounded-full bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {pendingProvider === 'apple' ? (
               <Loader2 className="w-4 h-4 animate-spin text-white" />

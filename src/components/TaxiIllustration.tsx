@@ -1,8 +1,7 @@
 import React from 'react';
-import { CARS, CarModel } from '../lib/cars';
+import berline from '../assets/cars/berline.webp';
 
-/** Rendu studio d'une voiture Rovia. */
-export function TaxiIllustration({ car = 'berline', className = '' }: { car?: CarModel; className?: string }) {
-  const model = CARS.find((c) => c.id === car) ?? CARS[0];
-  return <img src={model.src} alt="" draggable={false} className={`object-contain select-none pointer-events-none ${className}`} />;
+/** La voiture Rovia, en décor. Le vrai modèle dépend du chauffeur. */
+export function TaxiIllustration({ className = '' }: { className?: string }) {
+  return <img src={berline} alt="" width={720} height={342} className={`object-contain ${className}`} />;
 }

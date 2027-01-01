@@ -63,7 +63,7 @@ export function FloatingBottomNav({
                     mass: 0.7,
                   }}
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-[var(--rova-surface)]"
+                  className="absolute inset-0 rounded-full bg-[var(--rova-accent)]"
                 />
               )}
 
@@ -72,7 +72,7 @@ export function FloatingBottomNav({
                   <Icon
                     strokeWidth={isActive ? 2.25 : 1.75}
                     className={`w-[20px] h-[20px] transition-colors duration-150 ${
-                      isActive ? 'text-[var(--rova-accent-text)]' : 'text-[var(--rova-muted)] group-hover:text-[var(--rova-ink)]'
+                      isActive ? 'text-white' : 'text-[var(--rova-muted)] group-hover:text-[var(--rova-ink)]'
                     }`}
                   />
                   {item.badge && item.badge > 0 ? (
@@ -84,7 +84,7 @@ export function FloatingBottomNav({
                 <span
                   className={`text-[10.5px] leading-none tracking-tight whitespace-nowrap transition-colors duration-150 ${
                     isActive
-                      ? 'font-semibold text-[var(--rova-ink)]'
+                      ? 'font-semibold text-white'
                       : 'font-medium text-[var(--rova-muted)] group-hover:text-[var(--rova-ink)]'
                   }`}
                 >

@@ -176,7 +176,7 @@ export function RoleOnboarding({
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-[var(--rova-ink-hover)] transition-colors disabled:opacity-50"
+            className="w-full py-3 rounded-full bg-[var(--rova-accent)] text-white text-sm font-medium hover:bg-[var(--rova-accent-hover)] transition-colors disabled:opacity-50"
           >
             {saving
               ? t('Création de votre espace...', 'Creating workspace...')

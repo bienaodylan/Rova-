@@ -163,7 +163,7 @@ export function AddressesSection() {
         <button
           type="button"
           onClick={() => (firebaseUser ? openEditor() : void requestSignIn())}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>{t('Ajouter une adresse', 'Add address')}</span>
@@ -174,7 +174,7 @@ export function AddressesSection() {
       {business?.defaultPickupAddress && (
         <div className="rounded-3xl border border-[var(--rova-border)] bg-white p-5 space-y-2">
           <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-neutral-950" aria-hidden="true" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--rova-accent)]" aria-hidden="true" />
             <span>{t('Adresse principale par défaut', 'Default primary address')}</span>
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -213,7 +213,7 @@ export function AddressesSection() {
           <button
             type="button"
             onClick={() => void requestSignIn()}
-            className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
           >
             {t('Se connecter', 'Sign in')}
           </button>
@@ -262,7 +262,7 @@ export function AddressesSection() {
                       </span>
                       {isDefault && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600">
-                          <span className="w-1.5 h-1.5 rounded-full bg-neutral-950" aria-hidden="true" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--rova-accent)]" aria-hidden="true" />
                           {t('Par défaut', 'Default')}
                         </span>
                       )}
@@ -278,7 +278,7 @@ export function AddressesSection() {
                   <button
                     type="button"
                     onClick={() => openComposer('single', rec)}
-                    className="px-3 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-medium hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
                   >
                     {t('Y aller', 'Go')}
                   </button>
@@ -328,7 +328,7 @@ export function AddressesSection() {
             type="submit"
             form="rova-account-address-form"
             disabled={busy || !form.name.trim() || !form.address.trim()}
-            className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-[var(--rova-ink-hover)] disabled:opacity-40 transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-full bg-[var(--rova-accent)] text-white text-sm font-semibold hover:bg-[var(--rova-accent-hover)] disabled:opacity-40 transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
             <span>{t('Enregistrer l’adresse', 'Save address')}</span>
@@ -353,7 +353,7 @@ export function AddressesSection() {
                   onClick={() => setForm((p) => ({ ...p, category: cat }))}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-neutral-950 text-white'
+                      ? 'bg-[var(--rova-accent)] text-white'
                       : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
                   }`}
                 >
@@ -442,7 +442,7 @@ export function AddressesSection() {
               type="button"
               disabled={busy}
               onClick={() => void handleConfirmDelete()}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-40 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-40 transition-colors cursor-pointer"
             >
               {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{t('Supprimer définitivement', 'Delete address')}</span>

@@ -6,11 +6,9 @@ import { GOOGLE_MAPS_LIBRARIES, useMapsRuntime } from '../context/MapsContext';
 import { markGoogleMapsAuthFailed } from '../lib/mapsConfig';
 import { useRovaApp } from '../context/RovaAppContext';
 import { GeoPlace, PaymentMethod } from '../types/rova';
-import { CarModel, CARS, loadCar, loadRecentPlaces, RecentPlace, rememberPlace, saveCar } from '../lib/cars';
+import { loadRecentPlaces, RecentPlace, rememberPlace } from '../lib/recentPlaces';
 import { formatFare, haversineDistanceKm } from '../lib/logistics';
-import { CarPicker } from './CarPicker';
 import { RovaMap, MapMarkerItem } from './RovaMap';
-import { TaxiIllustration } from './TaxiIllustration';
 
 interface RideQuote {
   total: number;
@@ -51,7 +49,6 @@ export function RideComposerSheet() {
   const [field, setField] = useState<Field>('destination');
   const [phase, setPhase] = useState<'map' | 'search' | 'fare'>('map');
   const editing = phase === 'search';
-  const [car, setCar] = useState<CarModel>(loadCar);
   const [recents, setRecents] = useState<RecentPlace[]>(loadRecentPlaces);
   const mapTouched = useRef(false);
   const pickupPoint = useRef(draft.pickup);
@@ -125,7 +122,6 @@ export function RideComposerSheet() {
     const hasBoth = Boolean(draft.pickup.address && draft.stops[0]?.address);
     setQuery({ pickup: draft.pickup.address, destination: draft.stops[0]?.address || '' });
     setPhase(hasBoth ? 'fare' : 'map');
-    pickCar(loadCar());
     setRecents(loadRecentPlaces());
     mapTouched.current = false;
     setField('destination');
@@ -348,13 +344,6 @@ export function RideComposerSheet() {
     if (run === locateRun.current) setPlace('pickup', address, lat, lng);
   };
 
-  const pickCar = (next: CarModel) => {
-    setCar(next);
-    saveCar(next);
-    const label = CARS.find((c) => c.id === next)?.fr;
-    setDraft((prev) => ({ ...prev, specialHandling: `Voiture souhaitée : ${label}` }));
-  };
-
   const confirm = () => {
     if (!quote || (later && !draft.scheduledFor)) return;
     void submitDelivery(quote.distanceKm, quote.durationMin, quote.total);
@@ -368,14 +357,14 @@ export function RideComposerSheet() {
   const payment: PaymentMethod = draft.paymentMethod === 'cash' ? 'cash' : 'mobile_money';
   const chip = (on: boolean) =>
     `min-h-[48px] rounded-2xl px-4 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-      on ? 'bg-[var(--rova-ink)] text-white' : 'bg-[var(--rova-surface)] text-[var(--rova-ink)] hover:bg-[var(--rova-surface-2)]'
+      on ? 'bg-[var(--rova-accent)] text-white' : 'bg-[var(--rova-surface)] text-[var(--rova-ink)] hover:bg-[var(--rova-surface-2)]'
     }`;
 
   const addressInput = (target: Field) => (
     <label className="flex items-center gap-3 rounded-2xl bg-[var(--rova-surface)] px-4 min-h-[54px] focus-within:ring-2 focus-within:ring-[var(--rova-ink)]">
       <span
         aria-hidden="true"
-        className={target === 'pickup' ? 'w-3 h-3 rounded-full bg-[var(--rova-ink)]' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)]'}
+        className={target === 'pickup' ? 'w-3 h-3 rounded-full bg-[var(--rova-accent)]' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)]'}
       />
       <input
         ref={target === 'destination' ? destinationRef : pickupRef}
@@ -429,10 +418,10 @@ export function RideComposerSheet() {
           />
         </div>
         <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 z-[500] -translate-x-1/2 -translate-y-full flex flex-col items-center">
-          <span className="w-11 h-11 rounded-[14px] bg-[var(--rova-ink)] border-2 border-white shadow-lg flex items-center justify-center">
+          <span className="w-11 h-11 rounded-[14px] bg-[var(--rova-accent)] border-2 border-white shadow-lg flex items-center justify-center">
             <span className="w-3 h-3 rounded-full bg-white" />
           </span>
-          <span className="w-[3px] h-4 bg-[var(--rova-ink)]" />
+          <span className="w-[3px] h-4 bg-[var(--rova-accent)]" />
         </div>
         <button
           type="button"
@@ -456,12 +445,10 @@ export function RideComposerSheet() {
       </div>
 
       <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[62dvh] overflow-y-auto">
-        <CarPicker value={car} onSelect={pickCar} />
-        <p className="text-center text-[13px] text-[var(--rova-muted)]">{t('Climatisation, 4 places, même prix', 'Air-conditioned, 4 seats, same price')}</p>
         <button
           type="button"
           onClick={() => openSearch('destination')}
-          className="w-full min-h-[60px] rounded-[20px] bg-[var(--rova-ink)] text-white px-5 flex items-center gap-3.5 font-display text-lg font-bold text-left cursor-pointer"
+          className="w-full min-h-[60px] rounded-[20px] bg-[var(--rova-accent)] text-white px-5 flex items-center gap-3.5 font-display text-lg font-bold text-left cursor-pointer"
         >
           <Search className="w-5 h-5 shrink-0" />
           {t('Où allez-vous ?', 'Where to?')}
@@ -572,7 +559,7 @@ export function RideComposerSheet() {
               <button type="button" onClick={() => openSearch('destination')} className="w-full text-left cursor-pointer space-y-2">
                 {[draft.pickup.address, stop.address].map((address, i) => (
                   <span key={i} className="flex items-center gap-3 text-[15px] font-semibold">
-                    <span aria-hidden="true" className={i === 0 ? 'w-3 h-3 rounded-full bg-[var(--rova-ink)] shrink-0' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)] shrink-0'} />
+                    <span aria-hidden="true" className={i === 0 ? 'w-3 h-3 rounded-full bg-[var(--rova-accent)] shrink-0' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)] shrink-0'} />
                     <span className="truncate flex-1">{address}</span>
                     {i === 1 && <span className="text-xs text-[var(--rova-accent-text)] shrink-0">{t('Modifier', 'Edit')}</span>}
                   </span>
@@ -584,7 +571,6 @@ export function RideComposerSheet() {
                   <>
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-display text-[40px] leading-none font-bold tracking-tight tabular-nums">{formatFare(quote.total)}</p>
-                      <TaxiIllustration car={car} className="w-32 shrink-0 h-auto -my-3 -mr-2" />
                     </div>
                     <p className="mt-2 text-sm text-[var(--rova-muted)]">
                       {quote.distanceKm.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: 1 })} km · {quote.durationMin} min

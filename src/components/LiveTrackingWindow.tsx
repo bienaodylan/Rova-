@@ -391,7 +391,7 @@ export function LiveTrackingWindow({
                     onClick={() => void enableRecipientAlerts()}
                     className={`min-h-[40px] px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                       recipientAlertsOn
-                        ? 'bg-[var(--rova-ink)] text-white'
+                        ? 'bg-[var(--rova-accent)] text-white'
                         : 'border border-[var(--rova-border)] hover:border-[var(--rova-ink)] text-[var(--rova-ink)]'
                     }`}
                   >
@@ -421,7 +421,7 @@ export function LiveTrackingWindow({
 
             {/* Operational ETA Strip (only when real reliable ETA exists) */}
             {activeEta && (
-              <div className="px-5 sm:px-6 py-3 bg-[var(--rova-ink)] text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="px-5 sm:px-6 py-3 bg-[var(--rova-accent)] text-white flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                   {hasLiveGps && (
                     <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
@@ -495,7 +495,7 @@ export function LiveTrackingWindow({
                     />
                     <button
                       type="submit"
-                      className="min-h-[34px] px-4 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-accent)] transition-colors shrink-0 cursor-pointer"
+                      className="min-h-[34px] px-4 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent)] transition-colors shrink-0 cursor-pointer"
                     >
                       {t('Suivre', 'Track')}
                     </button>
@@ -600,7 +600,7 @@ export function LiveTrackingWindow({
                                     isCurrent
                                       ? 'border-[var(--rova-accent)] bg-[var(--rova-accent)] text-[var(--rova-on-accent)]'
                                       : done
-                                      ? 'border-[var(--rova-ink)] bg-[var(--rova-ink)] text-white'
+                                      ? 'border-[var(--rova-ink)] bg-[var(--rova-accent)] text-white'
                                       : 'border-[var(--rova-border)] bg-white'
                                   }`}
                                 >
@@ -625,7 +625,7 @@ export function LiveTrackingWindow({
 
                       {/* OTP Handover Code */}
                       {record.otpHint && record.status !== 'delivered' && (
-                        <div className="rounded-3xl bg-[var(--rova-ink)] text-white px-5 py-4 flex items-center justify-between gap-4">
+                        <div className="rounded-3xl bg-[var(--rova-accent)] text-white px-5 py-4 flex items-center justify-between gap-4">
                           <div className="space-y-0.5">
                             <p className="text-xs font-semibold text-white">
                               {t('Code de la course', 'Secure handover code (OTP)')}

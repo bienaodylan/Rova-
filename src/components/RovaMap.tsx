@@ -68,14 +68,14 @@ function isQuotaError(err: unknown): boolean {
 function RovaPinVisual({ marker }: { marker: MapMarkerItem }) {
   if (marker.kind === 'driver') {
     return (
-      <div className="relative w-7 h-7 bg-neutral-950 text-white border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.35)] flex items-center justify-center font-mono text-[10px] font-bold rounded-full">
+      <div className="relative w-7 h-7 bg-[var(--rova-accent)] text-white border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.35)] flex items-center justify-center font-mono text-[10px] font-bold rounded-full">
         R
       </div>
     );
   }
   if (marker.kind === 'pickup') {
     return (
-      <div className="w-7 h-7 bg-neutral-950 text-white border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.3)] flex items-center justify-center font-mono text-[10px] font-bold rounded-[10px]">
+      <div className="w-7 h-7 bg-[var(--rova-accent)] text-white border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.3)] flex items-center justify-center font-mono text-[10px] font-bold rounded-[10px]">
         P
       </div>
     );
@@ -88,7 +88,7 @@ function RovaPinVisual({ marker }: { marker: MapMarkerItem }) {
     );
   }
   return (
-    <div className="w-5 h-5 bg-neutral-950 border-[3px] border-white shadow-[0_2px_10px_rgba(0,0,0,0.35)] rounded-full" />
+    <div className="w-5 h-5 bg-[var(--rova-accent)] border-[3px] border-white shadow-[0_2px_10px_rgba(0,0,0,0.35)] rounded-full" />
   );
 }
 
@@ -178,7 +178,7 @@ function GoogleMapCameraAndRoute({
         const line = new mapsLib.Polyline({
           path,
           geodesic: true,
-          strokeColor: '#171717',
+          strokeColor: '#063B43',
           strokeOpacity: 0.9,
           strokeWeight: 4,
           map,
@@ -711,7 +711,7 @@ function GoogleRovaMap({
         </GoogleMap>
       </div>
 
-      {centerMarker && <div className="pointer-events-none absolute left-1/2 top-1/2 z-[30] -translate-x-1/2 -translate-y-full flex flex-col items-center"><div className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-neutral-950 text-white shadow-[0_4px_16px_rgba(0,0,0,0.35)]"><MapPin className="h-5 w-5 fill-white text-white" /></div><div className="h-3 w-0.5 bg-neutral-950" /></div>}
+      {centerMarker && <div className="pointer-events-none absolute left-1/2 top-1/2 z-[30] -translate-x-1/2 -translate-y-full flex flex-col items-center"><div className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-[var(--rova-accent)] text-white shadow-[0_4px_16px_rgba(0,0,0,0.35)]"><MapPin className="h-5 w-5 fill-white text-white" /></div><div className="h-3 w-0.5 bg-[var(--rova-accent)]" /></div>}
       {interactivePick && (
         <div className="absolute bottom-7 left-3 z-[15] rounded-full bg-white/95 border border-neutral-200 px-3 py-1 text-[11px] text-neutral-600 pointer-events-none shadow-xs">
           {t(
@@ -984,7 +984,7 @@ function LeafletRovaMap({
 
     if (routeCoordinates.length >= 2) {
       routeLayerRef.current = L.polyline(routeCoordinates, {
-        color: '#171717',
+        color: '#063B43',
         weight: 3.5,
         opacity: 0.9,
       }).addTo(map);
@@ -1157,7 +1157,7 @@ function LeafletRovaMap({
       )}
 
       <div ref={containerRef} className={`w-full ${heightClass}`} />
-      {centerMarker && <div className="pointer-events-none absolute left-1/2 top-1/2 z-[450] -translate-x-1/2 -translate-y-full flex flex-col items-center"><div className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-neutral-950 text-white shadow-[0_4px_16px_rgba(0,0,0,0.35)]"><MapPin className="h-5 w-5 fill-white text-white" /></div><div className="h-3 w-0.5 bg-neutral-950" /></div>}
+      {centerMarker && <div className="pointer-events-none absolute left-1/2 top-1/2 z-[450] -translate-x-1/2 -translate-y-full flex flex-col items-center"><div className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-[var(--rova-accent)] text-white shadow-[0_4px_16px_rgba(0,0,0,0.35)]"><MapPin className="h-5 w-5 fill-white text-white" /></div><div className="h-3 w-0.5 bg-[var(--rova-accent)]" /></div>}
 
       {interactivePick && (
         <div className="absolute bottom-3 left-3 z-[400] rounded-full bg-white/95 border border-neutral-200 px-3 py-1 text-[11px] text-neutral-600 pointer-events-none shadow-xs">

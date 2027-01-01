@@ -856,7 +856,7 @@ export function DriverWorkspace({
                 className={`min-h-[40px] px-3.5 sm:px-4 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 ${
                   driver?.isOnline
                     ? 'bg-red-600 text-white hover:bg-red-700'
-                    : 'bg-neutral-950 text-white hover:bg-[var(--rova-ink-hover)]'
+                    : 'bg-[var(--rova-accent)] text-white hover:bg-[var(--rova-accent-hover)]'
                 }`}
               >
                 <Power className="w-3.5 h-3.5" />
@@ -869,7 +869,7 @@ export function DriverWorkspace({
 
           {/* Inline Live Status / GPS Toast Strip */}
           {(banner || gpsNotice) && (
-            <div className="rounded-2xl bg-neutral-950 text-white px-4 py-3 text-xs flex items-center justify-between gap-3">
+            <div className="rounded-2xl bg-[var(--rova-accent)] text-white px-4 py-3 text-xs flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 min-w-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" aria-hidden="true" />
                 <span className="truncate">{banner || gpsNotice}</span>
@@ -930,7 +930,7 @@ export function DriverWorkspace({
                     </section>
 
                     {/* Dominant Primary Hero Card (Black / White / Red matching RovaHomeView) */}
-                    <section className="rounded-3xl bg-neutral-950 text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden">
+                    <section className="rounded-3xl bg-[var(--rova-accent)] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden">
                       <div className="space-y-2 relative z-10 max-w-xl">
                         <p className="text-xs font-medium text-neutral-400 flex items-center gap-2">
                           <span
@@ -1115,7 +1115,7 @@ export function DriverWorkspace({
                                 type="button"
                                 disabled={busy || driver?.approvalStatus !== 'approved'}
                                 onClick={() => handleClaimJob(job)}
-                                className="w-full min-h-[44px] rounded-full bg-neutral-950 hover:bg-red-600 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                                className="w-full min-h-[44px] rounded-full bg-[var(--rova-accent)] hover:bg-red-600 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                               >
                                 {t('Accepter la course', 'Accept ride')}
                               </button>
@@ -1172,7 +1172,7 @@ export function DriverWorkspace({
                           <button
                             type="button"
                             onClick={() => setTab('radar')}
-                            className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-red-600 transition-colors cursor-pointer"
+                            className="px-5 py-2.5 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-red-600 transition-colors cursor-pointer"
                           >
                             {t('Voir le radar', 'Open radar')}
                           </button>
@@ -1231,7 +1231,7 @@ export function DriverWorkspace({
                                     type="button"
                                     disabled={busy}
                                     onClick={handleAdvanceStatus}
-                                    className="w-full min-h-[48px] rounded-full bg-neutral-950 hover:bg-red-600 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                                    className="w-full min-h-[48px] rounded-full bg-[var(--rova-accent)] hover:bg-red-600 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
                                   >
                                     {nextStep.actionLabel}
                                   </button>
@@ -1260,7 +1260,7 @@ export function DriverWorkspace({
                           </h2>
                           <div className="rounded-3xl bg-white border border-neutral-200/80 divide-y divide-neutral-100 overflow-hidden">
                             <div className="p-4 bg-neutral-50/70 flex items-start gap-3">
-                              <div className="w-6 h-6 rounded-full bg-neutral-950 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                              <div className="w-6 h-6 rounded-full bg-[var(--rova-accent)] text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                                 P
                               </div>
                               <div className="min-w-0">
@@ -1278,7 +1278,7 @@ export function DriverWorkspace({
                                     <div
                                       className={`w-6 h-6 rounded-full font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${
                                         s.status === 'delivered'
-                                          ? 'bg-neutral-950 text-white'
+                                          ? 'bg-[var(--rova-accent)] text-white'
                                           : 'border-2 border-neutral-950 text-neutral-950'
                                       }`}
                                     >
@@ -1311,7 +1311,7 @@ export function DriverWorkspace({
                                     <button
                                       type="button"
                                       onClick={() => setPodStop(s)}
-                                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-neutral-950 hover:bg-red-600 text-white text-xs font-semibold transition-colors cursor-pointer"
+                                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--rova-accent)] hover:bg-red-600 text-white text-xs font-semibold transition-colors cursor-pointer"
                                     >
                                       <CheckCircle2 className="w-3 h-3" />
                                       <span>{t('Remettre', 'Deliver')}</span>
@@ -1342,7 +1342,7 @@ export function DriverWorkspace({
                       </p>
                     </div>
 
-                    <div className="rounded-3xl bg-neutral-950 text-white p-6 sm:p-7 space-y-2">
+                    <div className="rounded-3xl bg-[var(--rova-accent)] text-white p-6 sm:p-7 space-y-2">
                       <p className="text-xs text-neutral-400 flex items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-red-600" aria-hidden="true" />
                         <span>{t('Gains cumulés (85% net)', 'Total net earnings (85%)')}</span>
@@ -1515,7 +1515,7 @@ export function DriverWorkspace({
                         <button
                           type="submit"
                           disabled={busy}
-                          className="w-full min-h-[46px] rounded-full bg-neutral-950 hover:bg-red-600 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                          className="w-full min-h-[46px] rounded-full bg-[var(--rova-accent)] hover:bg-red-600 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
                         >
                           {uid
                             ? t('Soumettre mon dossier chauffeur', 'Submit driver dossier')
@@ -1526,7 +1526,7 @@ export function DriverWorkspace({
                       <div className="rounded-3xl bg-white border border-neutral-200/80 p-6 space-y-4">
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3.5 min-w-0">
-                            <div className="w-12 h-12 rounded-full bg-neutral-950 text-white font-display text-base font-bold flex items-center justify-center shrink-0">
+                            <div className="w-12 h-12 rounded-full bg-[var(--rova-accent)] text-white font-display text-base font-bold flex items-center justify-center shrink-0">
                               {firstName ? firstName.charAt(0).toUpperCase() : 'R'}
                             </div>
                             <div className="min-w-0">
@@ -1772,7 +1772,7 @@ export function DriverWorkspace({
             <button
               type="submit"
               disabled={busy}
-              className="w-full min-h-[46px] rounded-full bg-neutral-950 hover:bg-red-600 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
+              className="w-full min-h-[46px] rounded-full bg-[var(--rova-accent)] hover:bg-red-600 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
             >
               {t('Confirmer la remise', 'Confirm ride')}
             </button>
@@ -1814,7 +1814,7 @@ export function DriverWorkspace({
           <button
             type="submit"
             disabled={busy}
-            className="w-full min-h-[46px] rounded-full bg-neutral-950 hover:bg-red-600 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
+            className="w-full min-h-[46px] rounded-full bg-[var(--rova-accent)] hover:bg-red-600 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
           >
             {t('Envoyer aux Opérations', 'Send to Operations')}
           </button>

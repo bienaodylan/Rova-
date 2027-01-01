@@ -1,17 +1,3 @@
-import berline from '../assets/cars/berline.webp';
-import suv from '../assets/cars/suv.webp';
-import compacte from '../assets/cars/compacte.webp';
-
-export type CarModel = 'berline' | 'suv' | 'compacte';
-
-/** Une seule formule : trois carrosseries, même prix, même confort. */
-export const CARS: Array<{ id: CarModel; fr: string; en: string; src: string }> = [
-  { id: 'berline', fr: 'Berline', en: 'Sedan', src: berline },
-  { id: 'suv', fr: 'SUV', en: 'SUV', src: suv },
-  { id: 'compacte', fr: 'Compacte', en: 'Compact', src: compacte },
-];
-
-const CAR_KEY = 'rovia-car';
 const RECENT_KEY = 'rovia-recent-places';
 
 export interface RecentPlace {
@@ -37,13 +23,6 @@ function write(key: string, value: unknown) {
     // Navigation privée : l'application marche sans mémoire locale.
   }
 }
-
-export function loadCar(): CarModel {
-  const saved = read<string>(CAR_KEY, 'berline');
-  return CARS.find((c) => c.id === saved)?.id ?? 'berline';
-}
-
-export const saveCar = (id: CarModel) => write(CAR_KEY, id);
 
 export function loadRecentPlaces(): RecentPlace[] {
   const list = read<RecentPlace[]>(RECENT_KEY, []);
