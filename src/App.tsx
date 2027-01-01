@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { clearResume, readResume, saveResume } from './lib/resume';
+import { scrollAppToTop } from './lib/shell';
 import { isSupabaseConfigured } from './lib/supabase';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
@@ -137,7 +138,7 @@ function RovaApplicationShell({
       setPendingAccountSection(accountSection as AccountSectionId);
     }
     pushUrlState(next, 'none', '');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollAppToTop();
   };
 
   const openWorkspace = (ws: 'driver' | 'operations' | 'tracking') => {
@@ -152,7 +153,7 @@ function RovaApplicationShell({
     setWorkspace(ws);
     setTrackingToken('');
     pushUrlState(activeTab, ws, '');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollAppToTop();
   };
 
   const openTrackingTokenOverlay = (token: string) => {
@@ -175,7 +176,7 @@ function RovaApplicationShell({
     setWorkspace('none');
     setTrackingToken('');
     pushUrlState(activeTab, 'none', '');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollAppToTop();
   };
 
   // First-time signed-in user onboarding (skip if viewing a shared tracking link)
@@ -197,7 +198,7 @@ function RovaApplicationShell({
   // Dedicated secondary workspaces (Driver App & Operations Center)
   if (workspace !== 'none') {
     return (
-      <div className="min-h-screen bg-white text-[var(--rova-ink)] flex flex-col">
+      <div className="min-h-full bg-white text-[var(--rova-ink)] flex flex-col">
         <div aria-hidden="true" className="rova-status-strip" />
         <RovaSplashScreen ready={!loading} />
 
@@ -257,7 +258,7 @@ function RovaApplicationShell({
   }
 
   return (
-    <div className="min-h-screen bg-white text-[var(--rova-ink)] flex flex-col">
+    <div className="min-h-full bg-white text-[var(--rova-ink)] flex flex-col">
       {/* Branded Splash Screen with current Rovia. logo */}
       <RovaSplashScreen ready={!loading} />
       <div aria-hidden="true" className="rova-status-strip" />
@@ -380,9 +381,13 @@ export default function App() {
                 </span>
               </div>
             )}
-            <AuthProvider>
-              <AppWithStore />
-            </AuthProvider>
+            <div className="rova-shell">
+              <div className="rova-scroll">
+                <AuthProvider>
+                  <AppWithStore />
+                </AuthProvider>
+              </div>
+            </div>
           </RovaMapsProvider>
         </LanguageProvider>
       </MotionConfig>

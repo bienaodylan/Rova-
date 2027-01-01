@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { markGoogleMapsAuthFailed } from './lib/mapsConfig';
+import { lockPage } from './lib/shell';
 import { hydrateSupabaseConfig } from './lib/supabase';
 
 // Google Maps Platform auth & quota failure listeners.
@@ -30,6 +31,8 @@ console.error = (...args: unknown[]) => {
     markGoogleMapsAuthFailed(msg.slice(0, 160));
   }
 };
+
+lockPage();
 
 async function bootstrap() {
   await hydrateSupabaseConfig();

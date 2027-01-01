@@ -52,9 +52,6 @@ export function BottomSheet({
     if (!elevated) {
       document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.width = '100%';
     }
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -97,8 +94,8 @@ export function BottomSheet({
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className={`relative z-10 w-full ${SIZE_CLASSES[size]} ${
               scrollable
-                ? 'max-h-[min(92dvh,calc(100dvh-var(--safe-top)-0.5rem))] sm:max-h-[86dvh]'
-                : 'h-[calc(100dvh-var(--safe-top)-0.5rem)] max-h-[calc(100dvh-var(--safe-top)-0.5rem)] sm:h-[min(860px,90dvh)] sm:max-h-[90dvh]'
+                ? 'max-h-[min(calc(var(--app-h)*0.92),calc(var(--app-h)-var(--safe-top)-0.5rem))] sm:max-h-[86dvh]'
+                : 'h-[calc(var(--app-h)-var(--safe-top)-0.5rem)] max-h-[calc(var(--app-h)-var(--safe-top)-0.5rem)] sm:h-[min(860px,90dvh)] sm:max-h-[90dvh]'
             } bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_24px_64px_rgba(23,23,23,0.16)] border border-[var(--rova-border)] flex flex-col overflow-hidden`}
           >
             {/* Mobile Drag Handle */}

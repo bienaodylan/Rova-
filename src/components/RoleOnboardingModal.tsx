@@ -37,7 +37,7 @@ export function RoleOnboarding({ email, initialName, canSelectAdmin, onComplete,
 
   const input = 'mt-1.5 w-full min-h-[56px] rounded-2xl bg-[var(--rova-surface)] px-4 text-base';
   return (
-    <div className="min-h-screen bg-white text-[var(--rova-ink)]">
+    <div className="min-h-[var(--app-h)] bg-white text-[var(--rova-ink)]">
       <header className="bg-[var(--rova-accent)] text-white">
         <div className="max-w-xl mx-auto px-5 pt-[calc(var(--safe-top)+1rem)] pb-8">
           <RovaWordmark size="lg" inverse />

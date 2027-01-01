@@ -650,7 +650,7 @@ export function RideComposerSheet() {
                 <ArrowLeft className="w-5 h-5" />
               </button>
             </div>
-            <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[calc(100dvh-var(--safe-top)-11rem)] overflow-y-auto">
+            <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[calc(var(--app-h)-var(--safe-top)-11rem)] overflow-y-auto">
               <button type="button" onClick={() => openSearch('destination')} className="w-full text-left cursor-pointer space-y-2">
                 {[draft.pickup.address || t('On vous localise…', 'Locating you…'), stop.address].map((address, i) => (
                   <span key={i} className="flex items-center gap-3 text-[15px] font-semibold">

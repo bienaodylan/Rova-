@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   User,
 } from 'lucide-react';
+import { scrollAppToTop } from '../lib/shell';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useRovaApp } from '../context/RovaAppContext';
@@ -192,7 +193,7 @@ export function RovaAccountView({
   const selectSection = (id: AccountSectionId) => {
     setActiveSection(id);
     setMobileSection(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollAppToTop();
   };
 
   const renderSectionContent = (sectionId: AccountSectionId) => {
@@ -473,7 +474,7 @@ export function RovaAccountView({
                 type="button"
                 onClick={() => {
                   setMobileSection(null);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  scrollAppToTop();
                 }}
                 className="min-h-[44px] inline-flex items-center gap-1.5 text-[15px] font-bold cursor-pointer"
               >

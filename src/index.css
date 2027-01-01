@@ -169,29 +169,42 @@ a,
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Accueil : une seule page fixe */
-.rova-fixed-page,
-.rova-fixed-page body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-
 :root {
+  --app-h: 100dvh;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* La barre flottante se pose juste au-dessus du trait d'accueil de l'iPhone. */
   --nav-bottom: max(0.75rem, calc(var(--safe-bottom) - 0.75rem));
 }
 
-/* Hauteur d'un écran entier. Installée sur iPhone, l'application occupe tout l'écran. */
-.rova-screen {
-  height: 100dvh;
-}
 @media (display-mode: standalone) {
-  .rova-screen {
-    height: 100vh;
+  :root {
+    --app-h: 100vh;
   }
+}
+
+/*
+ * Cadre de l'application. Sur un iPhone où elle est installée, `position: fixed` se cale
+ * sur une hauteur amputée de la barre de l'heure. Ce cadre fait toute la hauteur de
+ * l'écran et, grâce à `contain: layout`, tous les éléments fixes se calent sur lui.
+ */
+html,
+body {
+  height: var(--app-h);
+  overscroll-behavior: none;
+}
+.rova-shell {
+  position: relative;
+  height: var(--app-h);
+  overflow: hidden;
+  contain: layout;
+  background: var(--rova-white);
+}
+.rova-scroll {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* Bande verte sous l'heure : elle reste lisible quand la page défile. */
@@ -212,4 +225,17 @@ a,
   background: linear-gradient(rgba(6, 59, 67, 0.92), rgba(6, 59, 67, 0.72) 45%, rgba(6, 59, 67, 0));
   z-index: 900;
   pointer-events: none;
+}
+
+/*
+ * Accueil : ce qui a une taille fixe (en-tête, barre de destination, bouton aéroport,
+ * navigation) plus un minimum pour la voiture. Sert à choisir combien de lieux montrer.
+ */
+@property --fixed-parts {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.rova-home {
+  --fixed-parts: calc(var(--safe-top) + var(--nav-bottom) + 406px);
 }

@@ -237,7 +237,7 @@ export function LocationSearchField({
       </div>
 
       {pickerOpen && (
-        <div className="fixed inset-0 z-[1000] flex h-[100dvh] min-h-0 w-screen max-w-[100vw] flex-col overflow-hidden overscroll-none bg-white" role="dialog" aria-modal="true" aria-label={t('Choisir un emplacement', 'Choose a location')}>
+        <div className="fixed inset-0 z-[1000] flex h-full min-h-0 w-screen max-w-[100vw] flex-col overflow-hidden overscroll-none bg-white" role="dialog" aria-modal="true" aria-label={t('Choisir un emplacement', 'Choose a location')}>
           <header className="relative z-[20] flex h-[calc(3.5rem+var(--safe-top))] shrink-0 items-center justify-between bg-[var(--rova-accent)] text-white px-4 pt-[var(--safe-top)]">
             <button type="button" onClick={() => setPickerOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full  cursor-pointer" aria-label={t('Retour', 'Back')}>
               <ArrowLeft className="h-5 w-5" />

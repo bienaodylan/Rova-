@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Camera, Check, Loader2 } from 'lucide-react';
 import { RovaWordmark } from '../components/RovaSplashScreen';
+import { scrollAppToTop } from '../lib/shell';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { CAR_PHOTOS, DRIVER_PAPERS, PHOTO_LABEL, PhotoKey, shrinkPhoto } from '../lib/photos';
@@ -70,7 +71,7 @@ export function DriverSpace({ onBack, onSignIn }: { onBack: () => void; onSignIn
   const needsForm = Boolean(firebaseUser && status && !waiting && (signup || renew || (driver?.approval_status === 'suspended' && driver.suspension_reason !== 'manual')));
 
   return (
-    <div className="min-h-screen bg-white text-[var(--rova-ink)]">
+    <div className="min-h-[var(--app-h)] bg-white text-[var(--rova-ink)]">
       <header className="bg-[var(--rova-accent)] text-white">
         <div className="max-w-xl mx-auto px-5 pt-[calc(var(--safe-top)+0.5rem)] pb-8">
           <div className="flex items-center justify-between min-h-[48px]">
@@ -177,7 +178,7 @@ function CheckForm({ full, driver, note, onSent }: { full: boolean; driver: Driv
         setSent((n) => (n ?? 0) + 1);
       }
       await supabaseApiFetch('/api/v1/driver/checks', { method: 'POST', body: JSON.stringify({ checkId, ...form }) });
-      window.scrollTo({ top: 0 });
+      scrollAppToTop();
       await onSent();
     } catch (err) {
       setError(err instanceof Error ? err.message : t('Envoi impossible. Réessayez.', 'Could not send. Try again.'));

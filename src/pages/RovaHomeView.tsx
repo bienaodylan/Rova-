@@ -68,25 +68,26 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
 
   const current = loadingData ? undefined : activeDeliveries[0];
 
-  // Nombre de lieux entiers que l'écran peut montrer.
-  const listRef = useRef<HTMLDivElement>(null);
+  // L'accueil tient sur un écran, quel que soit le téléphone : on montre les lieux qui
+  // rentrent, et la voiture prend toute la place qui reste.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const extrasRef = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState(3);
   useEffect(() => {
-    const box = listRef.current;
-    if (!box) return;
-    const fit = () => setRows(Math.floor((box.clientHeight + 2) / ROW_PX));
+    const page = pageRef.current;
+    const extras = extrasRef.current;
+    if (!page || !extras) return;
+    const fit = () => {
+      const height = page.clientHeight;
+      const style = getComputedStyle(page);
+      const room = height - extras.offsetHeight - parseFloat(style.getPropertyValue('--fixed-parts'));
+      setRows(Math.max(0, Math.min(height >= 900 ? 4 : 3, Math.floor(room / ROW_PX))));
+    };
     const observer = new ResizeObserver(fit);
-    observer.observe(box);
+    observer.observe(page);
+    observer.observe(extras);
     fit();
     return () => observer.disconnect();
-  }, []);
-
-  // Pas de rebond ni de défilement derrière l'accueil.
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add('rova-fixed-page');
-    window.scrollTo(0, 0);
-    return () => root.classList.remove('rova-fixed-page');
   }, []);
 
   const openNotifs = () => {
@@ -95,11 +96,11 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
   };
 
   return (
-    <div className="rova-screen overflow-hidden flex flex-col">
+    <div ref={pageRef} className="rova-home h-[var(--app-h)] overflow-hidden flex flex-col">
       {/* Aplat vert : logo, question, destination */}
-      <section aria-label={t('Commander une course', 'Book a ride')} className="shrink-0 bg-[var(--rova-accent)] text-white overflow-hidden">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 pt-[calc(var(--safe-top)+0.75rem)]">
-          <header className="flex items-center justify-between gap-3 min-h-[48px]">
+      <section aria-label={t('Commander une course', 'Book a ride')} className="flex-1 min-h-0 bg-[var(--rova-accent)] text-white overflow-hidden">
+        <div className="h-full max-w-5xl mx-auto px-5 sm:px-8 pt-[calc(var(--safe-top)+0.5rem)] pb-5 flex flex-col">
+          <header className="shrink-0 flex items-center justify-between gap-3 min-h-[48px]">
             <RovaWordmark size="lg" inverse />
             {firebaseUser ? (
               <div className="flex items-center gap-2">
@@ -122,15 +123,17 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
             )}
           </header>
 
-          <h1 className="mt-[clamp(0.75rem,2.8dvh,1.5rem)] font-display text-[clamp(36px,5.6dvh,48px)] leading-[1] font-extrabold tracking-[-0.03em] max-w-[9ch]">
-            {t('On vous emmène où ?', 'Where to?')}
-          </h1>
+          <h1 className="sr-only">{t('Commander un taxi', 'Book a taxi')}</h1>
+
+          <div className="flex-1 min-h-0 py-3 flex items-center justify-center">
+            <img src={berline} alt="" width={720} height={342} className="w-auto h-auto max-w-full max-h-full sm:max-w-[460px] object-contain" />
+          </div>
 
           <motion.button
             type="button"
             whileTap={{ scale: 0.985 }}
             onClick={() => openComposer('single')}
-            className="mt-[clamp(0.9rem,2.8dvh,1.5rem)] w-full sm:max-w-xl min-h-[66px] pl-5 pr-3 rounded-[22px] bg-white text-[var(--rova-ink)] flex items-center gap-3.5 text-left cursor-pointer"
+            className="shrink-0 w-full sm:max-w-xl sm:mx-auto min-h-[66px] pl-5 pr-3 rounded-[22px] bg-white text-[var(--rova-ink)] flex items-center gap-3.5 text-left cursor-pointer"
           >
             <Search className="w-6 h-6 shrink-0" />
             <span className="font-display text-lg font-bold flex-1 truncate">{t('Votre destination', 'Your destination')}</span>
@@ -138,18 +141,12 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
               <ArrowRight className="w-5 h-5" />
             </span>
           </motion.button>
-
-          {/* La voiture prend la place qui reste, et s'efface sur les petits écrans. */}
-          <div className="mt-2 h-5 [@media(min-height:720px)]:h-[clamp(90px,calc(100dvh-640px-var(--safe-top)-var(--safe-bottom)),138px)] flex justify-end">
-            <img src={berline} alt="" width={720} height={342} className="hidden [@media(min-height:720px)]:block h-full w-auto max-w-none -mr-6 object-contain object-bottom" />
-          </div>
         </div>
       </section>
 
-      <div className="flex-1 min-h-0 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-3 pb-[calc(4.75rem+var(--nav-bottom))] flex flex-col gap-2">
-        <div className="shrink-0 empty:hidden">
+      <div className="shrink-0 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-3 pb-[calc(4.75rem+var(--nav-bottom))]">
+        <div ref={extrasRef} className="[&>*]:mb-2">
           <CleanCarCard />
-        </div>
 
         {current && (
           <button type="button" onClick={() => openShipmentDetail(current.id)} className="shrink-0 w-full min-h-[68px] rounded-[20px] bg-[var(--rova-accent-soft)] pl-4 pr-3 flex items-center gap-3 text-left cursor-pointer">
@@ -160,9 +157,9 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
             <span className="shrink-0 rounded-full bg-[var(--rova-accent)] text-white px-4 min-h-[40px] inline-flex items-center text-sm font-bold">{t('Suivre', 'Track')}</span>
           </button>
         )}
+        </div>
 
-        {/* Seulement les lieux qui tiennent à l'écran : l'accueil ne défile pas. */}
-        <div ref={listRef} className="flex-1 min-h-0 overflow-hidden">
+        <div className="mb-2">
           <SuggestionList
             items={suggestions.slice(0, rows)}
             onSelect={(place) => openComposer('single', { id: place.id, ownerId: '', phone: '', name: place.title, address: place.address, lat: place.lat, lng: place.lng })}

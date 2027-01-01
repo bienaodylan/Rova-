@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { appHeight } from '../lib/shell';
 import { useLanguage } from '../context/LanguageContext';
 
 interface CollapsibleSheetProps {
@@ -25,7 +26,7 @@ export function CollapsibleSheet({ open, onOpenChange, head, children }: Collaps
     const measure = () => {
       const safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom')) || 0;
       const closed = (topRef.current?.offsetHeight ?? 94) + 16 + safe;
-      setSizes({ closed, open: Math.max(closed + 120, Math.round(window.innerHeight * 0.5)) });
+      setSizes({ closed, open: Math.max(closed + 120, Math.round(appHeight() * 0.5)) });
     };
     measure();
     window.addEventListener('resize', measure);

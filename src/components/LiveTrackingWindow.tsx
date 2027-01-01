@@ -104,9 +104,6 @@ export function LiveTrackingWindow({
     };
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.width = '100%';
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.documentElement.style.overflow = prev.htmlOverflow;
@@ -358,7 +355,7 @@ export function LiveTrackingWindow({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.99 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full sm:max-w-2xl h-[min(94dvh,calc(100dvh-var(--safe-top)-0.5rem))] sm:h-[min(860px,90dvh)] bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_24px_64px_rgba(23,23,23,0.18)] border border-[var(--rova-border)] flex flex-col overflow-hidden"
+            className="relative z-10 w-full sm:max-w-2xl h-[min(calc(var(--app-h)*0.94),calc(var(--app-h)-var(--safe-top)-0.5rem))] sm:h-[min(860px,90dvh)] bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_24px_64px_rgba(23,23,23,0.18)] border border-[var(--rova-border)] flex flex-col overflow-hidden"
           >
             {/* Mobile Drag Handle */}
             <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
