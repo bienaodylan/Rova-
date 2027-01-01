@@ -50,7 +50,7 @@ function EditorialSwitch({
       />
       {checked && (
         <span
-          className="absolute left-1.5 w-1.5 h-1.5 rounded-full bg-red-600"
+          className="absolute left-1.5 w-1.5 h-1.5 rounded-full bg-neutral-950"
           aria-hidden="true"
         />
       )}
@@ -211,7 +211,7 @@ export function PreferencesSection({ prefs, onUpdatePrefs }: PrefsProps) {
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs font-mono text-neutral-700 shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-600" aria-hidden="true" />
+            <span className="w-1.5 h-1.5 rounded-full bg-neutral-950" aria-hidden="true" />
             {googleMapsAvailable
               ? serverRoutesEnabled || serverGeocodingEnabled
                 ? 'Google Maps + Routes'
@@ -392,7 +392,7 @@ export function NotificationsSection({ prefs, onUpdatePrefs }: PrefsProps) {
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 font-mono text-neutral-950 font-semibold shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-600" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-neutral-950" aria-hidden="true" />
               {t('Actif', 'Active')}
             </span>
           </div>

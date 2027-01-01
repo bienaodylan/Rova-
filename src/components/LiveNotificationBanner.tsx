@@ -188,7 +188,7 @@ export function LiveNotificationBanner({ onOpenDelivery }: LiveNotificationBanne
                 <span className="relative mt-0.5 w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
                   <Bell className="w-4 h-4 text-white" />
                   <span
-                    className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-neutral-950"
+                    className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-white ring-2 ring-neutral-950"
                     aria-hidden="true"
                   />
                 </span>

@@ -70,7 +70,6 @@ function RovaPinVisual({ marker }: { marker: MapMarkerItem }) {
     return (
       <div className="relative w-7 h-7 bg-neutral-950 text-white border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.35)] flex items-center justify-center font-mono text-[10px] font-bold rounded-full">
         R
-        <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-red-600 border-2 border-white" />
       </div>
     );
   }
@@ -85,12 +84,11 @@ function RovaPinVisual({ marker }: { marker: MapMarkerItem }) {
     return (
       <div className="relative w-7 h-7 bg-white text-neutral-950 border-[2.5px] border-neutral-950 shadow-[0_2px_8px_rgba(0,0,0,0.25)] flex items-center justify-center font-mono text-[11px] font-bold rounded-[10px]">
         {marker.sequence ?? '•'}
-        <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-600" />
       </div>
     );
   }
   return (
-    <div className="w-5 h-5 bg-red-600 border-[3px] border-white shadow-[0_2px_10px_rgba(220,38,38,0.45)] rounded-full" />
+    <div className="w-5 h-5 bg-neutral-950 border-[3px] border-white shadow-[0_2px_10px_rgba(0,0,0,0.35)] rounded-full" />
   );
 }
 
@@ -713,7 +711,7 @@ function GoogleRovaMap({
         </GoogleMap>
       </div>
 
-      {centerMarker && <div className="pointer-events-none absolute left-1/2 top-1/2 z-[30] -translate-x-1/2 -translate-y-full flex flex-col items-center"><div className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-neutral-950 text-white shadow-[0_4px_16px_rgba(0,0,0,0.35)]"><MapPin className="h-5 w-5 fill-red-600 text-red-600" /></div><div className="h-3 w-0.5 bg-neutral-950" /></div>}
+      {centerMarker && <div className="pointer-events-none absolute left-1/2 top-1/2 z-[30] -translate-x-1/2 -translate-y-full flex flex-col items-center"><div className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-neutral-950 text-white shadow-[0_4px_16px_rgba(0,0,0,0.35)]"><MapPin className="h-5 w-5 fill-white text-white" /></div><div className="h-3 w-0.5 bg-neutral-950" /></div>}
       {interactivePick && (
         <div className="absolute bottom-7 left-3 z-[15] rounded-full bg-white/95 border border-neutral-200 px-3 py-1 text-[11px] text-neutral-600 pointer-events-none shadow-xs">
           {t(
@@ -1159,7 +1157,7 @@ function LeafletRovaMap({
       )}
 
       <div ref={containerRef} className={`w-full ${heightClass}`} />
-      {centerMarker && <div className="pointer-events-none absolute left-1/2 top-1/2 z-[450] -translate-x-1/2 -translate-y-full flex flex-col items-center"><div className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-neutral-950 text-white shadow-[0_4px_16px_rgba(0,0,0,0.35)]"><MapPin className="h-5 w-5 fill-red-600 text-red-600" /></div><div className="h-3 w-0.5 bg-neutral-950" /></div>}
+      {centerMarker && <div className="pointer-events-none absolute left-1/2 top-1/2 z-[450] -translate-x-1/2 -translate-y-full flex flex-col items-center"><div className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-neutral-950 text-white shadow-[0_4px_16px_rgba(0,0,0,0.35)]"><MapPin className="h-5 w-5 fill-white text-white" /></div><div className="h-3 w-0.5 bg-neutral-950" /></div>}
 
       {interactivePick && (
         <div className="absolute bottom-3 left-3 z-[400] rounded-full bg-white/95 border border-neutral-200 px-3 py-1 text-[11px] text-neutral-600 pointer-events-none shadow-xs">

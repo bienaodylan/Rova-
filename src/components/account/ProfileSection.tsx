@@ -203,7 +203,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-600" aria-hidden="true" />
+          <span className="w-1.5 h-1.5 rounded-full bg-neutral-950" aria-hidden="true" />
           {getRoleDisplayLabel(profile?.role, lang)}
         </span>
       </div>

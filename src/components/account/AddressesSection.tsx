@@ -174,7 +174,7 @@ export function AddressesSection() {
       {business?.defaultPickupAddress && (
         <div className="rounded-3xl border border-[var(--rova-border)] bg-white p-5 space-y-2">
           <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-600" aria-hidden="true" />
+            <span className="w-1.5 h-1.5 rounded-full bg-neutral-950" aria-hidden="true" />
             <span>{t('Adresse principale par défaut', 'Default primary address')}</span>
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -262,7 +262,7 @@ export function AddressesSection() {
                       </span>
                       {isDefault && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-600" aria-hidden="true" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-neutral-950" aria-hidden="true" />
                           {t('Par défaut', 'Default')}
                         </span>
                       )}
@@ -442,7 +442,7 @@ export function AddressesSection() {
               type="button"
               disabled={busy}
               onClick={() => void handleConfirmDelete()}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-40 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-40 transition-colors cursor-pointer"
             >
               {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{t('Supprimer définitivement', 'Delete address')}</span>
