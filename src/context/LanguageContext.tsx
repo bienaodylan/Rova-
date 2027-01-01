@@ -147,7 +147,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       const response = await fetch(`/api/region/detect${query}`);
       if (!response.ok) return;
 
-      const data = (await response.json()) as Partial<RegionProfile>;
+      const detected = (await response.json()) as Partial<RegionProfile>;
+      // Rovia taxi roule en Côte d'Ivoire : ailleurs, on garde Abidjan et le franc CFA.
+      const data: Partial<RegionProfile> = detected.countryCode === 'CI' ? detected : DEFAULT_REGION;
       const resolvedCurrency: AppCurrency =
         data.currency && VALID_CURRENCIES.includes(data.currency as AppCurrency)
           ? (data.currency as AppCurrency)

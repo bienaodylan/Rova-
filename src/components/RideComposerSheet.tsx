@@ -17,9 +17,13 @@ interface RideQuote {
 
 type Field = 'pickup' | 'destination';
 
+/** Le tarif taxi est toujours payé, donc affiché, en francs CFA. */
+const formatFare = (amount: number) =>
+  `${Math.round(amount).toString().replace(/\B(?=(\d{3})+$)/g, '\u202f')}\u00a0F`;
+
 /** Commande d'une course : adresses, puis prix fixe et maximum, puis confirmation. */
 export function RideComposerSheet() {
-  const { lang, t, formatLocalMoney, region } = useLanguage();
+  const { lang, t } = useLanguage();
   const { composerOpen, closeComposer, draft, setDraft, submitDelivery, recipients, busy } = useRovaApp();
 
   const [field, setField] = useState<Field>('destination');
@@ -35,6 +39,8 @@ export function RideComposerSheet() {
   const [quoteAttempt, setQuoteAttempt] = useState(0);
   const [route, setRoute] = useState<[number, number][]>([]);
   const destinationRef = useRef<HTMLInputElement>(null);
+  // Annule une position GPS arrivée après que le client a écrit son départ.
+  const locateRun = useRef(0);
 
   const stop = draft.stops[0];
   const ready = Boolean(draft.pickup.address.trim() && stop?.address.trim());
@@ -54,6 +60,7 @@ export function RideComposerSheet() {
       setNote(t('Votre appareil ne donne pas sa position. Écrivez votre départ.', 'Location is unavailable. Type your pickup.'));
       return;
     }
+    const run = ++locateRun.current;
     setLocating(true);
     setNote('');
     navigator.geolocation.getCurrentPosition(
@@ -66,10 +73,12 @@ export function RideComposerSheet() {
         } catch {
           // La position suffit : l'adresse écrite est un confort.
         }
+        if (run !== locateRun.current) return;
         setPlace('pickup', address, coords.latitude, coords.longitude);
         setLocating(false);
       },
       () => {
+        if (run !== locateRun.current) return;
         setLocating(false);
         setNote(t('Position non trouvée. Écrivez votre départ.', 'Location not found. Type your pickup.'));
       },
@@ -108,11 +117,12 @@ export function RideComposerSheet() {
     setSearchFailed(false);
     if (!composerOpen || !editing || text.length < 2 || text === chosen) {
       setResults([]);
+      setSearching(false);
       return;
     }
     let cancelled = false;
+    setSearching(true);
     const timer = window.setTimeout(async () => {
-      setSearching(true);
       try {
         const params = new URLSearchParams({ q: text, lat: String(draft.pickup.lat), lng: String(draft.pickup.lng) });
         const res = await fetch(`/api/geo/search?${params}`);
@@ -197,6 +207,11 @@ export function RideComposerSheet() {
   if (!composerOpen) return null;
 
   const choose = (place: { address: string; lat: number; lng: number }) => {
+    if (field === 'pickup') {
+      locateRun.current += 1;
+      setLocating(false);
+      setNote('');
+    }
     setPlace(field, place.address, place.lat, place.lng);
     setResults([]);
     const other = field === 'pickup' ? stop?.address : draft.pickup.address;
@@ -346,7 +361,7 @@ export function RideComposerSheet() {
                 {quote ? (
                   <>
                     <div className="flex items-center justify-between gap-3">
-                      <p className="font-display text-[40px] leading-none font-bold tracking-tight tabular-nums">{formatLocalMoney(quote.total, quote.currency)}</p>
+                      <p className="font-display text-[40px] leading-none font-bold tracking-tight tabular-nums">{formatFare(quote.total)}</p>
                       <TaxiIllustration className="w-24 shrink-0 h-auto" />
                     </div>
                     <p className="mt-2 text-sm text-white/85">
@@ -355,7 +370,7 @@ export function RideComposerSheet() {
                     </p>
                     <p className="mt-3 pt-3 border-t border-white/20 text-sm leading-snug">
                       {t('Gros embouteillage : ', 'Heavy traffic: ')}
-                      <strong className="text-[var(--rova-accent)]">{formatLocalMoney(quote.maximum, quote.currency)} {t('maximum', 'maximum')}</strong>
+                      <strong className="text-[var(--rova-accent)]">{formatFare(quote.maximum)} {t('maximum', 'maximum')}</strong>
                       {t('. Péage en plus s’il y en a un.', '. Any toll is extra.')}
                     </p>
                   </>

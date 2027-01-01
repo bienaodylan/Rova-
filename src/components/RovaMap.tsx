@@ -862,11 +862,11 @@ function LeafletRovaMap({
     L.tileLayer(
       geoapifyKey
         ? `https://maps.geoapify.com/v1/tile/osm-bright-grey/{z}/{x}/{y}.png?apiKey=${encodeURIComponent(geoapifyKey)}`
-        : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       {
         attribution: geoapifyKey
           ? 'Powered by <a href="https://www.geoapify.com/">Geoapify</a> | &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
-          : '&copy; OpenStreetMap contributors &copy; CARTO',
+          : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
         subdomains: geoapifyKey ? undefined : 'abcd',
         maxZoom: 19,
         className: 'rova-map-tiles',
