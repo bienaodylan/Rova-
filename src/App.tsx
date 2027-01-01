@@ -1,4 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { clearResume, readResume, saveResume } from './lib/resume';
+import { isSupabaseConfigured } from './lib/supabase';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -18,6 +20,8 @@ import { SupportSheet } from './components/UtilitySheets';
 import { AuthSheet } from './components/AuthSheet';
 import { ToastBanner } from './components/ToastBanner';
 
+const DriverSpace = lazy(() => import('./pages/DriverSpace').then((m) => ({ default: m.DriverSpace })));
+const VehicleReviews = lazy(() => import('./components/VehicleReviews').then((m) => ({ default: m.VehicleReviews })));
 const RovaHomeView = lazy(() => import('./pages/RovaHomeView').then((m) => ({ default: m.RovaHomeView })));
 const RidesView = lazy(() => import('./pages/RidesView').then((m) => ({ default: m.RidesView })));
 const RovaAccountView = lazy(() => import('./pages/RovaAccountView').then((m) => ({ default: m.RovaAccountView })));
@@ -118,6 +122,14 @@ function RovaApplicationShell({
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // Retour de connexion d'un chauffeur : directement dans son espace.
+  useEffect(() => {
+    const resume = readResume();
+    if (!firebaseUser || !profile || !resume || !('workspace' in resume)) return;
+    clearResume();
+    setWorkspace('driver');
+  }, [firebaseUser, profile]);
+
   const navigateTab = (next: PrimaryTab, accountSection?: string) => {
     setWorkspace('none');
     setActiveTab(next);
@@ -211,7 +223,11 @@ function RovaApplicationShell({
             </div>
           }
         >
-          {workspace === 'driver' && (
+          {workspace === 'driver' && isSupabaseConfigured() && <DriverSpace onBack={returnToMainApp} onSignIn={() => { saveResume({ workspace: 'driver' }); openAuthSheet(); }} />}
+          {workspace === 'operations' && isSupabaseConfigured() && isAdmin && (
+            <div className="max-w-5xl w-full mx-auto px-5 pt-7 pb-4"><VehicleReviews /></div>
+          )}
+          {workspace === 'driver' && !isSupabaseConfigured() && (
             <DriverWorkspace
               onRequestSignIn={openAuthSheet}
               onBackToClient={returnToMainApp}

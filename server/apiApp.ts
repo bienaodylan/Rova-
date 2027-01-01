@@ -9,6 +9,7 @@ import {
 import { createSupabaseRouter } from './supabaseRoutes.ts';
 import { createOperationsRouter } from './operationsRoutes.ts';
 import { createScheduledRouter } from './scheduledRoutes.ts';
+import { createVehicleControlRouter } from './vehicleControlRoutes.ts';
 
 dotenv.config();
 
@@ -468,6 +469,7 @@ export function createApiApp(): express.Express {
   // ============================================================================
   app.use('/api/v1', createOperationsRouter());
   app.use('/api/v1', createScheduledRouter());
+  app.use('/api/v1', createVehicleControlRouter());
   app.use('/api/v1', createSupabaseRouter());
 
   // ============================================================================

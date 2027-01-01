@@ -26,10 +26,12 @@ export function RidesView() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-10 space-y-5">
-      <h1 className="font-display text-[32px] leading-none font-bold tracking-tight">{t('Vos courses', 'Your rides')}</h1>
+    <div className="pb-10">
+      <header className="bg-[var(--rova-accent)] text-white">
+        <div className="max-w-2xl mx-auto px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-5">
+      <h1 className="font-display text-[40px] leading-none font-extrabold tracking-[-0.03em]">{t('Vos courses', 'Your rides')}</h1>
 
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-full bg-[var(--rova-surface)] p-1">
+      <div role="tablist" className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-white/12 p-1">
         {(['current', 'past'] as const).map((id) => (
           <button
             key={id}
@@ -38,14 +40,17 @@ export function RidesView() {
             aria-selected={tab === id}
             onClick={() => setTab(id)}
             className={`min-h-[44px] rounded-full text-sm font-semibold transition-colors cursor-pointer ${
-              tab === id ? 'bg-white text-[var(--rova-ink)] shadow-sm' : 'text-[var(--rova-muted)]'
+              tab === id ? 'bg-white text-[var(--rova-ink)]' : 'text-white'
             }`}
           >
             {id === 'current' ? t('En cours', 'Current') : t('Passées', 'Past')}
           </button>
         ))}
       </div>
+        </div>
+      </header>
 
+      <div className="max-w-2xl mx-auto px-5 pt-6">
       {loadingData ? (
         <p role="status" className="py-16 text-center text-sm text-[var(--rova-muted)]">{t('Chargement…', 'Loading…')}</p>
       ) : rides.length === 0 ? (
@@ -103,6 +108,7 @@ export function RidesView() {
           ))}
         </ul>
       )}
+      </div>
     </div>
   );
 }

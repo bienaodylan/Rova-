@@ -5,7 +5,6 @@ import {
   Bell,
   CalendarClock,
   ChevronRight,
-  Clock,
   RefreshCw,
   Search,
   User,
@@ -14,7 +13,10 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useRovaApp } from '../context/RovaAppContext';
 import berline from '../assets/cars/berline.webp';
-import { loadRecentPlaces } from '../lib/recentPlaces';
+import { loadLastPickup } from '../lib/recentPlaces';
+import { useSuggestions } from '../hooks/useSuggestions';
+import { SuggestionList } from '../components/SuggestionList';
+import { CleanCarCard } from '../components/CleanCarCard';
 import { VehicleIllustration } from '../components/VehicleIllustration';
 import { RovaWordmark } from '../components/RovaSplashScreen';
 import { BottomSheet } from '../components/BottomSheet';
@@ -48,7 +50,8 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
   } = useRovaApp();
 
   const [notifsOpen, setNotifsOpen] = useState(false);
-  const [places] = useState(() => loadRecentPlaces().slice(0, 3));
+  const [from] = useState(() => loadLastPickup() ?? { lat: 5.348, lng: -4.017 });
+  const suggestions = useSuggestions(from, true, 4);
 
   const firstName = useMemo(() => {
     const raw = profile?.displayName || firebaseUser?.displayName || '';
@@ -93,7 +96,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
             )}
           </header>
 
-          <h1 className="mt-9 font-display text-[46px] sm:text-[64px] leading-[1] font-extrabold tracking-[-0.03em] max-w-[9ch]">
+          <h1 className="mt-6 font-display text-[46px] sm:text-[64px] leading-[1] font-extrabold tracking-[-0.03em] max-w-[9ch]">
             {t('On vous emmène où ?', 'Where to?')}
           </h1>
 
@@ -101,7 +104,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
             type="button"
             whileTap={{ scale: 0.985 }}
             onClick={() => openComposer('single')}
-            className="mt-7 w-full sm:max-w-xl min-h-[68px] pl-5 pr-3 rounded-[22px] bg-white text-[var(--rova-ink)] flex items-center gap-3.5 text-left cursor-pointer"
+            className="mt-6 w-full sm:max-w-xl min-h-[68px] pl-5 pr-3 rounded-[22px] bg-white text-[var(--rova-ink)] flex items-center gap-3.5 text-left cursor-pointer"
           >
             <Search className="w-6 h-6 shrink-0" />
             <span className="font-display text-lg font-bold flex-1 truncate">{t('Votre destination', 'Your destination')}</span>
@@ -110,13 +113,14 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
             </span>
           </motion.button>
 
-          <div className="mt-1 flex justify-end">
-            <img src={berline} alt="" width={720} height={342} className="w-[112%] max-w-[460px] h-auto -mr-16 -mb-3 shrink-0" />
+          <div className="mt-2 flex justify-end">
+            <img src={berline} alt="" width={720} height={342} className="w-[78%] max-w-[380px] h-auto -mr-10 -mb-2 shrink-0" />
           </div>
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 pt-7 space-y-8">
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 pt-5 space-y-8">
+        <CleanCarCard />
       {(loadingData || activeDeliveries.length > 0 || upcomingReservations.length > 0 || recentCompleted.length > 0) && (
         <section className="space-y-4">
           {loadingData && (
@@ -330,22 +334,10 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
         </section>
       )}
 
-        {places.length > 0 && (
-          <ul aria-label={t('Vos lieux', 'Your places')} className="divide-y divide-[var(--rova-border)] -mt-3">
-            {places.map((place) => (
-              <li key={place.address}>
-                <button type="button" onClick={() => openComposer('single', { id: place.address, ownerId: '', phone: '', name: place.address, address: place.address, lat: place.lat, lng: place.lng })} className="w-full min-h-[64px] flex items-center gap-4 text-left cursor-pointer">
-                  <Clock className="w-5 h-5 shrink-0 text-[var(--rova-accent-text)]" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-semibold truncate">{place.address}</span>
-                    {place.detail && <span className="block text-sm text-[var(--rova-muted)] truncate">{place.detail}</span>}
-                  </span>
-                  <ChevronRight className="w-5 h-5 shrink-0 text-[var(--rova-muted)]" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <SuggestionList
+          items={suggestions}
+          onSelect={(place) => openComposer('single', { id: place.id, ownerId: '', phone: '', name: place.title, address: place.address, lat: place.lat, lng: place.lng })}
+        />
 
         <section aria-label={t('Nos prix', 'Our prices')}>
           <h2 className="font-display text-[26px] leading-tight font-extrabold tracking-tight">{t('Le petit prix, toujours.', 'Always the low price.')}</h2>

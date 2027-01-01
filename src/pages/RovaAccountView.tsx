@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  CarFront,
   ArrowLeft,
   Bell,
   ChevronRight,
@@ -17,7 +18,6 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useRovaApp } from '../context/RovaAppContext';
-import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { AppleLogo, GoogleLogo } from '../components/AuthSheet';
 import { getPaymentMethodLabelEn } from '../lib/logistics';
 import {
@@ -71,7 +71,6 @@ export function RovaAccountView({
     notificationsEnabled,
     unreadNotifCount,
   } = useRovaApp();
-  const { hidden: headerHidden, scrolled: headerScrolled } = useHideOnScroll();
 
   const [activeSection, setActiveSection] = useState<AccountSectionId>('profile');
   const [mobileSection, setMobileSection] = useState<AccountSectionId | null>(null);
@@ -368,90 +367,33 @@ export function RovaAccountView({
       {/* MOBILE & TABLET ARCHITECTURE (< lg) */}
       <div className="lg:hidden">
         {mobileSection === null ? (
-          <div className="space-y-6">
-            <header
-              className={`sticky top-0 z-30 -mx-4 px-4 py-3 transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none ${
-                headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
-              } ${
-                headerScrolled
-                  ? 'bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)]'
-                  : 'bg-white border-b border-transparent'
-              }`}
-            >
-              <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--rova-ink)]">
-                {t('Mon compte', 'My account')}
+          <div className="space-y-7">
+            <header className="bg-[var(--rova-accent)] text-white -mx-4 sm:-mx-6 sm:-mt-8 px-5 sm:px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-6">
+              <h1 className="font-display text-[40px] leading-none font-extrabold tracking-[-0.03em] truncate pb-1">
+                {firebaseUser ? fullName : t('Votre compte', 'Your account')}
               </h1>
-              <p className="text-xs text-[var(--rova-muted)] mt-0.5">
-                {t(
-                  'Identité, adresses, paiements et préférences.',
-                  'Identity, addresses, payments, and preferences.'
-                )}
-              </p>
-            </header>
-
-            <section className="rounded-3xl border border-[var(--rova-border)] bg-white p-5 space-y-4">
-              <div className="flex items-center gap-4">
-                {firebaseUser?.photoURL ? (
-                  <img
-                    src={firebaseUser.photoURL}
-                    alt={fullName}
-                    referrerPolicy="no-referrer"
-                    className="w-14 h-14 rounded-full object-cover border border-[var(--rova-border)] shrink-0"
-                  />
-                ) : (
-                  <div className="w-14 h-14 rounded-full bg-[var(--rova-accent)] text-white font-display text-lg font-bold flex items-center justify-center shrink-0">
-                    {initials}
-                  </div>
-                )}
-                <div className="min-w-0 space-y-0.5">
-                  <h2 className="font-display text-base font-bold text-[var(--rova-ink)] truncate">
-                    {fullName}
-                  </h2>
-                  <p className="text-xs text-[var(--rova-muted)] truncate">{emailDisplay}</p>
-                  {firebaseUser && (
-                    <p className="text-xs text-[var(--rova-muted)] inline-flex items-center gap-1.5 pt-0.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--rova-ink)] shrink-0" />
-                      <span>
-                        {firebaseUser.emailVerified
-                          ? t('Vérifié', 'Verified')
-                          : t('En attente', 'Pending')}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{roleLabel}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
-
               {firebaseUser ? (
-                <button
-                  type="button"
-                  onClick={() => selectSection('profile')}
-                  className="w-full min-h-[44px] rounded-full border border-[var(--rova-border)] bg-white hover:border-[var(--rova-ink)] text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer"
-                >
-                  {t('Modifier le profil', 'Edit profile')}
-                </button>
+                <p className="mt-2 text-white/80 truncate">{emailDisplay}</p>
               ) : (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => void signInWithGoogle().catch(() => {})}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-full bg-white border border-[var(--rova-border)] hover:border-[var(--rova-ink)] text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer"
-                  >
-                    <GoogleLogo className="w-3.5 h-3.5" />
-                    <span>Google</span>
+                <div className="mt-6 grid grid-cols-2 gap-2.5">
+                  <button type="button" onClick={() => void signInWithGoogle().catch(() => {})} className="min-h-[54px] inline-flex items-center justify-center gap-2.5 rounded-[18px] bg-white text-[var(--rova-ink)] font-bold cursor-pointer">
+                    <GoogleLogo className="w-4 h-4" />Google
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void signInWithApple().catch(() => {})}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-full bg-[var(--rova-accent)] text-white text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
-                  >
-                    <AppleLogo className="w-3.5 h-3.5" />
-                    <span>Apple</span>
+                  <button type="button" onClick={() => void signInWithApple().catch(() => {})} className="min-h-[54px] inline-flex items-center justify-center gap-2.5 rounded-[18px] bg-black text-white font-bold cursor-pointer">
+                    <AppleLogo className="w-4 h-4" />Apple
                   </button>
                 </div>
               )}
-            </section>
+            </header>
+
+            <button type="button" onClick={() => onOpenWorkspace('driver')} className="w-full min-h-[84px] rounded-[24px] bg-[var(--rova-accent-soft)] px-5 flex items-center gap-4 text-left cursor-pointer">
+              <CarFront className="w-7 h-7 shrink-0 text-[var(--rova-accent-text)]" />
+              <span className="flex-1 min-w-0">
+                <span className="block font-display text-lg font-bold">{t('Conduire avec Rovia', 'Drive with Rovia')}</span>
+                <span className="block text-sm text-[var(--rova-muted)]">{t('1 000 F par jour, 0 % de commission', '1,000 F a day, 0% commission')}</span>
+              </span>
+              <ChevronRight className="w-5 h-5 shrink-0" />
+            </button>
 
             {firebaseUser && (
               <section className="space-y-2">
@@ -482,12 +424,9 @@ export function RovaAccountView({
             )}
 
             <section className="space-y-2">
-              <h2 className="text-xs font-medium text-[var(--rova-muted)] px-1">
-                {t('Paramètres', 'Settings')}
-              </h2>
               <nav
                 aria-label={t('Paramètres du compte', 'Account settings')}
-                className="rounded-3xl border border-[var(--rova-border)] bg-white overflow-hidden divide-y divide-[var(--rova-border)]"
+                className="divide-y divide-[var(--rova-border)]"
               >
                 {navItems.map((item) => {
                   const Icon = item.icon;
@@ -496,12 +435,12 @@ export function RovaAccountView({
                       key={item.id}
                       type="button"
                       onClick={() => selectSection(item.id)}
-                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-3 active:bg-[var(--rova-surface)]/80 transition-colors cursor-pointer"
+                      className="w-full px-1 min-h-[68px] text-left flex items-center justify-between gap-3 active:bg-[var(--rova-surface)]/80 transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <Icon className="w-4 h-4 text-[var(--rova-ink)] shrink-0" />
+                        <Icon className="w-5 h-5 text-[var(--rova-accent-text)] shrink-0" />
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
+                          <p className="text-base font-semibold text-[var(--rova-ink)] truncate">
                             {item.label}
                           </p>
                           <p className="text-xs text-[var(--rova-muted)] truncate mt-0.5">{item.hint}</p>

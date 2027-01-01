@@ -1,3 +1,4 @@
+import { suspendOverdueDrivers } from './vehicleControlRoutes.ts';
 import express from 'express';
 import crypto from 'crypto';
 import {
@@ -1275,6 +1276,7 @@ export function createOperationsRouter(): express.Router {
         const city = getCityById(delivery.city_id ? String(delivery.city_id) : 'abidjan', cities) || cities[0];
         const nextWave = Number(delivery.dispatch_wave || 0) + 1;
 
+        await suspendOverdueDrivers(admin).catch((err) => console.error('suspendOverdueDrivers:', err));
         const { data: rawDrivers } = await admin
           .from('driver_dispatch')
           .select('*')

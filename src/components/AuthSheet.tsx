@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { Loader2, } from 'lucide-react';
 import { BottomSheet } from './BottomSheet';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -81,33 +81,18 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
       size="sm"
       title={t('Connexion à Rovia', 'Sign in to Rovia')}
       subtitle={t(
-        'Pour commander et suivre vos courses',
-        'Sync your rides, saved addresses, and live tracking.'
+        'Pour que le chauffeur sache qui il prend',
+        'So your driver knows who to pick up.'
       )}
     >
       <div className="space-y-4">
-        {/* Brand Identity Header */}
-        <div className="rounded-3xl bg-neutral-50 border border-neutral-200/80 p-4 flex items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <span className="font-display text-lg font-extrabold tracking-tight text-neutral-950 inline-flex items-baseline">
-              Rovia<span className="text-[var(--rova-accent-text)]">.</span>
-            </span>
-            <p className="text-xs text-neutral-500">
-              {t('Accès rapide et sécurisé en un geste', 'Fast, secure one-tap access')}
-            </p>
-          </div>
-          <div className="w-10 h-10 rounded-full bg-white border border-neutral-200 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-4 h-4 text-red-600" />
-          </div>
-        </div>
-
         {/* Provider Action Buttons */}
         <div className="space-y-2.5">
           <button
             type="button"
             disabled={pendingProvider !== null}
             onClick={() => void handleGoogle()}
-            className="w-full min-h-[48px] px-5 py-3 rounded-full bg-white border border-neutral-300 hover:border-neutral-950 text-neutral-950 text-sm font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[60px] px-5 rounded-[18px] bg-[var(--rova-surface)] hover:bg-[var(--rova-surface-2)] text-[var(--rova-ink)] text-lg font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {pendingProvider === 'google' ? (
               <Loader2 className="w-4 h-4 animate-spin text-neutral-700" />
@@ -121,7 +106,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
             type="button"
             disabled={pendingProvider !== null}
             onClick={() => void handleApple()}
-            className="w-full min-h-[48px] px-5 py-3 rounded-full bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[60px] px-5 rounded-[18px] bg-black text-white text-lg font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {pendingProvider === 'apple' ? (
               <Loader2 className="w-4 h-4 animate-spin text-white" />
@@ -141,12 +126,6 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
           </div>
         )}
 
-        <p className="text-[11px] text-neutral-400 text-center leading-relaxed pt-1">
-          {t(
-            'Vos données sont protégées par authentification chiffrée.',
-            'Your data is protected with encrypted authentication.'
-          )}
-        </p>
       </div>
     </BottomSheet>
   );

@@ -28,6 +28,7 @@ import {
   CustodyStatus,
   validateDeliveryTransition,
 } from './engines/stateMachineEngine.ts';
+import { suspendOverdueDrivers } from './vehicleControlRoutes.ts';
 import { renderNotificationTemplate } from './engines/notificationEngine.ts';
 import {
   computeServerRoadRoute,
@@ -854,6 +855,7 @@ export function createSupabaseRouter(): express.Router {
       // 4. Trigger Wave-1 Dispatch Offers to Eligible Couriers in the Same City
       let offersDispatched = 0;
       if (status === 'searching_courier') {
+        await suspendOverdueDrivers(admin).catch((err) => console.error('suspendOverdueDrivers:', err));
         const { data: onlineDrivers } = await admin
           .from('driver_dispatch')
           .select('*')
