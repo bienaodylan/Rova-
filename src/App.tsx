@@ -275,7 +275,7 @@ function RovaApplicationShell({
       )}
 
       {/* Continuous Animated Main Content Area */}
-      <main className="flex-1 pb-28">
+      <main className={activeTab === 'home' ? 'flex-1' : 'flex-1 pb-28'}>
         <Suspense
           fallback={
             <div className="min-h-[50vh] flex items-center justify-center text-xs text-neutral-500">

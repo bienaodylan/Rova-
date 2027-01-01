@@ -83,6 +83,40 @@
   margin: 10px 12px !important;
 }
 
+/* Point bleu : la position de la personne sur la carte */
+.rova-me-dot {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #1a73e8;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+}
+.rova-me-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  background: #1a73e8;
+  opacity: 0.35;
+  z-index: -1;
+  animation: rova-me-pulse 2.2s ease-out infinite;
+}
+@keyframes rova-me-pulse {
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rova-me-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* Hide scrollbars cleanly for horizontal pills & filter strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -132,4 +166,16 @@ button,
 a,
 [role='button'] {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Accueil : une seule page fixe */
+.rova-fixed-page,
+.rova-fixed-page body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+:root {
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }

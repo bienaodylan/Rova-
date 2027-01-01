@@ -8,7 +8,9 @@ import { useRovaApp } from '../context/RovaAppContext';
 import { GeoPlace, PaymentMethod } from '../types/rova';
 import { loadVisits, rememberVisit, saveLastPickup } from '../lib/recentPlaces';
 import { distanceKm, matchKnown, Suggestion } from '../lib/suggestions';
-import { recentFix, trackPosition } from '../lib/geolocation';
+import { Fix, followPosition, locationState, recentFix, trackPosition } from '../lib/geolocation';
+import { AIRPORT } from '../lib/airport';
+import { CollapsibleSheet } from './CollapsibleSheet';
 import { namePoint, tidyName } from '../lib/placeNames';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { formatFare, haversineDistanceKm } from '../lib/logistics';
@@ -84,6 +86,8 @@ export function RideComposerSheet() {
   const [searchFailed, setSearchFailed] = useState(false);
   const [locating, setLocating] = useState(false);
   const [refused, setRefused] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(true);
+  const [me, setMe] = useState<Fix | null>(null);
   const stopTracking = useRef<() => void>(() => {});
   const placesRef = useRef(places);
   placesRef.current = places;
@@ -146,6 +150,7 @@ export function RideComposerSheet() {
     setLocating(true);
     const fail = (message: string) => {
       setLocating(false);
+      setSheetOpen(true);
       setNote(message);
       // Une destination est déjà choisie : il ne manque que le départ.
       if (phaseRef.current === 'fare') {
@@ -155,6 +160,7 @@ export function RideComposerSheet() {
     };
     stopTracking.current = trackPosition({
       onFix: (fix) => {
+        setMe(fix);
         if (run !== locateRun.current || distanceKm(fix, ABIDJAN) > FAR_KM) return;
         setPlace('pickup', t('Ma position', 'My location'), fix.lat, fix.lng);
       },
@@ -177,6 +183,23 @@ export function RideComposerSheet() {
     });
   };
 
+  // Point bleu : suit la personne dès que la position est autorisée.
+  const located = Boolean(me);
+  useEffect(() => {
+    if (!composerOpen || phase === 'search') return;
+    let stop = () => {};
+    let gone = false;
+    const start = () => {
+      stop = followPosition(setMe);
+    };
+    if (located) start();
+    else void locationState().then((state) => !gone && state === 'granted' && start());
+    return () => {
+      gone = true;
+      stop();
+    };
+  }, [composerOpen, phase === 'search', located]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // À l'ouverture : repartir de la course préparée et chercher le point de départ.
   useEffect(() => {
     if (!composerOpen) return;
@@ -184,6 +207,8 @@ export function RideComposerSheet() {
     setQuery({ pickup: draft.pickup.address, destination: draft.stops[0]?.address || '' });
     setPhase(hasBoth ? 'fare' : 'map');
     mapTouched.current = false;
+    setSheetOpen(true);
+    setMe(recentFix());
     setField('destination');
     setQuote(null);
     setQuoteError('');
@@ -485,16 +510,17 @@ export function RideComposerSheet() {
           mapTouched.current = true;
         }}
       >
-        <div className="absolute inset-0">
+        <div className="absolute inset-x-0 top-0 bottom-6">
           <RovaMap
             center={[draft.pickup.lat, draft.pickup.lng]}
             zoom={16}
             heightClass="h-full"
             className="h-full !rounded-none !border-0"
+            me={me}
             onMapCenterChanged={(lat, lng) => void movePickup(lat, lng)}
           />
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 z-[500] -translate-x-1/2 -translate-y-full flex flex-col items-center">
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[calc(50%-12px)] z-[500] -translate-x-1/2 -translate-y-full flex flex-col items-center">
           <span className="w-11 h-11 rounded-[14px] bg-[var(--rova-accent)] border-2 border-white shadow-lg flex items-center justify-center">
             <span className="w-3 h-3 rounded-full bg-white" />
           </span>
@@ -503,7 +529,7 @@ export function RideComposerSheet() {
         <button
           type="button"
           onClick={() => openSearch('pickup')}
-          className="absolute z-[1000] left-1/2 -translate-x-1/2 bottom-[calc(50%+76px)] max-w-[calc(100%-7rem)] rounded-2xl bg-white shadow-lg pl-4 pr-2.5 py-2 flex items-center gap-2 text-left cursor-pointer"
+          className="absolute z-[1000] left-1/2 -translate-x-1/2 bottom-[calc(50%+88px)] max-w-[calc(100%-7rem)] rounded-2xl bg-white shadow-lg pl-4 pr-2.5 py-2 flex items-center gap-2 text-left cursor-pointer"
         >
           <span className="min-w-0">
             <span className="block text-xs text-[var(--rova-muted)]">{t('Départ', 'Pickup')}</span>
@@ -521,21 +547,24 @@ export function RideComposerSheet() {
         </button>
       </div>
 
-      <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-5 pt-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] h-[54dvh] flex flex-col">
-        <button
-          type="button"
-          onClick={() => openSearch('destination')}
-          className="w-full min-h-[62px] shrink-0 rounded-[20px] bg-[var(--rova-accent)] text-white px-5 flex items-center gap-3.5 font-display text-xl font-bold text-left cursor-pointer"
-        >
-          <Search className="w-6 h-6 shrink-0" />
-          {t('Où allez-vous ?', 'Where to?')}
-        </button>
+      <CollapsibleSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        head={
+          <button
+            type="button"
+            onClick={() => openSearch('destination')}
+            className="w-full min-h-[62px] rounded-[20px] bg-[var(--rova-accent)] text-white px-5 flex items-center gap-3.5 font-display text-xl font-bold text-left cursor-pointer"
+          >
+            <Search className="w-6 h-6 shrink-0" />
+            {t('Où allez-vous ?', 'Where to?')}
+          </button>
+        }
+      >
         {refused && locationHelp}
-        {note && <p role="status" className="pt-3 text-sm text-[var(--rova-muted)]">{note}</p>}
-        <div className="mt-2 flex-1 min-h-0 overflow-y-auto">
-          <SuggestionList items={suggestions} onSelect={goTo} />
-        </div>
-      </div>
+        {note && <p role="status" className="pt-2 text-sm text-[var(--rova-muted)]">{note}</p>}
+        <SuggestionList items={suggestions} onSelect={goTo} />
+      </CollapsibleSheet>
     </>
   );
 
@@ -613,7 +642,7 @@ export function RideComposerSheet() {
           <>
             <div className="relative isolate flex-1 min-h-[180px] overflow-hidden bg-[var(--rova-surface)]">
               <div className="absolute inset-x-0 top-0 bottom-6">
-              <RovaMap center={[draft.pickup.lat, draft.pickup.lng]} markers={markers} routeCoordinates={route} heightClass="h-full" className="h-full !rounded-none !border-0" />
+              <RovaMap center={[draft.pickup.lat, draft.pickup.lng]} markers={markers} me={me} routeCoordinates={route} heightClass="h-full" className="h-full !rounded-none !border-0" />
               </div>
               <button type="button" onClick={() => setPhase('map')} aria-label={t('Retour', 'Back')} className="absolute top-3 left-3 z-[1000] w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
                 <ArrowLeft className="w-5 h-5" />
@@ -682,7 +711,7 @@ export function RideComposerSheet() {
               </div>
               {later && (
                 <label className="block text-sm font-semibold space-y-1.5">
-                  <span>{t('Jour et heure', 'Date and time')}</span>
+                  <span>{draft.pickup.address === AIRPORT.address ? t('Heure d’arrivée du vol', 'Flight arrival time') : t('Jour et heure', 'Date and time')}</span>
                   <input type="datetime-local" min={now} value={draft.scheduledFor} onChange={(e) => setDraft((p) => ({ ...p, scheduledFor: e.target.value }))} className="w-full min-h-[50px] rounded-2xl bg-[var(--rova-surface)] px-4 text-base" />
                 </label>
               )}

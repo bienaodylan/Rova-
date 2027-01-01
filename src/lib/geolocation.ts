@@ -91,3 +91,17 @@ export function trackPosition(handlers: {
   });
   return stop;
 }
+
+/** Suit la personne tant que la carte est ouverte, pour le point bleu. Ne demande jamais l'autorisation lui-même. */
+export function followPosition(onMove: (fix: Fix) => void): () => void {
+  if (!navigator.geolocation) return () => {};
+  const watch = navigator.geolocation.watchPosition(
+    ({ coords }) => {
+      lastFix = { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy, at: Date.now() };
+      onMove(lastFix);
+    },
+    () => {},
+    { enableHighAccuracy: true, maximumAge: 5_000 }
+  );
+  return () => navigator.geolocation.clearWatch(watch);
+}

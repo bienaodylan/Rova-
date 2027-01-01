@@ -30,7 +30,16 @@ export interface MapMarkerItem {
   meta?: string;
 }
 
+/** Position de la personne : point bleu et cercle de précision. */
+export interface MyPosition {
+  lat: number;
+  lng: number;
+  accuracy: number;
+}
+const MY_BLUE = '#1A73E8';
+
 interface RovaMapProps {
+  me?: MyPosition | null;
   center?: [number, number];
   zoom?: number;
   markers?: MapMarkerItem[];
@@ -136,6 +145,34 @@ function RovaAdvancedMarker({
         </InfoWindow>
       )}
     </>
+  );
+}
+
+function GoogleMyPosition({ me, label }: { me: MyPosition; label: string }) {
+  const map = useMap();
+  const mapsLib = useMapsLibrary('maps');
+  const circle = useRef<google.maps.Circle | null>(null);
+
+  useEffect(() => {
+    if (!map || !mapsLib) return;
+    circle.current = new mapsLib.Circle({
+      map, clickable: false, strokeColor: MY_BLUE, strokeOpacity: 0.25, strokeWeight: 1, fillColor: MY_BLUE, fillOpacity: 0.12,
+      center: { lat: me.lat, lng: me.lng }, radius: me.accuracy,
+    });
+    return () => circle.current?.setMap(null);
+    // Le cercle est créé une fois, puis déplacé.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, mapsLib]);
+
+  useEffect(() => {
+    circle.current?.setCenter({ lat: me.lat, lng: me.lng });
+    circle.current?.setRadius(me.accuracy);
+  }, [me.lat, me.lng, me.accuracy]);
+
+  return (
+    <AdvancedMarker position={{ lat: me.lat, lng: me.lng }} title={label} zIndex={1} anchorLeft="-50%" anchorTop="-50%">
+      <span className="rova-me-dot" />
+    </AdvancedMarker>
   );
 }
 
@@ -300,6 +337,7 @@ function GoogleRovaMap({
   className = '',
   centerMarker = false,
   onMapCenterChanged,
+  me,
 }: RovaMapProps) {
   const { t, region } = useLanguage();
   const loadingStatus = useApiLoadingStatus();
@@ -574,6 +612,7 @@ function GoogleRovaMap({
         followDriver={followDriver}
         centerMarker={centerMarker}
         onMapCenterChanged={onMapCenterChanged}
+        me={me}
         heightClass={heightClass}
         className={className}
       />
@@ -699,6 +738,7 @@ function GoogleRovaMap({
             panTarget={panTarget}
             followDriver={followDriver}
           />
+          {me && <GoogleMyPosition me={me} label={t('Vous êtes ici', 'You are here')} />}
           {validMarkers.map((m) => (
             <RovaAdvancedMarker
               key={m.id}
@@ -778,6 +818,7 @@ function LeafletRovaMap({
   className = '',
   centerMarker = false,
   onMapCenterChanged,
+  me,
 }: RovaMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -880,7 +921,7 @@ function LeafletRovaMap({
     // whenever its container becomes visible or changes dimensions.
     const invalidateMapSize = () => {
       window.requestAnimationFrame(() => {
-        if (mapRef.current === map) map.invalidateSize({ pan: false, animate: false });
+        if (mapRef.current === map) map.invalidateSize({ pan: true, animate: false });
       });
     };
     map.whenReady(invalidateMapSize);
@@ -937,6 +978,31 @@ function LeafletRovaMap({
       map.off('click', handler);
     };
   }, [interactivePick]);
+
+  const meLayer = useRef<{ dot: L.Marker; circle: L.Circle } | null>(null);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!me) {
+      meLayer.current?.dot.remove();
+      meLayer.current?.circle.remove();
+      meLayer.current = null;
+      return;
+    }
+    const at: [number, number] = [me.lat, me.lng];
+    if (meLayer.current) {
+      meLayer.current.dot.setLatLng(at);
+      meLayer.current.circle.setLatLng(at).setRadius(me.accuracy);
+      return;
+    }
+    meLayer.current = {
+      circle: L.circle(at, { radius: me.accuracy, color: MY_BLUE, weight: 1, opacity: 0.25, fillColor: MY_BLUE, fillOpacity: 0.12, interactive: false }).addTo(map),
+      dot: L.marker(at, {
+        interactive: false, zIndexOffset: -100,
+        icon: L.divIcon({ className: '', html: '<span class="rova-me-dot"></span>', iconSize: [20, 20], iconAnchor: [10, 10] }),
+      }).addTo(map),
+    };
+  }, [me]);
 
   const lastBoundsKeyRef = useRef<string>('');
 
