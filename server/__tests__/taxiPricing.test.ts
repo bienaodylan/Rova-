@@ -18,14 +18,14 @@ const quote = (km: number, min: number, extra = {}) => {
   return r.quote;
 };
 
-test('taxi : 600 F au départ + 140 F/km, avec un maximum', () => {
+test('taxi : 650 F au départ + 140 F/km, avec un maximum', () => {
   const prices = [quote(2.4, 7), quote(9.5, 17), quote(20.4, 33)].map((q) => [q.customerTotal, q.maximumTotal]);
-  assert.deepEqual(prices, [[950, 1450], [1950, 2450], [3450, 4450]]);
+  assert.deepEqual(prices, [[1000, 1500], [2000, 2500], [3500, 4500]]);
   assert.equal(computeTaxiMaximum(2100), 3100);
 });
 
 test('taxi : pas de hausse en heure de pointe, en priorité ou si le trajet dure', () => {
-  assert.equal(quote(9.5, 90, { isPeakHour: true, isPriority: true }).customerTotal, 1950);
+  assert.equal(quote(9.5, 90, { isPeakHour: true, isPriority: true }).customerTotal, 2000);
 });
 
 test('taxi : le chauffeur garde tout', () => {

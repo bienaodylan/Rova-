@@ -124,14 +124,14 @@ interface VehicleBaseTariff {
   commissionRate: number;
 }
 
-// Taxi : 600 F au départ + 140 F/km. Aucune commission (le chauffeur paie un forfait
+// Taxi : 650 F au départ + 140 F/km. Aucune commission (le chauffeur paie un forfait
 // journalier) et aucune hausse liée à la demande, à la pluie ou à l'heure.
 export const TAXI_CATEGORY = 'car';
 const TAXI_XOF_TARIFF: VehicleBaseTariff = {
-  baseFee: 600,
+  baseFee: 650,
   perKmRate: 140,
   perMinRate: 0,
-  minimumFare: 600,
+  minimumFare: 650,
   cargoSurcharge: 0,
   fragileSurcharge: 0,
   multiStopFee: 300,
