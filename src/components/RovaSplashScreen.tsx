@@ -21,9 +21,9 @@ const SIZE_MAP: Record<NonNullable<RovaWordmarkProps['size']>, string> = {
 export function RovaWordmark({ size = 'md', className = '' }: RovaWordmarkProps) {
   return (
     <span
-      className={`font-display font-extrabold text-[#171717] select-none inline-flex items-baseline leading-none ${SIZE_MAP[size]} ${className}`}
+      className={`font-display font-extrabold text-[var(--rova-ink)] select-none inline-flex items-baseline leading-none ${SIZE_MAP[size]} ${className}`}
     >
-      Rovia<span className="text-[#E52B32] tracking-normal">.</span>
+      Rovia<span className="text-[var(--rova-accent-text)] tracking-normal">.</span>
     </span>
   );
 }
@@ -73,7 +73,7 @@ export function RovaSplashScreen({ ready }: RovaSplashScreenProps) {
           transition={{ duration: prefersReducedMotion ? 0.15 : 0.36, ease: [0.16, 1, 0.3, 1] }}
           aria-label={t('Chargement de Rovia', 'Loading Rovia')}
           role="status"
-          className="fixed inset-0 z-[200] bg-white text-[#171717] flex flex-col items-center justify-center px-6 select-none overflow-hidden"
+          className="fixed inset-0 z-[200] bg-white text-[var(--rova-ink)] flex flex-col items-center justify-center px-6 select-none overflow-hidden"
         >
           <motion.div
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.97 }}
@@ -86,7 +86,7 @@ export function RovaSplashScreen({ ready }: RovaSplashScreenProps) {
             <RovaWordmark size="xl" />
 
             {/* Crisp red-black route line progress indicator */}
-            <div className="mt-6 w-36 h-[2px] rounded-full bg-[#E5E5E5] overflow-hidden">
+            <div className="mt-6 w-36 h-[2px] rounded-full bg-[var(--rova-border)] overflow-hidden">
               <motion.div
                 initial={{ x: '-100%' }}
                 animate={{ x: '100%' }}
@@ -95,7 +95,7 @@ export function RovaSplashScreen({ ready }: RovaSplashScreenProps) {
                   duration: 1.15,
                   ease: [0.4, 0, 0.2, 1],
                 }}
-                className="w-1/2 h-full bg-gradient-to-r from-[#171717] via-[#E52B32] to-[#E52B32] rounded-full"
+                className="w-1/2 h-full bg-gradient-to-r from-[var(--rova-ink)] via-[var(--rova-accent)] to-[var(--rova-accent)] rounded-full"
               />
             </div>
 

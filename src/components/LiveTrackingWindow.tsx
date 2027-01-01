@@ -349,7 +349,7 @@ export function LiveTrackingWindow({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#171717]/45 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[var(--rova-ink)]/45 backdrop-blur-[2px]"
           />
 
           {/* Fixed In-App Tracking Window */}
@@ -358,25 +358,25 @@ export function LiveTrackingWindow({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.99 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full sm:max-w-2xl h-[94dvh] sm:h-[min(860px,90dvh)] bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_24px_64px_rgba(23,23,23,0.18)] border border-[#E5E5E5] flex flex-col overflow-hidden"
+            className="relative z-10 w-full sm:max-w-2xl h-[94dvh] sm:h-[min(860px,90dvh)] bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_24px_64px_rgba(23,23,23,0.18)] border border-[var(--rova-border)] flex flex-col overflow-hidden"
           >
             {/* Mobile Drag Handle */}
             <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
-              <span className="w-9 h-1 rounded-full bg-[#E5E5E5]" aria-hidden="true" />
+              <span className="w-9 h-1 rounded-full bg-[var(--rova-border)]" aria-hidden="true" />
             </div>
 
             {/* Clean Operational Header */}
-            <header className="px-5 sm:px-6 pt-2.5 sm:pt-4 pb-3.5 border-b border-[#E5E5E5] flex items-center justify-between gap-3 shrink-0 bg-white">
+            <header className="px-5 sm:px-6 pt-2.5 sm:pt-4 pb-3.5 border-b border-[var(--rova-border)] flex items-center justify-between gap-3 shrink-0 bg-white">
               <div className="min-w-0 flex items-center gap-3">
                 <RovaWordmark size="sm" />
-                <span className="text-[#E5E5E5]" aria-hidden="true">/</span>
+                <span className="text-[var(--rova-border)]" aria-hidden="true">/</span>
                 <div className="min-w-0">
-                  <p className="font-mono text-sm font-bold text-[#171717] truncate">
+                  <p className="font-mono text-sm font-bold text-[var(--rova-ink)] truncate">
                     {isTokenMode
                       ? record?.reference || t('Suivi en direct', 'Live tracking')
                       : delivery?.reference || t('Suivi en direct', 'Live tracking')}
                   </p>
-                  <p className="text-[11px] text-[#777777] truncate">
+                  <p className="text-[11px] text-[var(--rova-muted)] truncate">
                     {isTokenMode
                       ? t('Suivi destinataire', 'Recipient tracking')
                       : t('Suivi expéditeur', 'Sender tracking')}
@@ -391,12 +391,12 @@ export function LiveTrackingWindow({
                     onClick={() => void enableRecipientAlerts()}
                     className={`min-h-[40px] px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                       recipientAlertsOn
-                        ? 'bg-[#171717] text-white'
-                        : 'border border-[#E5E5E5] hover:border-[#171717] text-[#171717]'
+                        ? 'bg-[var(--rova-ink)] text-white'
+                        : 'border border-[var(--rova-border)] hover:border-[var(--rova-ink)] text-[var(--rova-ink)]'
                     }`}
                   >
                     {recipientAlertsOn ? (
-                      <BellRing className="w-3.5 h-3.5 text-[#E52B32]" />
+                      <BellRing className="w-3.5 h-3.5 text-[var(--rova-accent-text)]" />
                     ) : (
                       <Bell className="w-3.5 h-3.5" />
                     )}
@@ -412,7 +412,7 @@ export function LiveTrackingWindow({
                   type="button"
                   onClick={onClose}
                   aria-label={t('Fermer la fenêtre de suivi', 'Close tracking window')}
-                  className="min-w-[44px] min-h-[44px] -mr-1.5 rounded-full hover:bg-[#F3F3F3] flex items-center justify-center text-[#777777] hover:text-[#171717] transition-colors cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] -mr-1.5 rounded-full hover:bg-[var(--rova-surface)] flex items-center justify-center text-[var(--rova-muted)] hover:text-[var(--rova-ink)] transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -421,7 +421,7 @@ export function LiveTrackingWindow({
 
             {/* Operational ETA Strip (only when real reliable ETA exists) */}
             {activeEta && (
-              <div className="px-5 sm:px-6 py-3 bg-[#171717] text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="px-5 sm:px-6 py-3 bg-[var(--rova-ink)] text-white flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                   {hasLiveGps && (
                     <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
@@ -435,7 +435,7 @@ export function LiveTrackingWindow({
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 font-mono text-xs tabular-nums">
-                  <Clock className="w-3.5 h-3.5 text-[#E52B32]" />
+                  <Clock className="w-3.5 h-3.5 text-[var(--rova-accent-text)]" />
                   <span className="font-bold text-white">{activeEta.clock}</span>
                   <span className="text-neutral-400">({activeEta.relative})</span>
                 </div>
@@ -450,7 +450,7 @@ export function LiveTrackingWindow({
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="mx-5 sm:mx-6 mt-3 rounded-2xl bg-[#E52B32] text-white px-4 py-3 flex items-center justify-between gap-3 shrink-0"
+                  className="mx-5 sm:mx-6 mt-3 rounded-2xl bg-[var(--rova-accent)] text-[var(--rova-on-accent)] px-4 py-3 flex items-center justify-between gap-3 shrink-0"
                 >
                   <div className="min-w-0">
                     <p className="text-xs font-bold truncate">{liveUpdateBanner.title}</p>
@@ -483,19 +483,19 @@ export function LiveTrackingWindow({
                       e.preventDefault();
                       if (inputCode.trim()) onLookupToken(inputCode.trim());
                     }}
-                    className="flex items-center gap-2 rounded-full border border-[#E5E5E5] bg-[#F3F3F3]/60 pl-4 pr-1.5 py-1.5 focus-within:border-[#171717] focus-within:bg-white transition-colors"
+                    className="flex items-center gap-2 rounded-full border border-[var(--rova-border)] bg-[var(--rova-surface)]/60 pl-4 pr-1.5 py-1.5 focus-within:border-[var(--rova-ink)] focus-within:bg-white transition-colors"
                   >
-                    <Search className="w-4 h-4 text-[#777777] shrink-0" />
+                    <Search className="w-4 h-4 text-[var(--rova-muted)] shrink-0" />
                     <input
                       type="text"
                       value={inputCode}
                       onChange={(e) => setInputCode(e.target.value)}
                       placeholder={t('Code de suivi (ex. rvt_...)', 'Tracking code (e.g. rvt_...)')}
-                      className="flex-1 bg-transparent font-mono text-xs sm:text-sm text-[#171717] focus:outline-none min-w-0 py-1.5"
+                      className="flex-1 bg-transparent font-mono text-xs sm:text-sm text-[var(--rova-ink)] focus:outline-none min-w-0 py-1.5"
                     />
                     <button
                       type="submit"
-                      className="min-h-[34px] px-4 rounded-full bg-[#171717] text-white text-xs font-semibold hover:bg-[#E52B32] transition-colors shrink-0 cursor-pointer"
+                      className="min-h-[34px] px-4 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-accent)] transition-colors shrink-0 cursor-pointer"
                     >
                       {t('Suivre', 'Track')}
                     </button>
@@ -503,22 +503,22 @@ export function LiveTrackingWindow({
 
                   {loadingToken && (
                     <div className="py-12 text-center space-y-2">
-                      <Clock className="w-5 h-5 mx-auto text-[#777777] animate-spin" />
-                      <p className="text-sm text-[#777777]">
+                      <Clock className="w-5 h-5 mx-auto text-[var(--rova-muted)] animate-spin" />
+                      <p className="text-sm text-[var(--rova-muted)]">
                         {t('Connexion au suivi en direct...', 'Connecting to live tracking...')}
                       </p>
                     </div>
                   )}
 
                   {!loadingToken && !record && (
-                    <div className="rounded-3xl border border-[#E5E5E5] bg-white px-6 py-10 text-center space-y-2.5">
-                      <MapPin className="w-5 h-5 text-[#777777] mx-auto" />
-                      <h2 className="font-display text-base font-bold text-[#171717]">
+                    <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-6 py-10 text-center space-y-2.5">
+                      <MapPin className="w-5 h-5 text-[var(--rova-muted)] mx-auto" />
+                      <h2 className="font-display text-base font-bold text-[var(--rova-ink)]">
                         {notFound
                           ? t('Aucun colis trouvé pour ce code', 'No parcel found for this code')
                           : t('Suivi en direct Rovia', 'Rovia Live Tracking')}
                       </h2>
-                      <p className="text-xs text-[#777777] max-w-sm mx-auto leading-relaxed">
+                      <p className="text-xs text-[var(--rova-muted)] max-w-sm mx-auto leading-relaxed">
                         {t(
                           'Vérifiez le code communiqué par l’expéditeur pour suivre le livreur et connaître l’heure d’arrivée estimée.',
                           'Verify the tracking code shared by the sender to follow your courier and estimated arrival.'
@@ -530,7 +530,7 @@ export function LiveTrackingWindow({
                   {!loadingToken && record && (
                     <div className="space-y-5">
                       {/* Map-First View */}
-                      <div className="overflow-hidden rounded-3xl border border-[#E5E5E5]">
+                      <div className="overflow-hidden rounded-3xl border border-[var(--rova-border)]">
                         <RovaMap
                           center={[record.destinationLat, record.destinationLng]}
                           zoom={14}
@@ -542,15 +542,15 @@ export function LiveTrackingWindow({
                       </div>
 
                       {/* Recipient & Courier Header */}
-                      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E5E5E5]">
+                      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--rova-border)]">
                         <div className="space-y-1 min-w-0">
-                          <h2 className="font-display text-lg font-bold text-[#171717]">
+                          <h2 className="font-display text-lg font-bold text-[var(--rova-ink)]">
                             {t('Bonjour', 'Hello')} {record.recipientFirstName}
                           </h2>
-                          <p className="text-xs text-[#777777]">{record.destinationLabel}</p>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#777777] pt-0.5">
+                          <p className="text-xs text-[var(--rova-muted)]">{record.destinationLabel}</p>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--rova-muted)] pt-0.5">
                             <span className="inline-flex items-center gap-1.5">
-                              <Truck className="w-3.5 h-3.5 text-[#171717]" />
+                              <Truck className="w-3.5 h-3.5 text-[var(--rova-ink)]" />
                               {getVehicleLabel(record.vehicleCategory, lang)}
                             </span>
                             {record.driverFirstName && (
@@ -558,20 +558,20 @@ export function LiveTrackingWindow({
                                 <span aria-hidden="true">·</span>
                                 <span>
                                   {t('Livreur', 'Courier')}:{' '}
-                                  <strong className="text-[#171717] font-semibold">{record.driverFirstName}</strong>
+                                  <strong className="text-[var(--rova-ink)] font-semibold">{record.driverFirstName}</strong>
                                 </span>
                               </>
                             )}
                           </div>
                         </div>
 
-                        <span className={`text-xs font-semibold ${STATUS_META[record.status]?.text || 'text-[#171717]'}`}>
+                        <span className={`text-xs font-semibold ${STATUS_META[record.status]?.text || 'text-[var(--rova-ink)]'}`}>
                           {getStatusLabel(record.status, lang)}
                         </span>
                       </div>
 
                       {!record.showLiveDriver && record.status !== 'delivered' && (
-                        <div className="rounded-2xl bg-[#F3F3F3]/75 border border-[#E5E5E5] px-4 py-3 text-xs text-[#777777] leading-relaxed">
+                        <div className="rounded-2xl bg-[var(--rova-surface)]/75 border border-[var(--rova-border)] px-4 py-3 text-xs text-[var(--rova-muted)] leading-relaxed">
                           {t(
                             'La position GPS du livreur s’affichera automatiquement dès que votre arrêt sera le prochain sur la tournée.',
                             'Live courier GPS activates automatically once your stop is next on the route.'
@@ -581,11 +581,11 @@ export function LiveTrackingWindow({
 
                       {/* Linear Vertical Progress Spine */}
                       <div className="space-y-3">
-                        <p className="text-xs font-medium text-[#777777]">
+                        <p className="text-xs font-medium text-[var(--rova-muted)]">
                           {t('Progression de la livraison', 'Delivery progress')}
                         </p>
                         <div className="relative pl-6 space-y-3.5">
-                          <div className="absolute left-[7px] top-2 bottom-2 w-px bg-[#E5E5E5]" aria-hidden="true" />
+                          <div className="absolute left-[7px] top-2 bottom-2 w-px bg-[var(--rova-border)]" aria-hidden="true" />
                           {recipientMilestones.map((m) => {
                             const currentRank = DELIVERY_STATUS_ORDER.indexOf(record.status);
                             const stepRank = DELIVERY_STATUS_ORDER.indexOf(m.key);
@@ -598,10 +598,10 @@ export function LiveTrackingWindow({
                                 <span
                                   className={`absolute -left-6 w-4 h-4 rounded-full flex items-center justify-center border ${
                                     isCurrent
-                                      ? 'border-[#E52B32] bg-[#E52B32] text-white'
+                                      ? 'border-[var(--rova-accent)] bg-[var(--rova-accent)] text-[var(--rova-on-accent)]'
                                       : done
-                                      ? 'border-[#171717] bg-[#171717] text-white'
-                                      : 'border-[#E5E5E5] bg-white'
+                                      ? 'border-[var(--rova-ink)] bg-[var(--rova-ink)] text-white'
+                                      : 'border-[var(--rova-border)] bg-white'
                                   }`}
                                 >
                                   {(done || isCurrent) && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -609,10 +609,10 @@ export function LiveTrackingWindow({
                                 <span
                                   className={
                                     isCurrent
-                                      ? 'font-semibold text-[#171717]'
+                                      ? 'font-semibold text-[var(--rova-ink)]'
                                       : done
-                                      ? 'text-[#171717]'
-                                      : 'text-[#777777]'
+                                      ? 'text-[var(--rova-ink)]'
+                                      : 'text-[var(--rova-muted)]'
                                   }
                                 >
                                   {m.label}
@@ -625,7 +625,7 @@ export function LiveTrackingWindow({
 
                       {/* OTP Handover Code */}
                       {record.otpHint && record.status !== 'delivered' && (
-                        <div className="rounded-3xl bg-[#171717] text-white px-5 py-4 flex items-center justify-between gap-4">
+                        <div className="rounded-3xl bg-[var(--rova-ink)] text-white px-5 py-4 flex items-center justify-between gap-4">
                           <div className="space-y-0.5">
                             <p className="text-xs font-semibold text-white">
                               {t('Code de remise sécurisé (OTP)', 'Secure handover code (OTP)')}
@@ -641,8 +641,8 @@ export function LiveTrackingWindow({
                       )}
 
                       {/* Privacy Footer */}
-                      <div className="flex items-center gap-2 pt-3 border-t border-[#E5E5E5] text-[11px] text-[#777777]">
-                        <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#171717]" />
+                      <div className="flex items-center gap-2 pt-3 border-t border-[var(--rova-border)] text-[11px] text-[var(--rova-muted)]">
+                        <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[var(--rova-ink)]" />
                         <span>
                           {t(
                             'Suivi isolé et protégé Rovia · Mises à jour automatiques',

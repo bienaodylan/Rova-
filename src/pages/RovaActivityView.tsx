@@ -130,14 +130,14 @@ export function RovaActivityView() {
           headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
         } ${
           headerScrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]'
+            ? 'bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)]'
             : 'bg-white border-b border-transparent'
         }`}
       >
-        <h1 className="font-display text-2xl font-bold tracking-tight text-[#171717]">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--rova-ink)]">
           {t('Activité', 'Activity')}
         </h1>
-        <p className="text-xs text-[#777777] mt-0.5">
+        <p className="text-xs text-[var(--rova-muted)] mt-0.5">
           {t(
             'Historique complet de vos expéditions, réservations et règlements.',
             'Full ledger of your deliveries, reservations, and settlements.'
@@ -146,22 +146,22 @@ export function RovaActivityView() {
       </header>
 
       {/* Hairline-Divided Metric Summary Strip */}
-      <div className="grid grid-cols-3 divide-x divide-[#E5E5E5] rounded-3xl border border-[#E5E5E5] bg-white px-5 py-4">
+      <div className="grid grid-cols-3 divide-x divide-[var(--rova-border)] rounded-3xl border border-[var(--rova-border)] bg-white px-5 py-4">
         <div className="pr-3">
-          <p className="text-xs text-[#777777]">{t('Livrées', 'Delivered')}</p>
-          <p className="font-mono text-xl font-bold text-[#171717] mt-1 tabular-nums">
+          <p className="text-xs text-[var(--rova-muted)]">{t('Livrées', 'Delivered')}</p>
+          <p className="font-mono text-xl font-bold text-[var(--rova-ink)] mt-1 tabular-nums">
             {summary.completedCount}
           </p>
         </div>
         <div className="px-4">
-          <p className="text-xs text-[#777777]">{t('Réservations', 'Reservations')}</p>
-          <p className="font-mono text-xl font-bold text-[#171717] mt-1 tabular-nums">
+          <p className="text-xs text-[var(--rova-muted)]">{t('Réservations', 'Reservations')}</p>
+          <p className="font-mono text-xl font-bold text-[var(--rova-ink)] mt-1 tabular-nums">
             {summary.reservationsCount}
           </p>
         </div>
         <div className="pl-4">
-          <p className="text-xs text-[#777777]">{t('Volume total', 'Total spend')}</p>
-          <p className="font-mono text-base sm:text-xl font-bold text-[#171717] mt-1 tabular-nums truncate">
+          <p className="text-xs text-[var(--rova-muted)]">{t('Volume total', 'Total spend')}</p>
+          <p className="font-mono text-base sm:text-xl font-bold text-[var(--rova-ink)] mt-1 tabular-nums truncate">
             {formatLocalMoney(summary.totalSpend, summary.currency)}
           </p>
         </div>
@@ -178,8 +178,8 @@ export function RovaActivityView() {
               onClick={() => setActivityFilter(f.id)}
               className={`min-h-[36px] px-4 rounded-full text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-[#171717] text-white font-semibold'
-                  : 'text-[#777777] hover:text-[#171717] hover:bg-[#F3F3F3] font-medium'
+                  ? 'bg-[var(--rova-ink)] text-white font-semibold'
+                  : 'text-[var(--rova-muted)] hover:text-[var(--rova-ink)] hover:bg-[var(--rova-surface)] font-medium'
               }`}
             >
               {f.label}
@@ -190,12 +190,12 @@ export function RovaActivityView() {
 
       {/* Activity Ledger */}
       {timelineItems.length === 0 ? (
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white px-6 py-12 text-center space-y-3">
-          <Package className="w-6 h-6 text-[#777777] mx-auto" />
-          <p className="font-display text-base font-bold text-[#171717]">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-6 py-12 text-center space-y-3">
+          <Package className="w-6 h-6 text-[var(--rova-muted)] mx-auto" />
+          <p className="font-display text-base font-bold text-[var(--rova-ink)]">
             {t('Aucune activité enregistrée', 'No activity recorded yet')}
           </p>
-          <p className="text-xs text-[#777777] max-w-sm mx-auto leading-relaxed">
+          <p className="text-xs text-[var(--rova-muted)] max-w-sm mx-auto leading-relaxed">
             {t(
               'Votre historique apparaîtra automatiquement dès votre première livraison ou réservation.',
               'Your history and receipts will appear here after your first completed operation.'
@@ -205,41 +205,41 @@ export function RovaActivityView() {
             <button
               type="button"
               onClick={() => openComposer('single')}
-              className="min-h-[42px] px-5 rounded-full bg-[#E52B32] text-white text-xs font-semibold hover:bg-[#CC2229] transition-colors cursor-pointer"
+              className="min-h-[42px] px-5 rounded-full bg-[var(--rova-accent)] text-[var(--rova-on-accent)] text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
             >
               {t('Créer une livraison', 'Create a delivery')}
             </button>
           </div>
         </div>
       ) : (
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white overflow-hidden divide-y divide-[#E5E5E5]">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white overflow-hidden divide-y divide-[var(--rova-border)]">
           {timelineItems.map((item) => (
             <div
               key={item.id}
               onClick={() => item.deliveryObj && openShipmentDetail(item.deliveryObj.id)}
               className={`py-4 px-5 flex items-center justify-between gap-4 transition-colors ${
-                item.deliveryObj ? 'hover:bg-[#F3F3F3]/60 cursor-pointer' : ''
+                item.deliveryObj ? 'hover:bg-[var(--rova-surface)]/60 cursor-pointer' : ''
               }`}
             >
               <div className="flex items-start gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#F3F3F3] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
                   {item.kind === 'payment' ? (
-                    <CreditCard className="w-4 h-4 text-[#171717]" />
+                    <CreditCard className="w-4 h-4 text-[var(--rova-ink)]" />
                   ) : item.kind === 'reservation' ? (
-                    <Calendar className="w-4 h-4 text-[#171717]" />
+                    <Calendar className="w-4 h-4 text-[var(--rova-ink)]" />
                   ) : (
-                    <Package className="w-4 h-4 text-[#171717]" />
+                    <Package className="w-4 h-4 text-[var(--rova-ink)]" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#171717] truncate">{item.title}</p>
-                  <p className="text-xs text-[#777777] truncate mt-0.5">{item.subtitle}</p>
-                  {item.meta && <p className="text-[11px] text-[#777777]/80 mt-0.5">{item.meta}</p>}
+                  <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">{item.title}</p>
+                  <p className="text-xs text-[var(--rova-muted)] truncate mt-0.5">{item.subtitle}</p>
+                  {item.meta && <p className="text-[11px] text-[var(--rova-muted)]/80 mt-0.5">{item.meta}</p>}
                 </div>
               </div>
 
               <div className="flex items-center gap-2.5 shrink-0">
-                <span className="font-mono text-xs sm:text-sm font-semibold text-[#171717] tabular-nums">
+                <span className="font-mono text-xs sm:text-sm font-semibold text-[var(--rova-ink)] tabular-nums">
                   {item.amount}
                 </span>
                 {item.deliveryObj && (
@@ -250,12 +250,12 @@ export function RovaActivityView() {
                       void repeatDelivery(item.deliveryObj!);
                     }}
                     title={t('Répéter cette livraison', 'Repeat delivery')}
-                    className="min-w-[36px] min-h-[36px] rounded-lg border border-[#E5E5E5] hover:border-[#171717] text-[#777777] hover:text-[#171717] flex items-center justify-center transition-colors cursor-pointer"
+                    className="min-w-[36px] min-h-[36px] rounded-lg border border-[var(--rova-border)] hover:border-[var(--rova-ink)] text-[var(--rova-muted)] hover:text-[var(--rova-ink)] flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                   </button>
                 )}
-                {item.deliveryObj && <ChevronRight className="w-4 h-4 text-[#777777]" />}
+                {item.deliveryObj && <ChevronRight className="w-4 h-4 text-[var(--rova-muted)]" />}
               </div>
             </div>
           ))}

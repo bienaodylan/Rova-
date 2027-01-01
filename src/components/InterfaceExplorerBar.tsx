@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Clock, Home, Package, User } from 'lucide-react';
+import { Clock, CarFront, Home, User } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export type PrimaryTab = 'home' | 'shipments' | 'activity' | 'account';
@@ -28,8 +28,8 @@ export function FloatingBottomNav({
     { id: 'home', label: t('Accueil', 'Home'), icon: Home },
     {
       id: 'shipments',
-      label: t('Envois', 'Shipments'),
-      icon: Package,
+      label: t('Courses', 'Rides'),
+      icon: CarFront,
       badge: activeShipmentsBadge,
     },
     { id: 'activity', label: t('Activité', 'Activity'), icon: Clock },
@@ -40,7 +40,7 @@ export function FloatingBottomNav({
     <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[min(368px,calc(100vw-1.5rem))] sm:w-auto pointer-events-none pb-[env(safe-area-inset-bottom,0px)]">
       <nav
         aria-label={t('Navigation principale', 'Primary navigation')}
-        className="pointer-events-auto relative grid grid-cols-4 sm:flex items-center gap-1 p-1.5 rounded-full bg-white/95 backdrop-blur-xl border border-[#E5E5E5] shadow-[0_12px_32px_rgba(23,23,23,0.10)]"
+        className="pointer-events-auto relative grid grid-cols-4 sm:flex items-center gap-1 p-1.5 rounded-full bg-white/95 backdrop-blur-xl border border-[var(--rova-border)] shadow-[0_12px_32px_rgba(23,23,23,0.10)]"
       >
         {items.map((item) => {
           const Icon = item.icon;
@@ -52,7 +52,7 @@ export function FloatingBottomNav({
               type="button"
               onClick={() => onSelect(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className="group relative flex flex-col items-center justify-center sm:min-w-[84px] h-[50px] px-2 sm:px-4 rounded-full cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171717] transition-transform duration-150 active:scale-[0.95]"
+              className="group relative flex flex-col items-center justify-center sm:min-w-[84px] h-[50px] px-2 sm:px-4 rounded-full cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rova-ink)] transition-transform duration-150 active:scale-[0.95]"
             >
               {isActive && (
                 <motion.span
@@ -64,7 +64,7 @@ export function FloatingBottomNav({
                     mass: 0.7,
                   }}
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-[#F3F3F3]"
+                  className="absolute inset-0 rounded-full bg-[var(--rova-surface)]"
                 />
               )}
 
@@ -73,11 +73,11 @@ export function FloatingBottomNav({
                   <Icon
                     strokeWidth={isActive ? 2.25 : 1.75}
                     className={`w-[20px] h-[20px] transition-colors duration-150 ${
-                      isActive ? 'text-[#E52B32]' : 'text-[#777777] group-hover:text-[#171717]'
+                      isActive ? 'text-[var(--rova-accent-text)]' : 'text-[var(--rova-muted)] group-hover:text-[var(--rova-ink)]'
                     }`}
                   />
                   {item.badge && item.badge > 0 ? (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#E52B32] text-white font-mono text-[9px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[var(--rova-accent)] text-[var(--rova-on-accent)] font-mono text-[9px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
                       {item.badge > 9 ? '9+' : item.badge}
                     </span>
                   ) : null}
@@ -85,8 +85,8 @@ export function FloatingBottomNav({
                 <span
                   className={`text-[10.5px] leading-none tracking-tight whitespace-nowrap transition-colors duration-150 ${
                     isActive
-                      ? 'font-semibold text-[#171717]'
-                      : 'font-medium text-[#777777] group-hover:text-[#171717]'
+                      ? 'font-semibold text-[var(--rova-ink)]'
+                      : 'font-medium text-[var(--rova-muted)] group-hover:text-[var(--rova-ink)]'
                   }`}
                 >
                   {item.label}

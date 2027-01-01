@@ -177,7 +177,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
         <button
           type="button"
           onClick={() => void requestSignIn()}
-          className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
+          className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
         >
           {t('Se connecter', 'Sign in')}
         </button>
@@ -326,7 +326,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-[11px] font-mono uppercase tracking-wider text-[#777777] mb-1.5">
+            <label className="block text-[11px] font-mono uppercase tracking-wider text-[var(--rova-muted)] mb-1.5">
               {t('Adresse principale / collecte par défaut', 'Primary / default pickup address')}
             </label>
             <LocationSearchField
@@ -387,7 +387,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-neutral-800 disabled:opacity-40 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] disabled:opacity-40 transition-colors cursor-pointer"
           >
             {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
             <span>{t('Enregistrer les modifications', 'Save changes')}</span>
@@ -502,7 +502,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
                   <button
                     type="submit"
                     disabled={savingDriver}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-neutral-800 disabled:opacity-40 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] disabled:opacity-40 transition-colors cursor-pointer"
                   >
                     {savingDriver && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>{t('Mettre à jour le dossier livreur', 'Update driver dossier')}</span>

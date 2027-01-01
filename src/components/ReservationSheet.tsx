@@ -83,7 +83,7 @@ export function ReservationSheet() {
   };
 
   const inputClass =
-    'w-full rounded-2xl bg-white border border-[#E5E5E5] px-4 py-2.5 text-sm text-[#171717] placeholder:text-[#777777] focus:outline-none focus:border-[#171717] transition-colors';
+    'w-full rounded-2xl bg-white border border-[var(--rova-border)] px-4 py-2.5 text-sm text-[var(--rova-ink)] placeholder:text-[var(--rova-muted)] focus:outline-none focus:border-[var(--rova-ink)] transition-colors';
 
   return (
     <BottomSheet
@@ -98,8 +98,8 @@ export function ReservationSheet() {
       footer={
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] text-[#777777]">{t('Tarif estimé', 'Estimated rate')}</p>
-            <p className="font-mono text-base font-bold text-[#171717] tabular-nums">
+            <p className="text-[11px] text-[var(--rova-muted)]">{t('Tarif estimé', 'Estimated rate')}</p>
+            <p className="font-mono text-base font-bold text-[var(--rova-ink)] tabular-nums">
               {formatLocalMoney(quotedPrice, rule.currency || 'GHS')}
             </p>
           </div>
@@ -108,7 +108,7 @@ export function ReservationSheet() {
               <button
                 type="button"
                 onClick={() => setReservationStep((step) => (step - 1) as 1 | 2 | 3)}
-                className="min-h-[46px] rounded-full border border-[#E5E5E5] px-5 text-sm font-semibold text-[#171717] hover:border-[#171717] transition-colors active:scale-[0.98] cursor-pointer"
+                className="min-h-[46px] rounded-full border border-[var(--rova-border)] px-5 text-sm font-semibold text-[var(--rova-ink)] hover:border-[var(--rova-ink)] transition-colors active:scale-[0.98] cursor-pointer"
               >
                 {t('Retour', 'Back')}
               </button>
@@ -121,7 +121,7 @@ export function ReservationSheet() {
                   reservationStep === 2 &&
                   (!reservationDate || !startTime || !endTime || endTime <= startTime)
                 }
-                className="min-h-[46px] inline-flex items-center gap-2 rounded-full bg-[#171717] px-6 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
+                className="min-h-[46px] inline-flex items-center gap-2 rounded-full bg-[var(--rova-ink)] px-6 text-sm font-semibold text-white hover:bg-[var(--rova-ink-hover)] disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
               >
                 {t('Continuer', 'Continue')}
               </button>
@@ -137,7 +137,7 @@ export function ReservationSheet() {
                   !endTime ||
                   endTime <= startTime
                 }
-                className="min-h-[46px] inline-flex items-center gap-2 rounded-full bg-[#E52B32] px-6 text-sm font-semibold text-white hover:bg-[#CC2229] disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
+                className="min-h-[46px] inline-flex items-center gap-2 rounded-full bg-[var(--rova-accent)] px-6 text-sm font-semibold text-[var(--rova-on-accent)] hover:bg-[var(--rova-accent-hover)] disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
               >
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 <span>{t('Confirmer la planification', 'Confirm schedule')}</span>
@@ -149,9 +149,9 @@ export function ReservationSheet() {
     >
       <form id="rova-reservation-form" onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-[#777777]">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--rova-muted)]">
             <span>{t(`Étape ${reservationStep} sur 3`, `Step ${reservationStep} of 3`)}</span>
-            <span className="text-[#171717]">
+            <span className="text-[var(--rova-ink)]">
               {[t('Véhicule', 'Vehicle'), t('Date & horaire', 'Date & time'), t('Point de départ', 'Pickup')][
                 reservationStep - 1
               ]}
@@ -162,7 +162,7 @@ export function ReservationSheet() {
               <span
                 key={step}
                 className={`h-1 rounded-full transition-colors ${
-                  step <= reservationStep ? 'bg-[#E52B32]' : 'bg-[#E5E5E5]'
+                  step <= reservationStep ? 'bg-[var(--rova-accent)]' : 'bg-[var(--rova-border)]'
                 }`}
               />
             ))}
@@ -171,7 +171,7 @@ export function ReservationSheet() {
 
         {reservationStep === 1 && (
           <div className="space-y-2.5">
-            <label className="block text-xs font-medium text-[#171717]">
+            <label className="block text-xs font-medium text-[var(--rova-ink)]">
               {t('Choisissez le format adapté à votre livraison', 'Choose the right vehicle for your delivery')}
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -184,8 +184,8 @@ export function ReservationSheet() {
                     onClick={() => setVehicleCategory(v.id)}
                     className={`p-3 rounded-2xl border text-left transition-all active:scale-[0.98] cursor-pointer flex flex-col justify-between ${
                       active
-                        ? 'border-[#E52B32] bg-[#FEF2F2]/50 ring-1 ring-[#E52B32]/20'
-                        : 'border-[#E5E5E5] bg-[#F7F7F7] hover:border-[#171717]/30'
+                        ? 'border-[var(--rova-accent)] bg-[var(--rova-accent-soft)]/50 ring-1 ring-[var(--rova-accent)]/20'
+                        : 'border-[var(--rova-border)] bg-[#F7F7F7] hover:border-[var(--rova-ink)]/30'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-1 mb-1">
@@ -198,17 +198,17 @@ export function ReservationSheet() {
                       </div>
                       <span
                         className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
-                          active ? 'border-[#E52B32] bg-[#E52B32] text-white' : 'border-[#D4D4D4] bg-white'
+                          active ? 'border-[var(--rova-accent)] bg-[var(--rova-accent)] text-[var(--rova-on-accent)]' : 'border-[#D4D4D4] bg-white'
                         }`}
                       >
                         {active && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                       </span>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-[#171717] truncate">
+                      <p className="text-xs font-semibold text-[var(--rova-ink)] truncate">
                         {lang === 'fr' ? v.labelFr : v.label}
                       </p>
-                      <p className="text-[11px] font-mono text-[#777777]">≤ {v.maxWeightKg} kg</p>
+                      <p className="text-[11px] font-mono text-[var(--rova-muted)]">≤ {v.maxWeightKg} kg</p>
                     </div>
                   </button>
                 );
@@ -219,7 +219,7 @@ export function ReservationSheet() {
 
         {reservationStep === 2 && (
           <div className="space-y-4">
-            <div className="grid grid-cols-3 p-1 rounded-full bg-[#F3F3F3] gap-1">
+            <div className="grid grid-cols-3 p-1 rounded-full bg-[var(--rova-surface)] gap-1">
               {(
                 [
                   { id: 'window', label: t('Créneau', 'Window') },
@@ -233,8 +233,8 @@ export function ReservationSheet() {
                   onClick={() => setDurationType(opt.id)}
                   className={`min-h-[40px] rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     durationType === opt.id
-                      ? 'bg-white text-[#171717] shadow-xs'
-                      : 'text-[#777777] hover:text-[#171717]'
+                      ? 'bg-white text-[var(--rova-ink)] shadow-xs'
+                      : 'text-[var(--rova-muted)] hover:text-[var(--rova-ink)]'
                   }`}
                 >
                   {opt.label}
@@ -244,9 +244,9 @@ export function ReservationSheet() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#171717] mb-1">
+                <label className="block text-xs font-medium text-[var(--rova-ink)] mb-1">
                   <span className="inline-flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#777777]" />
+                    <Calendar className="w-3.5 h-3.5 text-[var(--rova-muted)]" />
                     {t('Date', 'Date')}
                   </span>
                 </label>
@@ -259,7 +259,7 @@ export function ReservationSheet() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#171717] mb-1">
+                <label className="block text-xs font-medium text-[var(--rova-ink)] mb-1">
                   {t('Début', 'Start time')}
                 </label>
                 <input
@@ -271,7 +271,7 @@ export function ReservationSheet() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#171717] mb-1">
+                <label className="block text-xs font-medium text-[var(--rova-ink)] mb-1">
                   {t('Fin', 'End time')}
                 </label>
                 <input
@@ -289,7 +289,7 @@ export function ReservationSheet() {
         {reservationStep === 3 && (
           <>
             <div className="space-y-2.5">
-              <label className="block text-xs font-medium text-[#171717]">
+              <label className="block text-xs font-medium text-[var(--rova-ink)]">
                 {t('Point de départ de la livraison', 'Delivery pickup location')}
               </label>
               <LocationSearchField

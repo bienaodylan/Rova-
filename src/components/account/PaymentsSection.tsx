@@ -104,11 +104,11 @@ export function PaymentsSection() {
       case 'paid':
         return { label: t('Confirmé', 'Confirmed'), colorClass: 'text-emerald-700' };
       case 'invoiced':
-        return { label: t('Facturé', 'Invoiced'), colorClass: 'text-[#171717]' };
+        return { label: t('Facturé', 'Invoiced'), colorClass: 'text-[var(--rova-ink)]' };
       case 'refunded':
-        return { label: t('Remboursé', 'Refunded'), colorClass: 'text-[#777777]' };
+        return { label: t('Remboursé', 'Refunded'), colorClass: 'text-[var(--rova-muted)]' };
       case 'failed':
-        return { label: t('Échec', 'Failed'), colorClass: 'text-[#E52B32]' };
+        return { label: t('Échec', 'Failed'), colorClass: 'text-[var(--rova-accent-text)]' };
       case 'authorized':
         return { label: t('Autorisé', 'Authorized'), colorClass: 'text-amber-700' };
       default:
@@ -131,11 +131,11 @@ export function PaymentsSection() {
   return (
     <div className="space-y-8">
       {/* Section Header */}
-      <div className="pb-5 border-b border-[#E5E5E5] space-y-1">
-        <h2 className="font-display text-xl font-bold tracking-tight text-[#171717]">
+      <div className="pb-5 border-b border-[var(--rova-border)] space-y-1">
+        <h2 className="font-display text-xl font-bold tracking-tight text-[var(--rova-ink)]">
           {t('Paiements', 'Payments')}
         </h2>
-        <p className="text-xs text-[#777777]">
+        <p className="text-xs text-[var(--rova-muted)]">
           {t(
             'Moyen de paiement par défaut, solde entreprise, facturation et reçus.',
             'Default settlement method, business balance, billing status, and itemized receipts.'
@@ -146,9 +146,9 @@ export function PaymentsSection() {
       {/* 1. Default Payment Method (Contextual Stripe × Apple Selector) */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-medium text-[#777777]">Default Payment Method</h3>
-          <span className="inline-flex items-center gap-1 text-[11px] text-[#777777]">
-            <Lock className="w-3 h-3 text-[#171717]" />
+          <h3 className="text-xs font-medium text-[var(--rova-muted)]">Default Payment Method</h3>
+          <span className="inline-flex items-center gap-1 text-[11px] text-[var(--rova-muted)]">
+            <Lock className="w-3 h-3 text-[var(--rova-ink)]" />
             <span>{t('Chiffré', 'Encrypted')}</span>
           </span>
         </div>
@@ -156,23 +156,23 @@ export function PaymentsSection() {
         <button
           type="button"
           onClick={() => setPaymentModalOpen(true)}
-          className="w-full min-h-[68px] px-5 py-3.5 rounded-3xl border border-[#E5E5E5] hover:border-[#171717] bg-white flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
+          className="w-full min-h-[68px] px-5 py-3.5 rounded-3xl border border-[var(--rova-border)] hover:border-[var(--rova-ink)] bg-white flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#F3F3F3] text-[#171717] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--rova-surface)] text-[var(--rova-ink)] flex items-center justify-center shrink-0">
               <CreditCard className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#171717] truncate">
+              <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
                 {getPaymentMethodLabelEn(preferredPayment)}
               </p>
-              <p className="text-xs text-[#777777] truncate mt-0.5">
+              <p className="text-xs text-[var(--rova-muted)] truncate mt-0.5">
                 {currentPaymentMeta?.subtitle || 'Verified electronic settlement'}
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E52B32] shrink-0">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--rova-accent-text)] shrink-0">
             <span>{t('Modifier', 'Change')}</span>
             <ChevronRight className="w-4 h-4" />
           </span>
@@ -180,33 +180,33 @@ export function PaymentsSection() {
       </div>
 
       {/* 2. Balances & Corporate Billing Eligibility (Separated Clearly) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E5E5] border border-[#E5E5E5] rounded-3xl overflow-hidden bg-white">
+      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--rova-border)] border border-[var(--rova-border)] rounded-3xl overflow-hidden bg-white">
         <div className="p-4 space-y-1.5">
-          <div className="flex items-center gap-2 text-xs text-[#777777]">
-            <Wallet className="w-3.5 h-3.5 text-[#171717]" />
+          <div className="flex items-center gap-2 text-xs text-[var(--rova-muted)]">
+            <Wallet className="w-3.5 h-3.5 text-[var(--rova-ink)]" />
             <span>Business Wallet</span>
           </div>
-          <p className="font-mono text-lg font-bold text-[#171717] tabular-nums">
+          <p className="font-mono text-lg font-bold text-[var(--rova-ink)] tabular-nums">
             {formatExactCurrency(walletAmount, walletCurrency, lang)}
           </p>
           {walletCurrency.toUpperCase() !== currency.toUpperCase() && (
-            <p className="font-mono text-[11px] text-[#777777] tabular-nums">
+            <p className="font-mono text-[11px] text-[var(--rova-muted)] tabular-nums">
               ≈ {formatLocalMoney(walletAmount, walletCurrency)}
             </p>
           )}
         </div>
 
         <div className="p-4 space-y-1.5">
-          <div className="flex items-center gap-2 text-xs text-[#777777]">
-            <Building2 className="w-3.5 h-3.5 text-[#171717]" />
+          <div className="flex items-center gap-2 text-xs text-[var(--rova-muted)]">
+            <Building2 className="w-3.5 h-3.5 text-[var(--rova-ink)]" />
             <span>Corporate Invoice</span>
           </div>
-          <p className="text-sm font-semibold text-[#171717]">
+          <p className="text-sm font-semibold text-[var(--rova-ink)]">
             {isCorporateVerified
               ? t('Éligible · Net 15 / Net 30', 'Eligible · Net 15 / Net 30')
               : t('Vérification entreprise requise', 'Business verification required')}
           </p>
-          <p className="text-[11px] text-[#777777]">
+          <p className="text-[11px] text-[var(--rova-muted)]">
             {isCorporateVerified
               ? t('Facturation mensuelle activée sur votre compte.', 'Monthly consolidated billing active.')
               : t(
@@ -220,21 +220,21 @@ export function PaymentsSection() {
       {/* 3. Real Transactions & Receipts History */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-medium text-[#777777]">
+          <h3 className="text-xs font-medium text-[var(--rova-muted)]">
             {t('Historique des transactions & reçus', 'Transactions & receipts')}
           </h3>
-          <span className="font-mono text-xs text-[#777777] tabular-nums">
+          <span className="font-mono text-xs text-[var(--rova-muted)] tabular-nums">
             {ledger.length}
           </span>
         </div>
 
         {ledger.length === 0 ? (
-          <div className="rounded-3xl border border-[#E5E5E5] bg-white py-10 px-6 text-center space-y-1.5">
-            <Receipt className="w-5 h-5 text-[#777777] mx-auto" />
-            <p className="text-sm font-semibold text-[#171717]">
+          <div className="rounded-3xl border border-[var(--rova-border)] bg-white py-10 px-6 text-center space-y-1.5">
+            <Receipt className="w-5 h-5 text-[var(--rova-muted)] mx-auto" />
+            <p className="text-sm font-semibold text-[var(--rova-ink)]">
               {t('Aucune transaction enregistrée', 'No transactions yet')}
             </p>
-            <p className="text-xs text-[#777777] max-w-sm mx-auto">
+            <p className="text-xs text-[var(--rova-muted)] max-w-sm mx-auto">
               {t(
                 'Les reçus de vos livraisons et réservations apparaîtront automatiquement ici.',
                 'Receipts for your deliveries and vehicle reservations will appear here automatically.'
@@ -242,7 +242,7 @@ export function PaymentsSection() {
             </p>
           </div>
         ) : (
-          <div className="rounded-3xl border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5] overflow-hidden">
+          <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-[var(--rova-border)] overflow-hidden">
             {ledger.slice(0, 20).map((item) => {
               const showConverted = item.currency.toUpperCase() !== currency.toUpperCase();
               const statusInfo = paymentStatusMeta(item.paymentStatus);
@@ -251,11 +251,11 @@ export function PaymentsSection() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveReceipt(item)}
-                  className="w-full py-4 px-5 text-left flex items-start justify-between gap-4 hover:bg-[#F3F3F3]/60 transition-colors cursor-pointer"
+                  className="w-full py-4 px-5 text-left flex items-start justify-between gap-4 hover:bg-[var(--rova-surface)]/60 transition-colors cursor-pointer"
                 >
                   <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-2 text-xs text-[#777777] flex-wrap">
-                      <span className="font-mono font-semibold text-[#171717]">
+                    <div className="flex items-center gap-2 text-xs text-[var(--rova-muted)] flex-wrap">
+                      <span className="font-mono font-semibold text-[var(--rova-ink)]">
                         {item.reference}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -265,22 +265,22 @@ export function PaymentsSection() {
                         {statusInfo.label}
                       </span>
                     </div>
-                    <p className="text-sm font-medium text-[#171717] truncate">{item.title}</p>
-                    <p className="text-xs text-[#777777] truncate">
+                    <p className="text-sm font-medium text-[var(--rova-ink)] truncate">{item.title}</p>
+                    <p className="text-xs text-[var(--rova-muted)] truncate">
                       {item.paymentMethod} · {item.subtitle}
                     </p>
                   </div>
 
                   <div className="text-right shrink-0 space-y-0.5">
-                    <p className="font-mono text-xs sm:text-sm font-bold text-[#171717] tabular-nums">
+                    <p className="font-mono text-xs sm:text-sm font-bold text-[var(--rova-ink)] tabular-nums">
                       {formatExactCurrency(item.amount, item.currency, lang)}
                     </p>
                     {showConverted && (
-                      <p className="font-mono text-[11px] text-[#777777] tabular-nums">
+                      <p className="font-mono text-[11px] text-[var(--rova-muted)] tabular-nums">
                         ≈ {formatLocalMoney(item.amount, item.currency)}
                       </p>
                     )}
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#777777]">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[var(--rova-muted)]">
                       <FileText className="w-3 h-3" />
                       <span>{t('Reçu', 'Receipt')}</span>
                     </span>
@@ -322,7 +322,7 @@ export function PaymentsSection() {
             <button
               type="button"
               onClick={() => copyReference(activeReceipt.reference)}
-              className="w-full min-h-[44px] rounded-full bg-[#171717] text-white text-xs font-semibold hover:bg-neutral-800 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
+              className="w-full min-h-[44px] rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>{t('Copier la référence du reçu', 'Copy receipt reference')}</span>
@@ -331,43 +331,43 @@ export function PaymentsSection() {
         }
       >
         {activeReceipt && (
-          <div className="rounded-3xl border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5] px-4 text-xs">
+          <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-[var(--rova-border)] px-4 text-xs">
             <div className="py-3 flex justify-between gap-4">
-              <span className="text-[#777777]">{t('Référence', 'Reference')}</span>
-              <span className="font-mono font-semibold text-[#171717]">{activeReceipt.reference}</span>
+              <span className="text-[var(--rova-muted)]">{t('Référence', 'Reference')}</span>
+              <span className="font-mono font-semibold text-[var(--rova-ink)]">{activeReceipt.reference}</span>
             </div>
             <div className="py-3 flex justify-between gap-4">
-              <span className="text-[#777777]">{t('Date', 'Date')}</span>
-              <span className="text-[#171717]">{activeReceipt.dateLabel}</span>
+              <span className="text-[var(--rova-muted)]">{t('Date', 'Date')}</span>
+              <span className="text-[var(--rova-ink)]">{activeReceipt.dateLabel}</span>
             </div>
             <div className="py-3 flex justify-between gap-4">
-              <span className="text-[#777777]">{t('Prestation', 'Service')}</span>
-              <span className="text-[#171717] text-right">{activeReceipt.title}</span>
+              <span className="text-[var(--rova-muted)]">{t('Prestation', 'Service')}</span>
+              <span className="text-[var(--rova-ink)] text-right">{activeReceipt.title}</span>
             </div>
             <div className="py-3 flex justify-between gap-4">
-              <span className="text-[#777777]">Payment Method</span>
-              <span className="text-[#171717] font-medium">{activeReceipt.paymentMethod}</span>
+              <span className="text-[var(--rova-muted)]">Payment Method</span>
+              <span className="text-[var(--rova-ink)] font-medium">{activeReceipt.paymentMethod}</span>
             </div>
             <div className="py-3 flex justify-between gap-4">
-              <span className="text-[#777777]">{t('Statut', 'Status')}</span>
+              <span className="text-[var(--rova-muted)]">{t('Statut', 'Status')}</span>
               <span className={`font-semibold ${paymentStatusMeta(activeReceipt.paymentStatus).colorClass}`}>
                 {paymentStatusMeta(activeReceipt.paymentStatus).label}
               </span>
             </div>
             <div className="py-3.5 flex justify-between gap-4 items-baseline">
-              <span className="text-[#777777] font-medium">
+              <span className="text-[var(--rova-muted)] font-medium">
                 {t('Montant facturé', 'Billed amount')}
               </span>
-              <span className="font-mono text-base font-bold text-[#171717] tabular-nums">
+              <span className="font-mono text-base font-bold text-[var(--rova-ink)] tabular-nums">
                 {formatExactCurrency(activeReceipt.amount, activeReceipt.currency, lang)}
               </span>
             </div>
             {activeReceipt.currency.toUpperCase() !== currency.toUpperCase() && (
               <div className="py-3 flex justify-between gap-4">
-                <span className="text-[#777777]">
+                <span className="text-[var(--rova-muted)]">
                   {t('Équivalent affiché (indicatif)', 'Display equivalent (estimate)')}
                 </span>
-                <span className="font-mono text-[#777777] tabular-nums">
+                <span className="font-mono text-[var(--rova-muted)] tabular-nums">
                   ≈ {formatLocalMoney(activeReceipt.amount, activeReceipt.currency)}
                 </span>
               </div>

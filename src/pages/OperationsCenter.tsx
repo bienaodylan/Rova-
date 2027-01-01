@@ -1150,7 +1150,7 @@ export function OperationsCenter({
             <button
               type="button"
               onClick={onRequestSignIn}
-              className="px-4 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-neutral-800"
+              className="px-4 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-[var(--rova-ink-hover)]"
             >
               {t('Connexion Admin Google', 'Admin Google Sign-In')}
             </button>

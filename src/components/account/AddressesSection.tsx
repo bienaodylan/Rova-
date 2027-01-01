@@ -163,7 +163,7 @@ export function AddressesSection() {
         <button
           type="button"
           onClick={() => (firebaseUser ? openEditor() : void requestSignIn())}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>{t('Ajouter une adresse', 'Add address')}</span>
@@ -172,7 +172,7 @@ export function AddressesSection() {
 
       {/* Default Address Card */}
       {business?.defaultPickupAddress && (
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white p-5 space-y-2">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white p-5 space-y-2">
           <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-red-600" aria-hidden="true" />
             <span>{t('Adresse principale par défaut', 'Default primary address')}</span>
@@ -206,20 +206,20 @@ export function AddressesSection() {
 
       {/* Saved Addresses Card */}
       {!firebaseUser ? (
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white py-10 px-6 text-center space-y-3">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white py-10 px-6 text-center space-y-3">
           <p className="text-sm font-semibold text-neutral-900">
             {t('Connectez-vous pour retrouver vos adresses', 'Sign in to access saved addresses')}
           </p>
           <button
             type="button"
             onClick={() => void requestSignIn()}
-            className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
           >
             {t('Se connecter', 'Sign in')}
           </button>
         </div>
       ) : recipients.length === 0 ? (
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white py-12 px-6 text-center space-y-3">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white py-12 px-6 text-center space-y-3">
           <p className="text-sm font-semibold text-neutral-950">
             {t('Aucune adresse enregistrée', 'No saved addresses yet')}
           </p>
@@ -238,7 +238,7 @@ export function AddressesSection() {
           </button>
         </div>
       ) : (
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white divide-y divide-neutral-200/70 px-5 overflow-hidden">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5 overflow-hidden">
           {recipients.map((rec) => {
             const parsed = parseAddressTag(rec.landmark);
             const isDefault =
@@ -278,7 +278,7 @@ export function AddressesSection() {
                   <button
                     type="button"
                     onClick={() => openComposer('single', rec)}
-                    className="px-3 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-neutral-800 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
                   >
                     {t('Expédier', 'Ship')}
                   </button>
@@ -328,7 +328,7 @@ export function AddressesSection() {
             type="submit"
             form="rova-account-address-form"
             disabled={busy || !form.name.trim() || !form.address.trim()}
-            className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 disabled:opacity-40 transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-[var(--rova-ink-hover)] disabled:opacity-40 transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
             <span>{t('Enregistrer l’adresse', 'Save address')}</span>
@@ -366,7 +366,7 @@ export function AddressesSection() {
 
           {/* Address Search with On-Demand Full-Screen Map Icon */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-[#171717]">
+            <label className="block text-xs font-medium text-[var(--rova-ink)]">
               {t('Adresse complète *', 'Full address *')}
             </label>
             <LocationSearchField
@@ -396,14 +396,14 @@ export function AddressesSection() {
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
               placeholder={t('Intitulé (ex. Maison, Boutique, Entrepôt)', 'Label (e.g. Home, Store, Warehouse)')}
-              className="w-full rounded-2xl border border-[#E5E5E5] px-3.5 py-2.5 text-sm text-[#171717] focus:outline-none focus:border-[#171717]"
+              className="w-full rounded-2xl border border-[var(--rova-border)] px-3.5 py-2.5 text-sm text-[var(--rova-ink)] focus:outline-none focus:border-[var(--rova-ink)]"
             />
             <input
               type="tel"
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
               placeholder={t('Téléphone de contact', 'Contact phone')}
-              className="w-full rounded-2xl border border-[#E5E5E5] px-3.5 py-2.5 text-sm text-[#171717] focus:outline-none focus:border-[#171717]"
+              className="w-full rounded-2xl border border-[var(--rova-border)] px-3.5 py-2.5 text-sm text-[var(--rova-ink)] focus:outline-none focus:border-[var(--rova-ink)]"
             />
             <input
               type="text"

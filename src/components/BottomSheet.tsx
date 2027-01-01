@@ -86,7 +86,7 @@ export function BottomSheet({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#171717]/40 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[var(--rova-ink)]/40 backdrop-blur-[2px]"
           />
 
           {/* Sheet / Modal Container */}
@@ -99,24 +99,24 @@ export function BottomSheet({
               scrollable
                 ? 'max-h-[92dvh] sm:max-h-[86dvh]'
                 : 'h-[100dvh] max-h-[100dvh] sm:h-[min(860px,90dvh)] sm:max-h-[90dvh]'
-            } bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_24px_64px_rgba(23,23,23,0.16)] border border-[#E5E5E5] flex flex-col overflow-hidden`}
+            } bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_24px_64px_rgba(23,23,23,0.16)] border border-[var(--rova-border)] flex flex-col overflow-hidden`}
           >
             {/* Mobile Drag Handle */}
             <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
-              <span className="w-9 h-1 rounded-full bg-[#E5E5E5]" aria-hidden="true" />
+              <span className="w-9 h-1 rounded-full bg-[var(--rova-border)]" aria-hidden="true" />
             </div>
 
             {/* Header */}
             {(title || headerExtra) && (
-              <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-[#E5E5E5] flex items-center justify-between gap-4 shrink-0 bg-white">
+              <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-[var(--rova-border)] flex items-center justify-between gap-4 shrink-0 bg-white">
                 <div className="min-w-0">
                   {title && (
-                    <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-[#171717] truncate">
+                    <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--rova-ink)] truncate">
                       {title}
                     </h2>
                   )}
                   {subtitle && (
-                    <p className="text-xs text-[#777777] mt-0.5 truncate">{subtitle}</p>
+                    <p className="text-xs text-[var(--rova-muted)] mt-0.5 truncate">{subtitle}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -125,7 +125,7 @@ export function BottomSheet({
                     type="button"
                     onClick={onClose}
                     aria-label="Fermer"
-                    className="min-w-[44px] min-h-[44px] -mr-1.5 rounded-full hover:bg-[#F3F3F3] text-[#777777] hover:text-[#171717] flex items-center justify-center transition-colors cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] -mr-1.5 rounded-full hover:bg-[var(--rova-surface)] text-[var(--rova-muted)] hover:text-[var(--rova-ink)] flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -146,7 +146,7 @@ export function BottomSheet({
 
             {/* Optional Sticky Footer */}
             {footer && (
-              <div className="px-5 sm:px-6 py-3.5 border-t border-[#E5E5E5] bg-white shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+              <div className="px-5 sm:px-6 py-3.5 border-t border-[var(--rova-border)] bg-white shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
                 {footer}
               </div>
             )}

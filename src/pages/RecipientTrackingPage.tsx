@@ -204,7 +204,7 @@ export function RecipientTrackingPage({
           />
           <button
             type="submit"
-            className="px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-neutral-800 shrink-0"
+            className="px-4 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-[var(--rova-ink-hover)] shrink-0"
           >
             {t('Suivre', 'Track')}
           </button>

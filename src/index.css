@@ -1,14 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --rova-red: #E52B32;
-  --rova-red-hover: #CC2229;
-  --rova-red-soft: #FEF2F2;
-  --rova-black: #171717;
+  /* Palette Rovia taxi : Lagune & Mangue */
+  --rova-ink: #063B43;
+  --rova-ink-hover: #0B4F59;
+  --rova-accent: #FFB224;
+  --rova-accent-hover: #F5A30A;
+  --rova-accent-soft: #FFF3DC;
+  --rova-accent-text: #955200;
+  --rova-on-accent: #063B43;
   --rova-white: #FFFFFF;
-  --rova-surface: #F3F3F3;
-  --rova-muted: #777777;
-  --rova-border: #E5E5E5;
+  --rova-surface: #EDF4F3;
+  --rova-surface-2: #E1ECEA;
+  --rova-muted: #4F6B6C;
+  --rova-border: #D3E1DF;
   --rova-success: #15803D;
   --rova-warning: #B45309;
   --rova-error: #B91C1C;
@@ -18,7 +23,7 @@
   html {
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--rova-white);
-    color: var(--rova-black);
+    color: var(--rova-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -27,7 +32,7 @@
 
   body {
     background-color: var(--rova-white);
-    color: var(--rova-black);
+    color: var(--rova-ink);
   }
 
   h1, h2, h3, .font-display {
@@ -45,7 +50,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--rova-black);
+    outline: 2px solid var(--rova-ink);
     outline-offset: 2px;
   }
 }

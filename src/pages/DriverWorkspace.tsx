@@ -811,7 +811,7 @@ export function DriverWorkspace({
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#171717] flex flex-col">
+    <div className="min-h-screen bg-white text-[var(--rova-ink)] flex flex-col">
       {/* Unified Main Content Area */}
       <main className="flex-1 pb-28">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 sm:pt-7 pb-8 space-y-6">
@@ -821,16 +821,16 @@ export function DriverWorkspace({
               headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
             } ${
               headerScrolled
-                ? 'bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]'
+                ? 'bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)]'
                 : 'bg-white border-b border-transparent'
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <RovaWordmark size="md" />
-              <span className="text-[#E5E5E5] text-sm" aria-hidden="true">
+              <span className="text-[var(--rova-border)] text-sm" aria-hidden="true">
                 /
               </span>
-              <span className="text-xs font-medium text-[#777777] whitespace-nowrap">
+              <span className="text-xs font-medium text-[var(--rova-muted)] whitespace-nowrap">
                 {t('Livreur', 'Driver')}
               </span>
             </div>
@@ -840,9 +840,9 @@ export function DriverWorkspace({
                 <button
                   type="button"
                   onClick={onBackToClient}
-                  className="min-h-[40px] px-3.5 rounded-full bg-[#F3F3F3] hover:bg-[#E5E5E5] text-xs font-medium text-[#171717] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[40px] px-3.5 rounded-full bg-[var(--rova-surface)] hover:bg-[var(--rova-border)] text-xs font-medium text-[var(--rova-ink)] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5 text-[#777777]" />
+                  <ArrowLeft className="w-3.5 h-3.5 text-[var(--rova-muted)]" />
                   <span>{t('Mode Client', 'Client App')}</span>
                 </button>
               )}
@@ -856,7 +856,7 @@ export function DriverWorkspace({
                 className={`min-h-[40px] px-3.5 sm:px-4 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 ${
                   driver?.isOnline
                     ? 'bg-red-600 text-white hover:bg-red-700'
-                    : 'bg-neutral-950 text-white hover:bg-neutral-800'
+                    : 'bg-neutral-950 text-white hover:bg-[var(--rova-ink-hover)]'
                 }`}
               >
                 <Power className="w-3.5 h-3.5" />
@@ -1648,7 +1648,7 @@ export function DriverWorkspace({
       <div className="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[calc(100vw-1.5rem)] pointer-events-none pb-[env(safe-area-inset-bottom,0px)]">
         <nav
           aria-label={t('Navigation livreur', 'Driver navigation')}
-          className="pointer-events-auto relative flex items-center gap-1 p-1.5 rounded-full bg-white/95 backdrop-blur-xl border border-[#E5E5E5] shadow-[0_10px_30px_rgba(23,23,23,0.10)]"
+          className="pointer-events-auto relative flex items-center gap-1 p-1.5 rounded-full bg-white/95 backdrop-blur-xl border border-[var(--rova-border)] shadow-[0_10px_30px_rgba(23,23,23,0.10)]"
         >
           {driverNavItems.map((item) => {
             const Icon = item.icon;
@@ -1663,7 +1663,7 @@ export function DriverWorkspace({
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className="group relative flex flex-col items-center justify-center min-w-[72px] sm:min-w-[88px] h-[48px] px-3 sm:px-4 rounded-full cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171717] transition-transform duration-150 active:scale-[0.96]"
+                className="group relative flex flex-col items-center justify-center min-w-[72px] sm:min-w-[88px] h-[48px] px-3 sm:px-4 rounded-full cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rova-ink)] transition-transform duration-150 active:scale-[0.96]"
               >
                 {isActive && (
                   <motion.span
@@ -1675,7 +1675,7 @@ export function DriverWorkspace({
                       mass: 0.7,
                     }}
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-[#F3F3F3]"
+                    className="absolute inset-0 rounded-full bg-[var(--rova-surface)]"
                   />
                 )}
 
@@ -1684,11 +1684,11 @@ export function DriverWorkspace({
                     <Icon
                       strokeWidth={isActive ? 2.25 : 1.75}
                       className={`w-[19px] h-[19px] transition-colors duration-150 ${
-                        isActive ? 'text-[#E52B32]' : 'text-[#777777] group-hover:text-[#171717]'
+                        isActive ? 'text-[var(--rova-accent-text)]' : 'text-[var(--rova-muted)] group-hover:text-[var(--rova-ink)]'
                       }`}
                     />
                     {item.badge && item.badge > 0 ? (
-                      <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#E52B32] text-white font-mono text-[9px] font-bold flex items-center justify-center tabular-nums">
+                      <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[var(--rova-accent)] text-[var(--rova-on-accent)] font-mono text-[9px] font-bold flex items-center justify-center tabular-nums">
                         {item.badge > 9 ? '9+' : item.badge}
                       </span>
                     ) : null}
@@ -1696,8 +1696,8 @@ export function DriverWorkspace({
                   <span
                     className={`text-[10px] leading-none tracking-tight whitespace-nowrap transition-colors duration-150 ${
                       isActive
-                        ? 'font-semibold text-[#171717]'
-                        : 'font-medium text-[#777777] group-hover:text-[#171717]'
+                        ? 'font-semibold text-[var(--rova-ink)]'
+                        : 'font-medium text-[var(--rova-muted)] group-hover:text-[var(--rova-ink)]'
                     }`}
                   >
                     {item.label}

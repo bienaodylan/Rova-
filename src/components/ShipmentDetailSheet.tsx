@@ -172,7 +172,7 @@ export function ShipmentDetailContent({
   return (
     <div className="space-y-6">
       {/* Map-First Operational View */}
-      <div className="overflow-hidden rounded-3xl border border-[#E5E5E5]">
+      <div className="overflow-hidden rounded-3xl border border-[var(--rova-border)]">
         <RovaMap
           center={[delivery.pickupLat, delivery.pickupLng]}
           markers={markers}
@@ -183,13 +183,13 @@ export function ShipmentDetailContent({
       </div>
 
       {/* Status & Financial Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#E5E5E5]">
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[var(--rova-border)]">
         <div className="space-y-0.5">
-          <p className="font-mono text-xs text-[#777777]">{delivery.reference}</p>
-          <p className={`font-display text-base font-bold ${STATUS_META[delivery.status]?.text || 'text-[#171717]'}`}>
+          <p className="font-mono text-xs text-[var(--rova-muted)]">{delivery.reference}</p>
+          <p className={`font-display text-base font-bold ${STATUS_META[delivery.status]?.text || 'text-[var(--rova-ink)]'}`}>
             {getStatusLabel(delivery.status, lang)}
           </p>
-          <p className="text-xs text-[#777777]">
+          <p className="text-xs text-[var(--rova-muted)]">
             {getVehicleLabel(delivery.vehicleCategory, lang)}
             <span aria-hidden="true"> · </span>
             <span className="font-mono tabular-nums">{delivery.totalDistanceKm.toFixed(1)} km</span>
@@ -203,10 +203,10 @@ export function ShipmentDetailContent({
         </div>
 
         <div className="text-right">
-          <p className="font-mono text-lg font-bold text-[#171717] tabular-nums">
+          <p className="font-mono text-lg font-bold text-[var(--rova-ink)] tabular-nums">
             {formatLocalMoney(delivery.quotedPrice, delivery.currency)}
           </p>
-          <p className="text-xs text-[#777777] mt-0.5">
+          <p className="text-xs text-[var(--rova-muted)] mt-0.5">
             {getPaymentMethodLabelEn(delivery.paymentMethod)}
           </p>
         </div>
@@ -215,14 +215,14 @@ export function ShipmentDetailContent({
       {/* Courier & Vehicle Row */}
       <div className="flex items-center justify-between gap-3 py-1">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-10 rounded-xl bg-[#F3F3F3] flex items-center justify-center shrink-0">
-            <VehicleIllustration category={delivery.vehicleCategory} className="w-9 h-6 text-[#171717]" />
+          <div className="w-11 h-10 rounded-xl bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
+            <VehicleIllustration category={delivery.vehicleCategory} className="w-9 h-6 text-[var(--rova-ink)]" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#171717] truncate">
+            <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
               {delivery.driverName || t('Affectation livreur en cours', 'Awaiting courier assignment')}
             </p>
-            <p className="text-xs text-[#777777] truncate">
+            <p className="text-xs text-[var(--rova-muted)] truncate">
               {delivery.quantity}× {delivery.packageType} ({delivery.weightKg} kg)
             </p>
           </div>
@@ -237,12 +237,12 @@ export function ShipmentDetailContent({
 
       {/* Linear Vertical Progress Spine */}
       {delivery.status !== 'cancelled' && delivery.status !== 'failed' && (
-        <div className="space-y-3 pt-2 border-t border-[#E5E5E5]">
-          <h3 className="text-xs font-medium text-[#777777]">
+        <div className="space-y-3 pt-2 border-t border-[var(--rova-border)]">
+          <h3 className="text-xs font-medium text-[var(--rova-muted)]">
             {t('Progression', 'Status timeline')}
           </h3>
           <div className="relative pl-6 space-y-3">
-            <div className="absolute left-[7px] top-2 bottom-2 w-px bg-[#E5E5E5]" aria-hidden="true" />
+            <div className="absolute left-[7px] top-2 bottom-2 w-px bg-[var(--rova-border)]" aria-hidden="true" />
             {timelineSteps.map((step) => {
               const stepRank = DELIVERY_STATUS_ORDER.indexOf(step.key);
               const done = currentRank >= stepRank && currentRank >= 0;
@@ -252,10 +252,10 @@ export function ShipmentDetailContent({
                   <span
                     className={`absolute -left-6 w-4 h-4 rounded-full flex items-center justify-center border ${
                       isCurrent
-                        ? 'border-[#E52B32] bg-[#E52B32] text-white'
+                        ? 'border-[var(--rova-accent)] bg-[var(--rova-accent)] text-[var(--rova-on-accent)]'
                         : done
-                        ? 'border-[#171717] bg-[#171717] text-white'
-                        : 'border-[#E5E5E5] bg-white'
+                        ? 'border-[var(--rova-ink)] bg-[var(--rova-ink)] text-white'
+                        : 'border-[var(--rova-border)] bg-white'
                     }`}
                   >
                     {(done || isCurrent) && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -263,10 +263,10 @@ export function ShipmentDetailContent({
                   <span
                     className={
                       isCurrent
-                        ? 'font-semibold text-[#171717]'
+                        ? 'font-semibold text-[var(--rova-ink)]'
                         : done
-                        ? 'text-[#171717]'
-                        : 'text-[#777777]'
+                        ? 'text-[var(--rova-ink)]'
+                        : 'text-[var(--rova-muted)]'
                     }
                   >
                     {step.label}
@@ -279,25 +279,25 @@ export function ShipmentDetailContent({
       )}
 
       {/* Route & Recipients Ledger */}
-      <div className="space-y-2.5 pt-2 border-t border-[#E5E5E5]">
-        <h3 className="text-xs font-medium text-[#777777]">
+      <div className="space-y-2.5 pt-2 border-t border-[var(--rova-border)]">
+        <h3 className="text-xs font-medium text-[var(--rova-muted)]">
           {t('Itinéraire & destinataires', 'Route & recipients')}
         </h3>
 
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white px-4 divide-y divide-[#E5E5E5]">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-4 divide-y divide-[var(--rova-border)]">
           <div className="py-3.5 flex items-start gap-3">
-            <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-[#171717] shrink-0" aria-hidden="true" />
+            <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-[var(--rova-ink)] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-[11px] text-[#777777]">{t('Collecte', 'Pickup')}</p>
-              <p className="text-sm font-medium text-[#171717]">{delivery.pickupAddress}</p>
+              <p className="text-[11px] text-[var(--rova-muted)]">{t('Collecte', 'Pickup')}</p>
+              <p className="text-sm font-medium text-[var(--rova-ink)]">{delivery.pickupAddress}</p>
               {delivery.pickupInstructions && (
-                <p className="text-xs text-[#777777] mt-0.5">{delivery.pickupInstructions}</p>
+                <p className="text-xs text-[var(--rova-muted)] mt-0.5">{delivery.pickupInstructions}</p>
               )}
             </div>
           </div>
 
           {loadingStops ? (
-            <div className="py-5 flex items-center justify-center gap-2 text-xs text-[#777777]">
+            <div className="py-5 flex items-center justify-center gap-2 text-xs text-[var(--rova-muted)]">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span>{t('Chargement des arrêts...', 'Loading stops...')}</span>
             </div>
@@ -306,19 +306,19 @@ export function ShipmentDetailContent({
               <div key={stop.id} className="py-3.5 space-y-2.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <span className="mt-1.5 w-2.5 h-2.5 rounded-[2px] bg-[#E52B32] shrink-0" aria-hidden="true" />
+                    <span className="mt-1.5 w-2.5 h-2.5 rounded-[2px] bg-[var(--rova-accent)] shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#171717] truncate">
+                      <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
                         {stops.length > 1 ? `#${stop.sequence} · ` : ''}
                         {stop.recipientName}
                       </p>
-                      <p className="text-xs text-[#777777]">{stop.address}</p>
-                      <p className="text-[11px] text-[#777777] mt-0.5">
+                      <p className="text-xs text-[var(--rova-muted)]">{stop.address}</p>
+                      <p className="text-[11px] text-[var(--rova-muted)] mt-0.5">
                         {stop.recipientPhone} · {getStatusLabel(stop.status, lang)}
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono text-xs font-bold text-[#171717] bg-[#F3F3F3] px-3 py-1 rounded-full shrink-0 tabular-nums">
+                  <span className="font-mono text-xs font-bold text-[var(--rova-ink)] bg-[var(--rova-surface)] px-3 py-1 rounded-full shrink-0 tabular-nums">
                     OTP {stop.otpCode}
                   </span>
                 </div>
@@ -337,7 +337,7 @@ export function ShipmentDetailContent({
                   {stop.recipientPhone && (
                     <a
                       href={`tel:${stop.recipientPhone}`}
-                      className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 rounded-full border border-[#E5E5E5] hover:border-[#171717] text-xs font-medium text-[#171717] transition-colors"
+                      className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 rounded-full border border-[var(--rova-border)] hover:border-[var(--rova-ink)] text-xs font-medium text-[var(--rova-ink)] transition-colors"
                     >
                       <Phone className="w-3 h-3" />
                       <span>{t('Appeler', 'Call')}</span>
@@ -346,7 +346,7 @@ export function ShipmentDetailContent({
                   <button
                     type="button"
                     onClick={() => onOpenPublicTracking(stop.trackingToken)}
-                    className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#F3F3F3] hover:bg-[#E5E5E5] text-xs font-medium text-[#171717] transition-colors cursor-pointer"
+                    className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[var(--rova-surface)] hover:bg-[var(--rova-border)] text-xs font-medium text-[var(--rova-ink)] transition-colors cursor-pointer"
                   >
                     <Eye className="w-3 h-3" />
                     <span>{t('Vue destinataire', 'Recipient view')}</span>
@@ -360,7 +360,7 @@ export function ShipmentDetailContent({
 
       {/* Post-pickup Policy Notice */}
       {isPostPickup && (
-        <div className="rounded-2xl border border-[#E5E5E5] bg-[#F3F3F3]/70 px-4 py-3 text-xs text-[#777777] leading-relaxed">
+        <div className="rounded-2xl border border-[var(--rova-border)] bg-[var(--rova-surface)]/70 px-4 py-3 text-xs text-[var(--rova-muted)] leading-relaxed">
           {t(
             'Le colis est déjà pris en charge par le livreur. Contactez le support pour initier un retour expéditeur sécurisé.',
             'Parcel is in courier custody. Contact support to initiate a secure return to sender.'
@@ -369,11 +369,11 @@ export function ShipmentDetailContent({
       )}
 
       {/* Contextual State-Aware Actions */}
-      <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[#E5E5E5]">
+      <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[var(--rova-border)]">
         <button
           type="button"
           onClick={() => openSupportSheet(delivery.id)}
-          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full border border-[#E5E5E5] hover:border-[#171717] text-xs font-semibold text-[#171717] transition-colors cursor-pointer"
+          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full border border-[var(--rova-border)] hover:border-[var(--rova-ink)] text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer"
         >
           <HelpCircle className="w-3.5 h-3.5" />
           <span>
@@ -387,7 +387,7 @@ export function ShipmentDetailContent({
             type="button"
             disabled={busy}
             onClick={() => cancelDelivery(delivery.id)}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full border border-red-200 text-[#E52B32] hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full border border-red-200 text-[var(--rova-accent-text)] hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
           >
             <XCircle className="w-3.5 h-3.5" />
             <span>{t('Annuler la livraison', 'Cancel delivery')}</span>
@@ -427,8 +427,8 @@ export function ShipmentDetailSheet({
           }}
         />
       ) : (
-        <div className="py-12 text-center text-sm text-[#777777]">
-          <MapPin className="w-5 h-5 mx-auto mb-2 text-[#777777]" />
+        <div className="py-12 text-center text-sm text-[var(--rova-muted)]">
+          <MapPin className="w-5 h-5 mx-auto mb-2 text-[var(--rova-muted)]" />
           {t('Sélectionnez une expédition.', 'Select a shipment.')}
         </div>
       )}

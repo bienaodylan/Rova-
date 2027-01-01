@@ -1400,14 +1400,14 @@ export function DeliveryComposerSheet() {
     !busy;
 
   const inputClass =
-    'w-full rounded-xl bg-[#F5F5F5] border border-transparent focus:border-[#171717] focus:bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#171717] placeholder:text-[#777777] focus:outline-none transition-colors';
+    'w-full rounded-xl bg-[#F5F5F5] border border-transparent focus:border-[var(--rova-ink)] focus:bg-white px-3.5 py-2.5 text-base sm:text-sm text-[var(--rova-ink)] placeholder:text-[var(--rova-muted)] focus:outline-none transition-colors';
 
   const renderSuggestionIcon = (icon: SmartSuggestion['icon']) => {
-    if (icon === 'home') return <Home className="w-4 h-4 text-[#171717]" />;
-    if (icon === 'work') return <Briefcase className="w-4 h-4 text-[#171717]" />;
-    if (icon === 'favorite') return <Bookmark className="w-4 h-4 text-[#171717]" />;
-    if (icon === 'recent') return <Clock className="w-4 h-4 text-[#E52B32]" />;
-    return <MapPin className="w-4 h-4 text-[#777777]" />;
+    if (icon === 'home') return <Home className="w-4 h-4 text-[var(--rova-ink)]" />;
+    if (icon === 'work') return <Briefcase className="w-4 h-4 text-[var(--rova-ink)]" />;
+    if (icon === 'favorite') return <Bookmark className="w-4 h-4 text-[var(--rova-ink)]" />;
+    if (icon === 'recent') return <Clock className="w-4 h-4 text-[var(--rova-accent-text)]" />;
+    return <MapPin className="w-4 h-4 text-[var(--rova-muted)]" />;
   };
 
   const renderHandoffIcon = (icon: 'door' | 'gate' | 'reception' | 'call') => {
@@ -1426,7 +1426,7 @@ export function DeliveryComposerSheet() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-[60] bg-[#EAEAEA] overflow-hidden"
+            className="fixed inset-0 z-[60] bg-[var(--rova-surface-2)] overflow-hidden"
             role="dialog"
             aria-modal="true"
             aria-label={t('Commander une livraison Rovia', 'Book a Rovia delivery')}
@@ -1457,7 +1457,7 @@ export function DeliveryComposerSheet() {
                   type="button"
                   onClick={handleSmartBack}
                   aria-label={t('Retour', 'Back')}
-                  className="pointer-events-auto lg:hidden min-w-[44px] min-h-[44px] rounded-full bg-white/95 backdrop-blur-md border border-[#E5E5E5] shadow-[0_6px_20px_rgba(23,23,23,0.14)] flex items-center justify-center text-[#171717] active:scale-95 transition-transform cursor-pointer"
+                  className="pointer-events-auto lg:hidden min-w-[44px] min-h-[44px] rounded-full bg-white/95 backdrop-blur-md border border-[var(--rova-border)] shadow-[0_6px_20px_rgba(23,23,23,0.14)] flex items-center justify-center text-[var(--rova-ink)] active:scale-95 transition-transform cursor-pointer"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -1467,9 +1467,9 @@ export function DeliveryComposerSheet() {
                     <button
                       type="button"
                       onClick={() => setMapPickMode('none')}
-                      className="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#171717] text-white text-xs font-semibold shadow-lg cursor-pointer"
+                      className="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold shadow-lg cursor-pointer"
                     >
-                      <MapPin className="w-3.5 h-3.5 text-[#E52B32]" />
+                      <MapPin className="w-3.5 h-3.5 text-[var(--rova-accent-text)]" />
                       <span className="truncate">
                         {mapPickMode === 'pickup'
                           ? t('Touchez la carte : Départ', 'Tap map: Pickup')
@@ -1478,7 +1478,7 @@ export function DeliveryComposerSheet() {
                       <X className="w-3.5 h-3.5 text-neutral-400" />
                     </button>
                   ) : routeDistanceKm > 0 ? (
-                    <div className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/95 backdrop-blur-md border border-[#E5E5E5] shadow-[0_6px_20px_rgba(23,23,23,0.12)] text-xs font-mono font-semibold text-[#171717] tabular-nums">
+                    <div className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/95 backdrop-blur-md border border-[var(--rova-border)] shadow-[0_6px_20px_rgba(23,23,23,0.12)] text-xs font-mono font-semibold text-[var(--rova-ink)] tabular-nums">
                       <span>{routeDistanceKm.toFixed(1)} km</span>
                       <span aria-hidden="true" className="text-[#A3A3A3]">·</span>
                       <span>~{routeDurationMin} min</span>
@@ -1492,10 +1492,10 @@ export function DeliveryComposerSheet() {
                   disabled={gpsLoading}
                   aria-label={t('Ma position GPS', 'My GPS location')}
                   title={t('Ma position GPS', 'My GPS location')}
-                  className="pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-white/95 backdrop-blur-md border border-[#E5E5E5] shadow-[0_6px_20px_rgba(23,23,23,0.14)] flex items-center justify-center text-[#171717] hover:text-[#E52B32] active:scale-95 transition-all cursor-pointer disabled:opacity-60"
+                  className="pointer-events-auto min-w-[44px] min-h-[44px] rounded-full bg-white/95 backdrop-blur-md border border-[var(--rova-border)] shadow-[0_6px_20px_rgba(23,23,23,0.14)] flex items-center justify-center text-[var(--rova-ink)] hover:text-[var(--rova-accent-text)] active:scale-95 transition-all cursor-pointer disabled:opacity-60"
                 >
                   {gpsLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin text-[#E52B32]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[var(--rova-accent-text)]" />
                   ) : (
                     <Crosshair className="w-4 h-4" />
                   )}
@@ -1513,10 +1513,10 @@ export function DeliveryComposerSheet() {
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="fixed inset-0 z-40 bg-white flex flex-col overflow-hidden lg:top-5 lg:left-5 lg:right-auto lg:bottom-5 lg:w-[440px] lg:rounded-[28px] lg:border lg:border-[#E5E5E5] lg:shadow-[0_20px_56px_rgba(23,23,23,0.2)]"
+                  className="fixed inset-0 z-40 bg-white flex flex-col overflow-hidden lg:top-5 lg:left-5 lg:right-auto lg:bottom-5 lg:w-[440px] lg:rounded-[28px] lg:border lg:border-[var(--rova-border)] lg:shadow-[0_20px_56px_rgba(23,23,23,0.2)]"
                 >
                   {/* Top Header */}
-                  <div className="shrink-0 px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3 border-b border-[#F0F0F0] flex items-center gap-3">
+                  <div className="shrink-0 px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3 border-b border-[var(--rova-surface)] flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => {
@@ -1524,27 +1524,27 @@ export function DeliveryComposerSheet() {
                         setSearchResults([]);
                       }}
                       aria-label={t('Retour', 'Back')}
-                      className="min-w-[44px] min-h-[44px] -ml-1 rounded-full hover:bg-[#F3F3F3] flex items-center justify-center text-[#171717] cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] -ml-1 rounded-full hover:bg-[var(--rova-surface)] flex items-center justify-center text-[var(--rova-ink)] cursor-pointer"
                     >
                       <ArrowLeft className="w-5 h-5" />
                     </button>
-                    <h2 className="font-display text-base font-bold text-[#171717]">
+                    <h2 className="font-display text-base font-bold text-[var(--rova-ink)]">
                       {t('Départ et destination', 'Pickup & destination')}
                     </h2>
                   </div>
 
                   {/* Connected From -> To Search Inputs with inline Maps Icon */}
-                  <div className="shrink-0 px-4 py-3.5 bg-white border-b border-[#F0F0F0]">
+                  <div className="shrink-0 px-4 py-3.5 bg-white border-b border-[var(--rova-surface)]">
                     <div className="rounded-2xl bg-[#F5F5F5] p-2.5 space-y-2">
                       {/* FROM (Pickup) Input */}
                       <div
                         className={`flex items-center gap-2.5 rounded-xl px-3 min-h-[46px] transition-colors ${
                           activeAddressInput === 'pickup'
-                            ? 'bg-white ring-1 ring-[#171717]'
+                            ? 'bg-white ring-1 ring-[var(--rova-ink)]'
                             : 'bg-white/70'
                         }`}
                       >
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#171717] shrink-0" aria-hidden="true" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[var(--rova-ink)] shrink-0" aria-hidden="true" />
                         <div className="flex-1 min-w-0">
                           <span className="sr-only">{t('De (départ)', 'From')}</span>
                           <input
@@ -1557,24 +1557,24 @@ export function DeliveryComposerSheet() {
                               setPickupQuery(e.target.value);
                             }}
                             placeholder={t('De · Votre position actuelle', 'From · Your current location')}
-                            className="w-full bg-transparent text-base sm:text-sm font-medium text-[#171717] placeholder:text-[#777777] outline-none"
+                            className="w-full bg-transparent text-base sm:text-sm font-medium text-[var(--rova-ink)] placeholder:text-[var(--rova-muted)] outline-none"
                             autoComplete="off"
                             autoCorrect="off"
                             spellCheck={false}
                           />
                         </div>
                         {activeAddressInput === 'pickup' && searchingPlaces && (
-                          <Loader2 className="w-4 h-4 animate-spin text-[#777777] shrink-0" />
+                          <Loader2 className="w-4 h-4 animate-spin text-[var(--rova-muted)] shrink-0" />
                         )}
                         <button
                           type="button"
                           onClick={() => detectUserLocation(true)}
                           aria-label={t('Ma position GPS', 'My GPS position')}
                           title={t('Ma position GPS', 'My GPS position')}
-                          className="w-9 h-9 rounded-lg hover:bg-[#F3F3F3] text-[#777777] hover:text-[#171717] flex items-center justify-center shrink-0 cursor-pointer"
+                          className="w-9 h-9 rounded-lg hover:bg-[var(--rova-surface)] text-[var(--rova-muted)] hover:text-[var(--rova-ink)] flex items-center justify-center shrink-0 cursor-pointer"
                         >
                           {gpsLoading ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-[#E52B32]" />
+                            <Loader2 className="w-4 h-4 animate-spin text-[var(--rova-accent-text)]" />
                           ) : (
                             <Crosshair className="w-4 h-4" />
                           )}
@@ -1587,7 +1587,7 @@ export function DeliveryComposerSheet() {
                           }}
                           aria-label={t('Placer le départ sur la carte', 'Pick departure on map')}
                           title={t('Sur la carte', 'On map')}
-                          className="w-9 h-9 rounded-lg bg-[#171717] hover:bg-[#E52B32] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                          className="w-9 h-9 rounded-lg bg-[var(--rova-ink)] hover:bg-[var(--rova-accent)] text-[var(--rova-on-accent)] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                         >
                           <MapIcon className="w-4 h-4" />
                         </button>
@@ -1597,11 +1597,11 @@ export function DeliveryComposerSheet() {
                       <div
                         className={`flex items-center gap-2.5 rounded-xl px-3 min-h-[46px] transition-colors ${
                           activeAddressInput === 'stop'
-                            ? 'bg-white ring-1 ring-[#171717]'
+                            ? 'bg-white ring-1 ring-[var(--rova-ink)]'
                             : 'bg-white/70'
                         }`}
                       >
-                        <span className="w-2.5 h-2.5 rounded-[2px] bg-[#E52B32] shrink-0" aria-hidden="true" />
+                        <span className="w-2.5 h-2.5 rounded-[2px] bg-[var(--rova-accent)] shrink-0" aria-hidden="true" />
                         <div className="flex-1 min-w-0">
                           <span className="sr-only">{t('Vers (destination)', 'To')}</span>
                           <input
@@ -1614,14 +1614,14 @@ export function DeliveryComposerSheet() {
                               setStopQuery(e.target.value);
                             }}
                             placeholder={t('Où envoyer votre colis ?', 'Where to send your package?')}
-                            className="w-full bg-transparent text-base sm:text-sm font-medium text-[#171717] placeholder:text-[#777777] outline-none"
+                            className="w-full bg-transparent text-base sm:text-sm font-medium text-[var(--rova-ink)] placeholder:text-[var(--rova-muted)] outline-none"
                             autoComplete="off"
                             autoCorrect="off"
                             spellCheck={false}
                           />
                         </div>
                         {activeAddressInput === 'stop' && searchingPlaces && (
-                          <Loader2 className="w-4 h-4 animate-spin text-[#777777] shrink-0" />
+                          <Loader2 className="w-4 h-4 animate-spin text-[var(--rova-muted)] shrink-0" />
                         )}
                         {stopQuery && !searchingPlaces && (
                           <button
@@ -1632,7 +1632,7 @@ export function DeliveryComposerSheet() {
                               stopInputRef.current?.focus();
                             }}
                             aria-label={t('Effacer', 'Clear')}
-                            className="w-8 h-8 rounded-lg hover:bg-[#F3F3F3] text-[#777777] flex items-center justify-center shrink-0 cursor-pointer"
+                            className="w-8 h-8 rounded-lg hover:bg-[var(--rova-surface)] text-[var(--rova-muted)] flex items-center justify-center shrink-0 cursor-pointer"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -1645,7 +1645,7 @@ export function DeliveryComposerSheet() {
                           }}
                           aria-label={t('Placer la destination sur la carte', 'Pick destination on map')}
                           title={t('Sur la carte', 'On map')}
-                          className="w-9 h-9 rounded-lg bg-[#171717] hover:bg-[#E52B32] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                          className="w-9 h-9 rounded-lg bg-[var(--rova-ink)] hover:bg-[var(--rova-accent)] text-[var(--rova-on-accent)] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                         >
                           <MapIcon className="w-4 h-4" />
                         </button>
@@ -1654,14 +1654,14 @@ export function DeliveryComposerSheet() {
 
                     {/* Segmented Tabs: Suggérés | Sauvegardés */}
                     {searchResults.length === 0 && (
-                      <div className="mt-3 grid grid-cols-2 p-1 rounded-xl bg-[#F3F3F3] gap-1">
+                      <div className="mt-3 grid grid-cols-2 p-1 rounded-xl bg-[var(--rova-surface)] gap-1">
                         <button
                           type="button"
                           onClick={() => setAddressTab('suggested')}
                           className={`min-h-[38px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                             addressTab === 'suggested'
-                              ? 'bg-white text-[#171717] shadow-2xs'
-                              : 'text-[#777777] hover:text-[#171717]'
+                              ? 'bg-white text-[var(--rova-ink)] shadow-2xs'
+                              : 'text-[var(--rova-muted)] hover:text-[var(--rova-ink)]'
                           }`}
                         >
                           {t('Suggérés', 'Suggested')}
@@ -1671,8 +1671,8 @@ export function DeliveryComposerSheet() {
                           onClick={() => setAddressTab('saved')}
                           className={`min-h-[38px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                             addressTab === 'saved'
-                              ? 'bg-white text-[#171717] shadow-2xs'
-                              : 'text-[#777777] hover:text-[#171717]'
+                              ? 'bg-white text-[var(--rova-ink)] shadow-2xs'
+                              : 'text-[var(--rova-muted)] hover:text-[var(--rova-ink)]'
                           }`}
                         >
                           {t('Sauvegardés', 'Saved')}
@@ -1686,7 +1686,7 @@ export function DeliveryComposerSheet() {
                   <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                     {/* Live Autocomplete Results */}
                     {searchResults.length > 0 ? (
-                      <div className="divide-y divide-[#F0F0F0]">
+                      <div className="divide-y divide-[var(--rova-surface)]">
                         {searchResults.slice(0, 8).map((place, idx) => {
                           const anchorLat = userCoords?.[0] ?? draft.pickup.lat ?? region.lat;
                           const anchorLng = userCoords?.[1] ?? draft.pickup.lng ?? region.lng;
@@ -1700,19 +1700,19 @@ export function DeliveryComposerSheet() {
                               onClick={() => applyGeoPlace(activeAddressInput, place)}
                               className="w-full min-h-[60px] py-3 flex items-center gap-3 text-left hover:bg-[#FAFAFA] transition-colors cursor-pointer"
                             >
-                              <span className="w-9 h-9 rounded-full bg-[#F3F3F3] flex items-center justify-center shrink-0">
-                                <MapPin className="w-4 h-4 text-[#171717]" />
+                              <span className="w-9 h-9 rounded-full bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
+                                <MapPin className="w-4 h-4 text-[var(--rova-ink)]" />
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-semibold text-[#171717] truncate">
+                                <span className="block text-sm font-semibold text-[var(--rova-ink)] truncate">
                                   {place.shortName}
                                 </span>
-                                <span className="block text-xs text-[#777777] truncate">
+                                <span className="block text-xs text-[var(--rova-muted)] truncate">
                                   {place.displayName}
                                 </span>
                               </span>
                               {Number.isFinite(dist) && dist < 80 && (
-                                <span className="font-mono text-xs text-[#777777] tabular-nums shrink-0">
+                                <span className="font-mono text-xs text-[var(--rova-muted)] tabular-nums shrink-0">
                                   {dist} km
                                 </span>
                               )}
@@ -1722,7 +1722,7 @@ export function DeliveryComposerSheet() {
                       </div>
                     ) : activeSearchQuery.trim().length >= 2 && !searchingPlaces ? (
                       <div className="py-8 text-center space-y-3">
-                        <p className="text-xs text-[#777777]">
+                        <p className="text-xs text-[var(--rova-muted)]">
                           {t('Aucun résultat exact trouvé pour cette recherche.', 'No exact match found for this search.')}
                         </p>
                         <button
@@ -1739,21 +1739,21 @@ export function DeliveryComposerSheet() {
                                 (activeAddressInput === 'stop' ? 0.01 : 0),
                             })
                           }
-                          className="min-h-[42px] px-5 rounded-xl bg-[#171717] text-white text-xs font-semibold cursor-pointer"
+                          className="min-h-[42px] px-5 rounded-xl bg-[var(--rova-ink)] text-white text-xs font-semibold cursor-pointer"
                         >
                           {t(`Utiliser « ${activeSearchQuery.trim()} »`, `Use "${activeSearchQuery.trim()}"`)}
                         </button>
                       </div>
                     ) : addressTab === 'suggested' ? (
-                      <div className="divide-y divide-[#F0F0F0]">
+                      <div className="divide-y divide-[var(--rova-surface)]">
                         {loadingNearby && smartSuggestions.length === 0 ? (
                           <div className="py-6 space-y-3 animate-pulse">
                             {[1, 2, 3].map((k) => (
                               <div key={k} className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-full bg-[#F3F3F3]" />
+                                <div className="w-9 h-9 rounded-full bg-[var(--rova-surface)]" />
                                 <div className="flex-1 space-y-1.5">
-                                  <div className="h-3.5 w-40 bg-[#F3F3F3] rounded" />
-                                  <div className="h-3 w-56 bg-[#F3F3F3] rounded" />
+                                  <div className="h-3.5 w-40 bg-[var(--rova-surface)] rounded" />
+                                  <div className="h-3 w-56 bg-[var(--rova-surface)] rounded" />
                                 </div>
                               </div>
                             ))}
@@ -1766,17 +1766,17 @@ export function DeliveryComposerSheet() {
                               onClick={() => void applySuggestion(item, activeAddressInput)}
                               className="w-full min-h-[60px] py-3 flex items-center gap-3 text-left hover:bg-[#FAFAFA] transition-colors cursor-pointer"
                             >
-                              <span className="w-9 h-9 rounded-full bg-[#F3F3F3] flex items-center justify-center shrink-0">
+                              <span className="w-9 h-9 rounded-full bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
                                 {renderSuggestionIcon(item.icon)}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-semibold text-[#171717] truncate">
+                                <span className="block text-sm font-semibold text-[var(--rova-ink)] truncate">
                                   {item.label}
                                 </span>
-                                <span className="block text-xs text-[#777777] truncate">
+                                <span className="block text-xs text-[var(--rova-muted)] truncate">
                                   {item.address}
                                 </span>
-                                <span className="block text-[11px] font-medium text-[#777777] mt-0.5">
+                                <span className="block text-[11px] font-medium text-[var(--rova-muted)] mt-0.5">
                                   {lang === 'fr' ? item.reasonFr : item.reasonEn}
                                 </span>
                               </span>
@@ -1787,7 +1787,7 @@ export function DeliveryComposerSheet() {
                       </div>
                     ) : (
                       /* Saved Addresses Tab */
-                      <div className="divide-y divide-[#F0F0F0]">
+                      <div className="divide-y divide-[var(--rova-surface)]">
                         {recipients.length > 0 ? (
                           recipients.map((rec) => {
                             const iconKind = classifyPlaceIcon(rec.name);
@@ -1818,14 +1818,14 @@ export function DeliveryComposerSheet() {
                                 }
                                 className="w-full min-h-[60px] py-3 flex items-center gap-3 text-left hover:bg-[#FAFAFA] transition-colors cursor-pointer"
                               >
-                                <span className="w-9 h-9 rounded-full bg-[#F3F3F3] flex items-center justify-center shrink-0">
+                                <span className="w-9 h-9 rounded-full bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
                                   {renderSuggestionIcon(iconKind)}
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                  <span className="block text-sm font-semibold text-[#171717] truncate">
+                                  <span className="block text-sm font-semibold text-[var(--rova-ink)] truncate">
                                     {rec.name}
                                   </span>
-                                  <span className="block text-xs text-[#777777] truncate">
+                                  <span className="block text-xs text-[var(--rova-muted)] truncate">
                                     {rec.address}
                                   </span>
                                 </span>
@@ -1836,10 +1836,10 @@ export function DeliveryComposerSheet() {
                         ) : (
                           <div className="py-10 text-center space-y-2 px-4">
                             <Bookmark className="w-6 h-6 mx-auto text-[#BDBDBD]" />
-                            <p className="text-sm font-semibold text-[#171717]">
+                            <p className="text-sm font-semibold text-[var(--rova-ink)]">
                               {t('Aucune adresse sauvegardée', 'No saved places yet')}
                             </p>
-                            <p className="text-xs text-[#777777]">
+                            <p className="text-xs text-[var(--rova-muted)]">
                               {t(
                                 'Enregistrez vos destinations fréquentes (maison, boutique, bureau) depuis le formulaire de commande.',
                                 'Save frequent destinations (home, store, office) directly from the order form.'
@@ -1864,7 +1864,7 @@ export function DeliveryComposerSheet() {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 40, opacity: 0 }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className={`absolute left-0 right-0 bottom-0 z-30 bg-white rounded-t-[28px] border-t border-[#E5E5E5] shadow-[0_-12px_40px_rgba(23,23,23,0.14)] flex flex-col overflow-hidden transition-[max-height] duration-200 ${
+                className={`absolute left-0 right-0 bottom-0 z-30 bg-white rounded-t-[28px] border-t border-[var(--rova-border)] shadow-[0_-12px_40px_rgba(23,23,23,0.14)] flex flex-col overflow-hidden transition-[max-height] duration-200 ${
                   panelState === 'order_form'
                     ? 'max-h-[86dvh]'
                     : panelState === 'initial'
@@ -1873,7 +1873,7 @@ export function DeliveryComposerSheet() {
                 } lg:top-5 lg:left-5 lg:right-auto lg:bottom-5 lg:w-[440px] lg:max-h-[calc(100dvh-2.5rem)] lg:rounded-[28px] lg:border lg:shadow-[0_20px_56px_rgba(23,23,23,0.18)]`}
               >
                 {/* Mobile drag handle + Desktop rail header */}
-                <div className="shrink-0 pt-2.5 pb-1 px-5 flex items-center justify-between lg:pt-4 lg:pb-2.5 lg:border-b lg:border-[#F0F0F0]">
+                <div className="shrink-0 pt-2.5 pb-1 px-5 flex items-center justify-between lg:pt-4 lg:pb-2.5 lg:border-b lg:border-[var(--rova-surface)]">
                   <div className="lg:hidden w-full flex justify-center">
                     <span className="w-10 h-1 rounded-full bg-[#DCDCDC]" aria-hidden="true" />
                   </div>
@@ -1884,16 +1884,16 @@ export function DeliveryComposerSheet() {
                           type="button"
                           onClick={handleSmartBack}
                           aria-label={t('Retour', 'Back')}
-                          className="w-8 h-8 -ml-1.5 rounded-full hover:bg-[#F3F3F3] text-[#171717] flex items-center justify-center cursor-pointer"
+                          className="w-8 h-8 -ml-1.5 rounded-full hover:bg-[var(--rova-surface)] text-[var(--rova-ink)] flex items-center justify-center cursor-pointer"
                         >
                           <ArrowLeft className="w-4 h-4" />
                         </button>
                       )}
-                      <span className="font-display text-base font-bold tracking-tight text-[#171717]">
-                        Rovia<span className="text-[#E52B32]">.</span>
+                      <span className="font-display text-base font-bold tracking-tight text-[var(--rova-ink)]">
+                        Rovia<span className="text-[var(--rova-accent-text)]">.</span>
                       </span>
-                      <span className="text-xs text-[#777777]">·</span>
-                      <span className="text-xs font-medium text-[#777777]">
+                      <span className="text-xs text-[var(--rova-muted)]">·</span>
+                      <span className="text-xs font-medium text-[var(--rova-muted)]">
                         {panelState === 'initial' && t('Livraison', 'Delivery')}
                         {panelState === 'route_ready' && t('Itinéraire', 'Route')}
                         {panelState === 'order_form' && t('Détails de la commande', 'Order details')}
@@ -1906,7 +1906,7 @@ export function DeliveryComposerSheet() {
                       type="button"
                       onClick={closeComposer}
                       aria-label={t('Fermer', 'Close')}
-                      className="min-w-[38px] min-h-[38px] rounded-full hover:bg-[#F3F3F3] text-[#777777] hover:text-[#171717] flex items-center justify-center transition-colors cursor-pointer"
+                      className="min-w-[38px] min-h-[38px] rounded-full hover:bg-[var(--rova-surface)] text-[var(--rova-muted)] hover:text-[var(--rova-ink)] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1916,12 +1916,12 @@ export function DeliveryComposerSheet() {
                 {/* Scrollable Body */}
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3.5">
                   {gpsStatusNote && panelState === 'initial' && (
-                    <p className="text-xs text-[#777777] flex items-center justify-between gap-2 px-1">
+                    <p className="text-xs text-[var(--rova-muted)] flex items-center justify-between gap-2 px-1">
                       <span className="truncate">{gpsStatusNote}</span>
                       <button
                         type="button"
                         onClick={() => setGpsStatusNote(null)}
-                        className="text-[#171717] font-semibold shrink-0 cursor-pointer"
+                        className="text-[var(--rova-ink)] font-semibold shrink-0 cursor-pointer"
                       >
                         OK
                       </button>
@@ -1952,22 +1952,22 @@ export function DeliveryComposerSheet() {
                               onClick={() => selectVehicle(v.id)}
                               className={`snap-start shrink-0 w-[124px] sm:w-[130px] rounded-2xl p-2.5 text-left transition-all cursor-pointer active:scale-[0.97] flex flex-col justify-between gap-1.5 border ${
                                 selected
-                                  ? 'border-[#171717] bg-[#FAFAFA] ring-1 ring-[#171717]'
+                                  ? 'border-[var(--rova-ink)] bg-[#FAFAFA] ring-1 ring-[var(--rova-ink)]'
                                   : 'border-[#E8E8E8] bg-white hover:border-[#BDBDBD]'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-1">
-                                <span className="text-[10px] font-mono font-medium text-[#777777] tabular-nums truncate">
+                                <span className="text-[10px] font-mono font-medium text-[var(--rova-muted)] tabular-nums truncate">
                                   {liveInfo ? `~${liveInfo.etaMin} min` : `≤ ${v.maxWeightKg} kg`}
                                 </span>
                                 {selected && (
-                                  <span className="w-4 h-4 rounded-full bg-[#E52B32] text-white flex items-center justify-center shrink-0">
+                                  <span className="w-4 h-4 rounded-full bg-[var(--rova-accent)] text-[var(--rova-on-accent)] flex items-center justify-center shrink-0">
                                     <Check className="w-2.5 h-2.5 stroke-[3]" />
                                   </span>
                                 )}
                               </div>
 
-                              <div className="h-[52px] rounded-xl bg-[#F3F3F3] flex items-center justify-center overflow-hidden px-1">
+                              <div className="h-[52px] rounded-xl bg-[var(--rova-surface)] flex items-center justify-center overflow-hidden px-1">
                                 <VehicleStudioImage
                                   category={v.id}
                                   alt={lang === 'fr' ? v.labelFr : v.label}
@@ -1976,10 +1976,10 @@ export function DeliveryComposerSheet() {
                               </div>
 
                               <div>
-                                <p className="font-display text-xs font-bold text-[#171717] truncate">
+                                <p className="font-display text-xs font-bold text-[var(--rova-ink)] truncate">
                                   {lang === 'fr' ? v.labelFr : v.label}
                                 </p>
-                                <p className="font-mono text-[11px] font-semibold text-[#777777] tabular-nums truncate">
+                                <p className="font-mono text-[11px] font-semibold text-[var(--rova-muted)] tabular-nums truncate">
                                   {formatLocalMoney(est.amount, est.currency)}
                                 </p>
                               </div>
@@ -1989,17 +1989,17 @@ export function DeliveryComposerSheet() {
                       </div>
 
                       {/* Prominent "Où envoyer votre colis ?" bar with inline Maps icon */}
-                      <div className="flex items-center gap-2 rounded-2xl bg-[#F3F3F3] p-1.5">
+                      <div className="flex items-center gap-2 rounded-2xl bg-[var(--rova-surface)] p-1.5">
                         <button
                           type="button"
                           onClick={() => openFullAddressSheet('stop', 'suggested')}
                           className="flex-1 min-w-0 min-h-[46px] px-2.5 flex items-center gap-3 text-left cursor-pointer rounded-xl hover:bg-white/60 transition-colors"
                         >
-                          <span className="w-9 h-9 rounded-full bg-white text-[#E52B32] flex items-center justify-center shrink-0 shadow-2xs">
+                          <span className="w-9 h-9 rounded-full bg-white text-[var(--rova-accent-text)] flex items-center justify-center shrink-0 shadow-2xs">
                             <Search className="w-4 h-4" />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block font-display text-[15px] font-bold text-[#171717] truncate">
+                            <span className="block font-display text-[15px] font-bold text-[var(--rova-ink)] truncate">
                               {t('Où envoyer votre colis ?', 'Where to send your package?')}
                             </span>
                           </span>
@@ -2009,7 +2009,7 @@ export function DeliveryComposerSheet() {
                           onClick={() => setMapPickMode('stop')}
                           aria-label={t('Choisir sur la carte', 'Pick on map')}
                           title={t('Choisir sur la carte', 'Pick on map')}
-                          className="w-10 h-10 rounded-xl bg-[#171717] hover:bg-[#E52B32] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                          className="w-10 h-10 rounded-xl bg-[var(--rova-ink)] hover:bg-[var(--rova-accent)] text-[var(--rova-on-accent)] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                         >
                           <MapIcon className="w-4 h-4" />
                         </button>
@@ -2021,10 +2021,10 @@ export function DeliveryComposerSheet() {
                           <div className="py-2 space-y-2.5 animate-pulse">
                             {[1, 2, 3].map((k) => (
                               <div key={k} className="flex items-center gap-3 py-1">
-                                <div className="w-9 h-9 rounded-full bg-[#F3F3F3]" />
+                                <div className="w-9 h-9 rounded-full bg-[var(--rova-surface)]" />
                                 <div className="flex-1 space-y-1.5">
-                                  <div className="h-3.5 w-36 bg-[#F3F3F3] rounded" />
-                                  <div className="h-3 w-52 bg-[#F3F3F3] rounded" />
+                                  <div className="h-3.5 w-36 bg-[var(--rova-surface)] rounded" />
+                                  <div className="h-3 w-52 bg-[var(--rova-surface)] rounded" />
                                 </div>
                               </div>
                             ))}
@@ -2037,20 +2037,20 @@ export function DeliveryComposerSheet() {
                               onClick={() => void applySuggestion(item, 'stop')}
                               className="w-full min-h-[56px] py-2 flex items-center gap-3 text-left hover:bg-[#FAFAFA] transition-colors cursor-pointer"
                             >
-                              <span className="w-9 h-9 rounded-full bg-[#F3F3F3] flex items-center justify-center shrink-0">
+                              <span className="w-9 h-9 rounded-full bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
                                 {renderSuggestionIcon(item.icon)}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-semibold text-[#171717] truncate">
+                                <span className="block text-sm font-semibold text-[var(--rova-ink)] truncate">
                                   {item.label}
                                 </span>
-                                <span className="block text-xs text-[#777777] truncate">
+                                <span className="block text-xs text-[var(--rova-muted)] truncate">
                                   {item.address}
                                 </span>
                               </span>
-                              <span className="text-[11px] font-medium text-[#777777] shrink-0 text-right">
+                              <span className="text-[11px] font-medium text-[var(--rova-muted)] shrink-0 text-right">
                                 {item.source === 'habit' ? (
-                                  <span className="inline-flex items-center gap-1 text-[#E52B32] font-semibold">
+                                  <span className="inline-flex items-center gap-1 text-[var(--rova-accent-text)] font-semibold">
                                     <Sparkles className="w-3 h-3" />
                                     {lang === 'fr' ? item.reasonFr : item.reasonEn}
                                   </span>
@@ -2080,12 +2080,12 @@ export function DeliveryComposerSheet() {
                             onClick={() => openFullAddressSheet('pickup')}
                             className="flex-1 min-w-0 min-h-[44px] px-2 py-1.5 rounded-xl hover:bg-white/80 flex items-center gap-3 text-left transition-colors cursor-pointer"
                           >
-                            <span className="w-2.5 h-2.5 rounded-full bg-[#171717] shrink-0" aria-hidden="true" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[var(--rova-ink)] shrink-0" aria-hidden="true" />
                             <span className="min-w-0 flex-1">
-                              <span className="block text-[11px] font-medium text-[#777777]">
+                              <span className="block text-[11px] font-medium text-[var(--rova-muted)]">
                                 {t('De · Départ', 'From · Pickup')}
                               </span>
-                              <span className="block text-sm font-semibold text-[#171717] truncate">
+                              <span className="block text-sm font-semibold text-[var(--rova-ink)] truncate">
                                 {draft.pickup.address ||
                                   t('Indiquer le point de départ...', 'Set pickup location...')}
                               </span>
@@ -2095,7 +2095,7 @@ export function DeliveryComposerSheet() {
                             type="button"
                             onClick={() => setMapPickMode('pickup')}
                             aria-label={t('Départ sur la carte', 'Pickup on map')}
-                            className="w-9 h-9 rounded-xl bg-white hover:bg-[#171717] hover:text-white text-[#171717] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                            className="w-9 h-9 rounded-xl bg-white hover:bg-[var(--rova-ink)] hover:text-white text-[var(--rova-ink)] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                           >
                             <MapIcon className="w-4 h-4" />
                           </button>
@@ -2109,14 +2109,14 @@ export function DeliveryComposerSheet() {
                             onClick={() => openFullAddressSheet('stop')}
                             className="flex-1 min-w-0 min-h-[44px] px-2 py-1.5 rounded-xl hover:bg-white/80 flex items-center gap-3 text-left transition-colors cursor-pointer"
                           >
-                            <span className="w-2.5 h-2.5 rounded-[2px] bg-[#E52B32] shrink-0" aria-hidden="true" />
+                            <span className="w-2.5 h-2.5 rounded-[2px] bg-[var(--rova-accent)] shrink-0" aria-hidden="true" />
                             <span className="min-w-0 flex-1">
-                              <span className="block text-[11px] font-medium text-[#777777]">
+                              <span className="block text-[11px] font-medium text-[var(--rova-muted)]">
                                 {draft.stops.length > 1
                                   ? t(`Vers · Arrêt #${safeStopIdx + 1}/${draft.stops.length}`, `To · Stop #${safeStopIdx + 1}/${draft.stops.length}`)
                                   : t('Vers · Destination', 'To · Destination')}
                               </span>
-                              <span className="block text-sm font-semibold text-[#171717] truncate">
+                              <span className="block text-sm font-semibold text-[var(--rova-ink)] truncate">
                                 {currentStop.address}
                               </span>
                             </span>
@@ -2125,7 +2125,7 @@ export function DeliveryComposerSheet() {
                             type="button"
                             onClick={() => setMapPickMode('stop')}
                             aria-label={t('Destination sur la carte', 'Destination on map')}
-                            className="w-9 h-9 rounded-xl bg-white hover:bg-[#171717] hover:text-white text-[#171717] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                            className="w-9 h-9 rounded-xl bg-white hover:bg-[var(--rova-ink)] hover:text-white text-[var(--rova-ink)] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                           >
                             <MapIcon className="w-4 h-4" />
                           </button>
@@ -2151,25 +2151,25 @@ export function DeliveryComposerSheet() {
                               onClick={() => selectVehicle(v.id)}
                               className={`snap-start shrink-0 w-[114px] rounded-2xl p-2 text-left transition-all cursor-pointer active:scale-[0.97] border ${
                                 selected
-                                  ? 'border-[#171717] bg-[#FAFAFA] ring-1 ring-[#171717]'
+                                  ? 'border-[var(--rova-ink)] bg-[#FAFAFA] ring-1 ring-[var(--rova-ink)]'
                                   : 'border-[#E8E8E8] bg-white hover:border-[#BDBDBD]'
                               }`}
                             >
-                              <div className="h-[42px] rounded-xl bg-[#F3F3F3] flex items-center justify-center overflow-hidden px-1 mb-1.5">
+                              <div className="h-[42px] rounded-xl bg-[var(--rova-surface)] flex items-center justify-center overflow-hidden px-1 mb-1.5">
                                 <VehicleStudioImage
                                   category={v.id}
                                   alt={lang === 'fr' ? v.labelFr : v.label}
                                   className="w-full h-full"
                                 />
                               </div>
-                              <p className="font-display text-[11.5px] font-bold text-[#171717] truncate">
+                              <p className="font-display text-[11.5px] font-bold text-[var(--rova-ink)] truncate">
                                 {lang === 'fr' ? v.labelFr : v.label}
                               </p>
-                              <p className="font-mono text-[11px] font-semibold text-[#171717] tabular-nums truncate">
+                              <p className="font-mono text-[11px] font-semibold text-[var(--rova-ink)] tabular-nums truncate">
                                 {formatLocalMoney(est.amount, est.currency)}
                               </p>
                               {liveInfo && (
-                                <p className="font-mono text-[10px] text-[#777777] tabular-nums">
+                                <p className="font-mono text-[10px] text-[var(--rova-muted)] tabular-nums">
                                   ~{liveInfo.etaMin} min
                                 </p>
                               )}
@@ -2187,9 +2187,9 @@ export function DeliveryComposerSheet() {
                           <p className="mt-0.5">{quoteError}</p>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-between gap-2 px-1 text-xs text-[#777777]">
+                        <div className="flex items-center justify-between gap-2 px-1 text-xs text-[var(--rova-muted)]">
                           <div className="flex items-center gap-1.5 min-w-0 truncate">
-                            <span className="font-medium text-[#171717] truncate">
+                            <span className="font-medium text-[var(--rova-ink)] truncate">
                               {getVehicleLabel(draft.vehicleCategory, lang)}
                             </span>
                             {routeDistanceKm > 0 && (
@@ -2207,7 +2207,7 @@ export function DeliveryComposerSheet() {
                               </>
                             )}
                           </div>
-                          <span className="font-mono text-sm font-bold text-[#171717] tabular-nums shrink-0">
+                          <span className="font-mono text-sm font-bold text-[var(--rova-ink)] tabular-nums shrink-0">
                             {displayedPrice}
                           </span>
                         </div>
@@ -2218,7 +2218,7 @@ export function DeliveryComposerSheet() {
                         type="button"
                         disabled={!canProceedOrder}
                         onClick={() => setPhaseOverride('order_form')}
-                        className="w-full min-h-[52px] px-6 rounded-2xl bg-[#E52B32] hover:bg-[#CC2229] text-white font-display text-[15px] font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.985] disabled:opacity-40 cursor-pointer shadow-[0_8px_22px_rgba(229,43,50,0.28)]"
+                        className="w-full min-h-[52px] px-6 rounded-2xl bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-[var(--rova-on-accent)] font-display text-[15px] font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.985] disabled:opacity-40 cursor-pointer shadow-[0_8px_22px_rgba(229,43,50,0.28)]"
                       >
                         <span>
                           {t('Continuer la commande', 'Continue to order')} · {displayedPrice}
@@ -2241,29 +2241,29 @@ export function DeliveryComposerSheet() {
                             type="button"
                             onClick={() => setPhaseOverride('auto')}
                             aria-label={t('Retour à la carte', 'Back to map')}
-                            className="lg:hidden min-w-[38px] min-h-[38px] -ml-1 rounded-full hover:bg-[#F3F3F3] flex items-center justify-center text-[#171717] cursor-pointer"
+                            className="lg:hidden min-w-[38px] min-h-[38px] -ml-1 rounded-full hover:bg-[var(--rova-surface)] flex items-center justify-center text-[var(--rova-ink)] cursor-pointer"
                           >
                             <ArrowLeft className="w-4 h-4" />
                           </button>
                           <div className="min-w-0">
-                            <h3 className="font-display text-base font-bold text-[#171717] truncate">
+                            <h3 className="font-display text-base font-bold text-[var(--rova-ink)] truncate">
                               {t('Détails de la livraison', 'Delivery details')}
                             </h3>
-                            <p className="text-xs text-[#777777] truncate">
+                            <p className="text-xs text-[var(--rova-muted)] truncate">
                               {getVehicleLabel(draft.vehicleCategory, lang)}
                               {routeDistanceKm > 0 ? ` · ${routeDistanceKm.toFixed(1)} km` : ''}
                             </p>
                           </div>
                         </div>
-                        <span className="font-mono text-base font-bold text-[#171717] tabular-nums shrink-0">
+                        <span className="font-mono text-base font-bold text-[var(--rova-ink)] tabular-nums shrink-0">
                           {displayedPrice}
                         </span>
                       </div>
 
                       {/* 1. ACCÈS & REMISE (À la porte, Au portail, À l'accueil, Appel) */}
-                      <div className="space-y-3 pt-2 border-t border-[#F0F0F0]">
+                      <div className="space-y-3 pt-2 border-t border-[var(--rova-surface)]">
                         <div className="space-y-2">
-                          <p className="text-xs font-semibold text-[#171717]">
+                          <p className="text-xs font-semibold text-[var(--rova-ink)]">
                             {t('Collecte (Départ) · Où le livreur récupère le colis ?', 'Pickup · Where should the courier collect?')}
                           </p>
                           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -2276,8 +2276,8 @@ export function DeliveryComposerSheet() {
                                   onClick={() => setPickupHandoff(opt.id)}
                                   className={`min-h-[38px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                                     active
-                                      ? 'bg-[#171717] text-white'
-                                      : 'bg-[#F3F3F3] text-[#171717] hover:bg-[#EAEAEA]'
+                                      ? 'bg-[var(--rova-ink)] text-white'
+                                      : 'bg-[var(--rova-surface)] text-[var(--rova-ink)] hover:bg-[var(--rova-surface-2)]'
                                   }`}
                                 >
                                   {renderHandoffIcon(opt.icon)}
@@ -2299,7 +2299,7 @@ export function DeliveryComposerSheet() {
                         </div>
 
                         <div className="space-y-2">
-                          <p className="text-xs font-semibold text-[#171717]">
+                          <p className="text-xs font-semibold text-[var(--rova-ink)]">
                             {t('Remise (Destination) · Comment livrer au destinataire ?', 'Drop-off · How should the courier hand over?')}
                           </p>
                           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -2312,8 +2312,8 @@ export function DeliveryComposerSheet() {
                                   onClick={() => setDropoffHandoff(opt.id)}
                                   className={`min-h-[38px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                                     active
-                                      ? 'bg-[#E52B32] text-white'
-                                      : 'bg-[#F3F3F3] text-[#171717] hover:bg-[#EAEAEA]'
+                                      ? 'bg-[var(--rova-accent)] text-[var(--rova-on-accent)]'
+                                      : 'bg-[var(--rova-surface)] text-[var(--rova-ink)] hover:bg-[var(--rova-surface-2)]'
                                   }`}
                                 >
                                   {renderHandoffIcon(opt.icon)}
@@ -2336,9 +2336,9 @@ export function DeliveryComposerSheet() {
                       </div>
 
                       {/* 2. DESTINATAIRE & MULTI-ARRÊTS */}
-                      <div className="space-y-2.5 pt-3 border-t border-[#F0F0F0]">
+                      <div className="space-y-2.5 pt-3 border-t border-[var(--rova-surface)]">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-semibold text-[#171717]">
+                          <p className="text-xs font-semibold text-[var(--rova-ink)]">
                             {draft.stops.length > 1
                               ? t(`Destinataire #${safeStopIdx + 1}`, `Recipient #${safeStopIdx + 1}`)
                               : t('Destinataire', 'Recipient')}
@@ -2348,7 +2348,7 @@ export function DeliveryComposerSheet() {
                               type="button"
                               disabled={savingFavorite}
                               onClick={() => void handleSaveDestinationAsFavorite()}
-                              className="min-h-[32px] px-2.5 rounded-lg bg-[#F3F3F3] hover:bg-[#EAEAEA] text-[11px] font-semibold text-[#171717] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              className="min-h-[32px] px-2.5 rounded-lg bg-[var(--rova-surface)] hover:bg-[var(--rova-surface-2)] text-[11px] font-semibold text-[var(--rova-ink)] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                             >
                               {savingFavorite ? (
                                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -2360,7 +2360,7 @@ export function DeliveryComposerSheet() {
                             <button
                               type="button"
                               onClick={addStop}
-                              className="min-h-[32px] px-2.5 rounded-lg bg-[#F3F3F3] hover:bg-[#EAEAEA] text-[11px] font-semibold text-[#171717] inline-flex items-center gap-1 cursor-pointer"
+                              className="min-h-[32px] px-2.5 rounded-lg bg-[var(--rova-surface)] hover:bg-[var(--rova-surface-2)] text-[11px] font-semibold text-[var(--rova-ink)] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Plus className="w-3 h-3" />
                               <span>{t('Arrêt', 'Stop')}</span>
@@ -2375,8 +2375,8 @@ export function DeliveryComposerSheet() {
                                 key={s.id}
                                 className={`inline-flex items-center rounded-xl text-xs font-semibold shrink-0 ${
                                   idx === safeStopIdx
-                                    ? 'bg-[#171717] text-white'
-                                    : 'bg-[#F3F3F3] text-[#171717]'
+                                    ? 'bg-[var(--rova-ink)] text-white'
+                                    : 'bg-[var(--rova-surface)] text-[var(--rova-ink)]'
                                 }`}
                               >
                                 <button
@@ -2407,7 +2407,7 @@ export function DeliveryComposerSheet() {
                                 <button
                                   type="button"
                                   onClick={() => removeStop(idx)}
-                                  className="p-1.5 text-[#E52B32] cursor-pointer"
+                                  className="p-1.5 text-[var(--rova-accent-text)] cursor-pointer"
                                   aria-label={t('Supprimer', 'Remove')}
                                 >
                                   <Trash2 className="w-3 h-3" />
@@ -2418,7 +2418,7 @@ export function DeliveryComposerSheet() {
                               type="button"
                               disabled={optimizing}
                               onClick={handleOptimizeRoute}
-                              className="min-h-[32px] px-2.5 rounded-xl bg-[#F3F3F3] text-xs font-semibold text-[#171717] inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                              className="min-h-[32px] px-2.5 rounded-xl bg-[var(--rova-surface)] text-xs font-semibold text-[var(--rova-ink)] inline-flex items-center gap-1 shrink-0 cursor-pointer"
                             >
                               {optimizing ? (
                                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -2427,7 +2427,7 @@ export function DeliveryComposerSheet() {
                               )}
                               <span>{t('Optimiser', 'Optimize')}</span>
                             </button>
-                            <label className="min-h-[32px] px-2.5 rounded-xl bg-[#F3F3F3] text-xs font-semibold text-[#171717] inline-flex items-center gap-1 shrink-0 cursor-pointer">
+                            <label className="min-h-[32px] px-2.5 rounded-xl bg-[var(--rova-surface)] text-xs font-semibold text-[var(--rova-ink)] inline-flex items-center gap-1 shrink-0 cursor-pointer">
                               <Upload className="w-3 h-3" />
                               <span>CSV</span>
                               <input type="file" accept=".csv,text/csv" onChange={handleCsvImport} className="hidden" />
@@ -2454,21 +2454,21 @@ export function DeliveryComposerSheet() {
                       </div>
 
                       {/* 3. PLANIFICATION INTÉGRÉE INTELLIGEMMENT */}
-                      <div className="space-y-2.5 pt-3 border-t border-[#F0F0F0]">
-                        <p className="text-xs font-semibold text-[#171717]">
+                      <div className="space-y-2.5 pt-3 border-t border-[var(--rova-surface)]">
+                        <p className="text-xs font-semibold text-[var(--rova-ink)]">
                           {t('Horaire & planification', 'Timing & scheduling')}
                         </p>
-                        <div className="grid grid-cols-2 p-1 rounded-xl bg-[#F3F3F3] gap-1">
+                        <div className="grid grid-cols-2 p-1 rounded-xl bg-[var(--rova-surface)] gap-1">
                           <button
                             type="button"
                             onClick={() => setDraft((p) => ({ ...p, timingType: 'instant', scheduledFor: '' }))}
                             className={`min-h-[40px] rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                               draft.timingType === 'instant'
-                                ? 'bg-white text-[#171717] shadow-2xs'
-                                : 'text-[#777777]'
+                                ? 'bg-white text-[var(--rova-ink)] shadow-2xs'
+                                : 'text-[var(--rova-muted)]'
                             }`}
                           >
-                            <Zap className="w-3.5 h-3.5 text-[#E52B32]" />
+                            <Zap className="w-3.5 h-3.5 text-[var(--rova-accent-text)]" />
                             <span>{t('Maintenant', 'Now')}</span>
                           </button>
                           <button
@@ -2476,8 +2476,8 @@ export function DeliveryComposerSheet() {
                             onClick={() => setDraft((p) => ({ ...p, timingType: 'scheduled' }))}
                             className={`min-h-[40px] rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                               draft.timingType === 'scheduled'
-                                ? 'bg-white text-[#171717] shadow-2xs'
-                                : 'text-[#777777]'
+                                ? 'bg-white text-[var(--rova-ink)] shadow-2xs'
+                                : 'text-[var(--rova-muted)]'
                             }`}
                           >
                             <CalendarClock className="w-3.5 h-3.5" />
@@ -2496,7 +2496,7 @@ export function DeliveryComposerSheet() {
                             <button
                               type="button"
                               onClick={handleSwitchToDedicatedReservation}
-                              className="w-full py-2 px-3 rounded-xl bg-[#FAFAFA] hover:bg-[#F3F3F3] border border-[#E5E5E5] text-left flex items-center justify-between gap-2 text-xs text-[#777777] hover:text-[#171717] transition-colors cursor-pointer"
+                              className="w-full py-2 px-3 rounded-xl bg-[#FAFAFA] hover:bg-[var(--rova-surface)] border border-[var(--rova-border)] text-left flex items-center justify-between gap-2 text-xs text-[var(--rova-muted)] hover:text-[var(--rova-ink)] transition-colors cursor-pointer"
                             >
                               <span className="truncate">
                                 {t(
@@ -2511,8 +2511,8 @@ export function DeliveryComposerSheet() {
                       </div>
 
                       {/* 4. COLIS & PREUVE DE REMISE */}
-                      <div className="space-y-2.5 pt-3 border-t border-[#F0F0F0]">
-                        <p className="text-xs font-semibold text-[#171717]">
+                      <div className="space-y-2.5 pt-3 border-t border-[var(--rova-surface)]">
+                        <p className="text-xs font-semibold text-[var(--rova-ink)]">
                           {t('Colis et sécurité', 'Parcel & security')}
                         </p>
                         <div className="grid grid-cols-2 gap-2">
@@ -2524,7 +2524,7 @@ export function DeliveryComposerSheet() {
                             className={`${inputClass} col-span-2`}
                           />
                           <div>
-                            <label className="block text-[11px] text-[#777777] mb-1">
+                            <label className="block text-[11px] text-[var(--rova-muted)] mb-1">
                               {t('Poids (kg)', 'Weight (kg)')}
                             </label>
                             <input
@@ -2537,7 +2537,7 @@ export function DeliveryComposerSheet() {
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] text-[#777777] mb-1">
+                            <label className="block text-[11px] text-[var(--rova-muted)] mb-1">
                               {t('Preuve de remise', 'Proof of delivery')}
                             </label>
                             <select
@@ -2555,39 +2555,39 @@ export function DeliveryComposerSheet() {
                           </div>
                         </div>
 
-                        <label className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F5F5F5] text-xs font-medium text-[#171717] cursor-pointer">
+                        <label className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F5F5F5] text-xs font-medium text-[var(--rova-ink)] cursor-pointer">
                           <span className="inline-flex items-center gap-2">
-                            <Package className="w-4 h-4 text-[#777777]" />
+                            <Package className="w-4 h-4 text-[var(--rova-muted)]" />
                             <span>{t('Colis fragile (manutention soignée)', 'Fragile parcel (careful handling)')}</span>
                           </span>
                           <input
                             type="checkbox"
                             checked={draft.fragile}
                             onChange={(e) => setDraft((p) => ({ ...p, fragile: e.target.checked }))}
-                            className="w-4 h-4 accent-[#E52B32]"
+                            className="w-4 h-4 accent-[var(--rova-accent)]"
                           />
                         </label>
                       </div>
 
                       {/* 5. MODE DE PAIEMENT */}
-                      <div className="pt-3 border-t border-[#F0F0F0]">
+                      <div className="pt-3 border-t border-[var(--rova-surface)]">
                         <button
                           type="button"
                           onClick={() => setPaymentModalOpen(true)}
-                          className="w-full min-h-[52px] px-3.5 py-2.5 rounded-2xl bg-[#F5F5F5] hover:bg-[#EAEAEA] flex items-center justify-between gap-3 transition-colors cursor-pointer text-left"
+                          className="w-full min-h-[52px] px-3.5 py-2.5 rounded-2xl bg-[#F5F5F5] hover:bg-[var(--rova-surface-2)] flex items-center justify-between gap-3 transition-colors cursor-pointer text-left"
                         >
                           <span className="inline-flex items-center gap-2.5 min-w-0">
-                            <CreditCard className="w-4 h-4 text-[#171717] shrink-0" />
+                            <CreditCard className="w-4 h-4 text-[var(--rova-ink)] shrink-0" />
                             <span className="min-w-0">
-                              <span className="block text-[11px] text-[#777777]">
+                              <span className="block text-[11px] text-[var(--rova-muted)]">
                                 {t('Mode de paiement', 'Payment method')}
                               </span>
-                              <span className="block text-sm font-semibold text-[#171717] truncate">
+                              <span className="block text-sm font-semibold text-[var(--rova-ink)] truncate">
                                 {getPaymentMethodLabelEn(draft.paymentMethod)}
                               </span>
                             </span>
                           </span>
-                          <span className="text-xs font-semibold text-[#E52B32] inline-flex items-center gap-0.5 shrink-0">
+                          <span className="text-xs font-semibold text-[var(--rova-accent-text)] inline-flex items-center gap-0.5 shrink-0">
                             <span>{t('Changer', 'Change')}</span>
                             <ChevronRight className="w-4 h-4" />
                           </span>
@@ -2599,7 +2599,7 @@ export function DeliveryComposerSheet() {
                         type="button"
                         disabled={!canProceedOrder}
                         onClick={() => void handleSubmitOrderForm()}
-                        className="w-full min-h-[52px] px-6 rounded-2xl bg-[#E52B32] hover:bg-[#CC2229] text-white font-display text-[15px] font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.985] disabled:opacity-40 cursor-pointer shadow-[0_8px_22px_rgba(229,43,50,0.28)]"
+                        className="w-full min-h-[52px] px-6 rounded-2xl bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-[var(--rova-on-accent)] font-display text-[15px] font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.985] disabled:opacity-40 cursor-pointer shadow-[0_8px_22px_rgba(229,43,50,0.28)]"
                       >
                         {busy ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -2626,10 +2626,10 @@ export function DeliveryComposerSheet() {
                     <div className="space-y-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <h3 className="font-display text-base font-bold text-[#171717]">
+                          <h3 className="font-display text-base font-bold text-[var(--rova-ink)]">
                             {t('Livreurs disponibles à proximité', 'Available drivers nearby')}
                           </h3>
-                          <p className="text-xs text-[#777777]">
+                          <p className="text-xs text-[var(--rova-muted)]">
                             {matchedDrivers.length}{' '}
                             {matchedDrivers.length > 1
                               ? t('livreurs compatibles en ligne', 'matching drivers online')
@@ -2640,7 +2640,7 @@ export function DeliveryComposerSheet() {
                         <button
                           type="button"
                           onClick={() => setPhaseOverride('order_form')}
-                          className="min-h-[36px] px-3 rounded-xl bg-[#F3F3F3] hover:bg-[#EAEAEA] text-xs font-semibold text-[#171717] cursor-pointer"
+                          className="min-h-[36px] px-3 rounded-xl bg-[var(--rova-surface)] hover:bg-[var(--rova-surface-2)] text-xs font-semibold text-[var(--rova-ink)] cursor-pointer"
                         >
                           {t('Retour', 'Back')}
                         </button>
@@ -2654,24 +2654,24 @@ export function DeliveryComposerSheet() {
                               className="py-3 flex items-center justify-between gap-3"
                             >
                               <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-11 h-11 rounded-full bg-[#171717] text-white font-display text-sm font-bold flex items-center justify-center shrink-0">
+                                <div className="w-11 h-11 rounded-full bg-[var(--rova-ink)] text-white font-display text-sm font-bold flex items-center justify-center shrink-0">
                                   {match.driver.firstName.charAt(0).toUpperCase()}
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="font-display text-sm font-bold text-[#171717] truncate">
+                                  <p className="font-display text-sm font-bold text-[var(--rova-ink)] truncate">
                                     {match.driver.firstName}
                                   </p>
-                                  <p className="text-xs text-[#777777] flex items-center gap-1.5 flex-wrap">
+                                  <p className="text-xs text-[var(--rova-muted)] flex items-center gap-1.5 flex-wrap">
                                     <span>{getVehicleLabel(match.driver.vehicleCategory, lang)}</span>
                                     <span aria-hidden="true">·</span>
                                     <span className="font-mono tabular-nums">~{match.etaMinutes} min</span>
                                     <span aria-hidden="true">·</span>
-                                    <span className="inline-flex items-center gap-0.5 font-mono tabular-nums text-[#171717]">
-                                      <Star className="w-3 h-3 fill-[#171717]" />
+                                    <span className="inline-flex items-center gap-0.5 font-mono tabular-nums text-[var(--rova-ink)]">
+                                      <Star className="w-3 h-3 fill-[var(--rova-ink)]" />
                                       {match.driver.rating.toFixed(1)}
                                     </span>
                                   </p>
-                                  <p className="text-[11px] text-[#777777] font-mono tabular-nums">
+                                  <p className="text-[11px] text-[var(--rova-muted)] font-mono tabular-nums">
                                     {match.distanceKm} km · {displayedPrice}
                                   </p>
                                 </div>
@@ -2681,7 +2681,7 @@ export function DeliveryComposerSheet() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void dispatchDeliveryRequest(match.driver.uid)}
-                                className="min-h-[42px] px-4 rounded-xl bg-[#E52B32] hover:bg-[#CC2229] text-white text-xs font-semibold transition-colors active:scale-[0.97] disabled:opacity-40 cursor-pointer shrink-0 whitespace-nowrap"
+                                className="min-h-[42px] px-4 rounded-xl bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-[var(--rova-on-accent)] text-xs font-semibold transition-colors active:scale-[0.97] disabled:opacity-40 cursor-pointer shrink-0 whitespace-nowrap"
                               >
                                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('Choisir', 'Select')}
                               </button>
@@ -2690,7 +2690,7 @@ export function DeliveryComposerSheet() {
                         </div>
                       ) : (
                         <div className="py-4 text-center space-y-3">
-                          <p className="text-xs text-[#777777]">
+                          <p className="text-xs text-[var(--rova-muted)]">
                             {t(
                               'Aucun livreur en ligne pour le moment. Vous pouvez envoyer la demande au réseau.',
                               'No drivers online right now. You can still broadcast your request.'
@@ -2700,7 +2700,7 @@ export function DeliveryComposerSheet() {
                             type="button"
                             disabled={busy}
                             onClick={() => void dispatchDeliveryRequest()}
-                            className="w-full min-h-[48px] rounded-2xl bg-[#E52B32] text-white text-sm font-semibold cursor-pointer"
+                            className="w-full min-h-[48px] rounded-2xl bg-[var(--rova-accent)] text-[var(--rova-on-accent)] text-sm font-semibold cursor-pointer"
                           >
                             {t('Envoyer la demande au réseau', 'Send request to network')}
                           </button>
@@ -2717,12 +2717,12 @@ export function DeliveryComposerSheet() {
                       {liveDelivery && (liveDelivery.status === 'cancelled' || liveDelivery.status === 'failed') ? (
                         <div className="space-y-3.5">
                           <div className="space-y-1">
-                            <h3 className="font-display text-base font-bold text-[#171717]">
+                            <h3 className="font-display text-base font-bold text-[var(--rova-ink)]">
                               {liveDelivery.status === 'failed'
                                 ? t('Livreur indisponible', 'Driver unavailable')
                                 : t('Demande annulée', 'Request cancelled')}
                             </h3>
-                            <p className="text-xs text-[#777777]">
+                            <p className="text-xs text-[var(--rova-muted)]">
                               {t(
                                 'Votre itinéraire est conservé. Vous pouvez relancer la recherche sans tout ressaisir.',
                                 'Your route is ready. Continue searching without restarting.'
@@ -2732,7 +2732,7 @@ export function DeliveryComposerSheet() {
                           <button
                             type="button"
                             onClick={handleSearchAnotherDriver}
-                            className="w-full min-h-[50px] rounded-2xl bg-[#E52B32] hover:bg-[#CC2229] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                            className="w-full min-h-[50px] rounded-2xl bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-[var(--rova-on-accent)] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                           >
                             <RefreshCw className="w-4 h-4" />
                             <span>{t('Rechercher un autre livreur', 'Search for another driver')}</span>
@@ -2742,19 +2742,19 @@ export function DeliveryComposerSheet() {
                         <>
                           <div className="flex items-start justify-between gap-3">
                             <div className="space-y-1 min-w-0">
-                              <p className="text-xs font-mono font-semibold text-[#777777]">
+                              <p className="text-xs font-mono font-semibold text-[var(--rova-muted)]">
                                 {liveDelivery
                                   ? `${liveDelivery.reference} · ${getStatusLabel(liveDelivery.status, lang)}`
                                   : t('Recherche de livreurs', 'Finding drivers')}
                               </p>
-                              <h3 className="font-display text-base font-bold text-[#171717]">
+                              <h3 className="font-display text-base font-bold text-[var(--rova-ink)]">
                                 {liveDelivery?.status === 'scheduled'
                                   ? t('Livraison planifiée enregistrée', 'Scheduled delivery saved')
                                   : liveDelivery
                                   ? t('Demande envoyée aux livreurs proches', 'Request sent to nearby drivers')
                                   : t('Recherche de livreurs disponibles...', 'Searching for nearby drivers...')}
                               </h3>
-                              <p className="text-xs text-[#777777]">
+                              <p className="text-xs text-[var(--rova-muted)]">
                                 {getVehicleLabel(liveDelivery?.vehicleCategory || draft.vehicleCategory, lang)} ·{' '}
                                 <span className="font-mono tabular-nums">
                                   {liveDelivery
@@ -2763,8 +2763,8 @@ export function DeliveryComposerSheet() {
                                 </span>
                               </p>
                             </div>
-                            <div className="w-11 h-11 rounded-2xl bg-[#F3F3F3] flex items-center justify-center shrink-0">
-                              <Loader2 className="w-5 h-5 animate-spin text-[#E52B32]" />
+                            <div className="w-11 h-11 rounded-2xl bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
+                              <Loader2 className="w-5 h-5 animate-spin text-[var(--rova-accent-text)]" />
                             </div>
                           </div>
 
@@ -2773,19 +2773,19 @@ export function DeliveryComposerSheet() {
                               initial={{ x: '-100%' }}
                               animate={{ x: '100%' }}
                               transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut' }}
-                              className="h-full w-1/2 rounded-full bg-[#E52B32]"
+                              className="h-full w-1/2 rounded-full bg-[var(--rova-accent)]"
                             />
                           </div>
 
                           <div className="rounded-2xl bg-[#F6F6F6] p-3 space-y-1.5 text-xs">
-                            <div className="flex items-center gap-2 text-[#171717]">
-                              <span className="w-2 h-2 rounded-full bg-[#171717] shrink-0" />
+                            <div className="flex items-center gap-2 text-[var(--rova-ink)]">
+                              <span className="w-2 h-2 rounded-full bg-[var(--rova-ink)] shrink-0" />
                               <span className="truncate font-medium">
                                 {liveDelivery?.pickupAddress || draft.pickup.address}
                               </span>
                             </div>
-                            <div className="flex items-center gap-2 text-[#171717]">
-                              <span className="w-2 h-2 rounded-[2px] bg-[#E52B32] shrink-0" />
+                            <div className="flex items-center gap-2 text-[var(--rova-ink)]">
+                              <span className="w-2 h-2 rounded-[2px] bg-[var(--rova-accent)] shrink-0" />
                               <span className="truncate font-medium">
                                 {liveDelivery?.primaryDestinationLabel || currentStop?.address}
                               </span>
@@ -2797,7 +2797,7 @@ export function DeliveryComposerSheet() {
                               type="button"
                               disabled={busy}
                               onClick={() => void handleCancelActiveSearch()}
-                              className="flex-1 min-h-[46px] rounded-2xl border border-[#E5E5E5] hover:border-[#171717] bg-white text-xs font-semibold text-[#171717] transition-colors cursor-pointer disabled:opacity-50"
+                              className="flex-1 min-h-[46px] rounded-2xl border border-[var(--rova-border)] hover:border-[var(--rova-ink)] bg-white text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer disabled:opacity-50"
                             >
                               {t('Annuler la recherche', 'Cancel search')}
                             </button>
@@ -2805,7 +2805,7 @@ export function DeliveryComposerSheet() {
                               <button
                                 type="button"
                                 onClick={handleFinishAndTrack}
-                                className="flex-1 min-h-[46px] rounded-2xl bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+                                className="flex-1 min-h-[46px] rounded-2xl bg-[var(--rova-ink)] hover:bg-[var(--rova-ink-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
                               >
                                 {t('Ouvrir le suivi', 'Open tracking')}
                               </button>
@@ -2823,30 +2823,30 @@ export function DeliveryComposerSheet() {
                     <div className="space-y-3.5 py-0.5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 space-y-0.5">
-                          <p className="text-xs font-mono font-semibold text-[#777777]">
+                          <p className="text-xs font-mono font-semibold text-[var(--rova-muted)]">
                             {liveDelivery.reference}
                           </p>
-                          <h3 className="font-display text-base font-bold text-[#171717]">
-                            <span className={STATUS_META[liveDelivery.status]?.text || 'text-[#171717]'}>
+                          <h3 className="font-display text-base font-bold text-[var(--rova-ink)]">
+                            <span className={STATUS_META[liveDelivery.status]?.text || 'text-[var(--rova-ink)]'}>
                               {getStatusLabel(liveDelivery.status, lang)}
                             </span>
                           </h3>
                         </div>
-                        <span className="font-mono text-sm font-bold text-[#171717] tabular-nums shrink-0">
+                        <span className="font-mono text-sm font-bold text-[var(--rova-ink)] tabular-nums shrink-0">
                           {formatLocalMoney(liveDelivery.quotedPrice, liveDelivery.currency)}
                         </span>
                       </div>
 
                       <div className="rounded-2xl bg-[#F6F6F6] p-3.5 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-11 h-11 rounded-full bg-[#171717] text-white font-display text-sm font-bold flex items-center justify-center shrink-0">
+                          <div className="w-11 h-11 rounded-full bg-[var(--rova-ink)] text-white font-display text-sm font-bold flex items-center justify-center shrink-0">
                             {(liveDelivery.driverName || 'R').charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-display text-sm font-bold text-[#171717] truncate">
+                            <p className="font-display text-sm font-bold text-[var(--rova-ink)] truncate">
                               {liveDelivery.driverName || t('Livreur Rovia assigné', 'Assigned Rovia courier')}
                             </p>
-                            <p className="text-xs text-[#777777] truncate">
+                            <p className="text-xs text-[var(--rova-muted)] truncate">
                               {getVehicleLabel(liveDelivery.vehicleCategory, lang)}
                               {liveDelivery.estimatedDurationMin > 0
                                 ? ` · ~${liveDelivery.estimatedDurationMin} min`
@@ -2865,12 +2865,12 @@ export function DeliveryComposerSheet() {
 
                       <div className="space-y-2 px-1 text-xs">
                         <div className="flex items-start gap-2.5">
-                          <span className="mt-1 w-2 h-2 rounded-full bg-[#171717] shrink-0" />
-                          <p className="text-[#171717] font-medium leading-snug">{liveDelivery.pickupAddress}</p>
+                          <span className="mt-1 w-2 h-2 rounded-full bg-[var(--rova-ink)] shrink-0" />
+                          <p className="text-[var(--rova-ink)] font-medium leading-snug">{liveDelivery.pickupAddress}</p>
                         </div>
                         <div className="flex items-start gap-2.5">
-                          <span className="mt-1 w-2 h-2 rounded-[2px] bg-[#E52B32] shrink-0" />
-                          <p className="text-[#171717] font-medium leading-snug">
+                          <span className="mt-1 w-2 h-2 rounded-[2px] bg-[var(--rova-accent)] shrink-0" />
+                          <p className="text-[var(--rova-ink)] font-medium leading-snug">
                             {liveDelivery.primaryDestinationLabel || currentStop?.address}
                           </p>
                         </div>
@@ -2880,7 +2880,7 @@ export function DeliveryComposerSheet() {
                         <button
                           type="button"
                           onClick={handleFinishAndTrack}
-                          className="flex-1 min-h-[48px] px-4 rounded-2xl bg-[#E52B32] hover:bg-[#CC2229] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                          className="flex-1 min-h-[48px] px-4 rounded-2xl bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-[var(--rova-on-accent)] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                         >
                           <Navigation className="w-4 h-4" />
                           <span>{t('Suivi complet & OTP', 'Full tracking & OTP')}</span>
@@ -2891,7 +2891,7 @@ export function DeliveryComposerSheet() {
                             type="button"
                             disabled={busy}
                             onClick={() => void handleCancelActiveSearch()}
-                            className="min-h-[48px] px-4 rounded-2xl border border-[#E5E5E5] hover:border-[#171717] bg-white text-xs font-semibold text-[#171717] cursor-pointer disabled:opacity-50"
+                            className="min-h-[48px] px-4 rounded-2xl border border-[var(--rova-border)] hover:border-[var(--rova-ink)] bg-white text-xs font-semibold text-[var(--rova-ink)] cursor-pointer disabled:opacity-50"
                           >
                             {t('Annuler', 'Cancel')}
                           </button>
@@ -2899,7 +2899,7 @@ export function DeliveryComposerSheet() {
                           <button
                             type="button"
                             onClick={closeComposer}
-                            className="min-h-[48px] px-4 rounded-2xl border border-[#E5E5E5] hover:border-[#171717] bg-white text-xs font-semibold text-[#171717] cursor-pointer"
+                            className="min-h-[48px] px-4 rounded-2xl border border-[var(--rova-border)] hover:border-[var(--rova-ink)] bg-white text-xs font-semibold text-[var(--rova-ink)] cursor-pointer"
                           >
                             {t('Fermer', 'Close')}
                           </button>

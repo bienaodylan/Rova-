@@ -50,7 +50,7 @@ export class ErrorBoundary extends React.Component<
                 this.setState({ hasError: false, message: '' });
                 window.location.reload();
               }}
-              className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-neutral-800 transition-colors"
+              className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-[var(--rova-ink-hover)] transition-colors"
             >
               Recharger l’espace
             </button>

@@ -90,7 +90,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
         <div className="rounded-3xl bg-neutral-50 border border-neutral-200/80 p-4 flex items-center justify-between gap-3">
           <div className="space-y-0.5">
             <span className="font-display text-lg font-extrabold tracking-tight text-neutral-950 inline-flex items-baseline">
-              Rovia<span className="text-[#E52B32]">.</span>
+              Rovia<span className="text-[var(--rova-accent-text)]">.</span>
             </span>
             <p className="text-xs text-neutral-500">
               {t('Accès rapide et sécurisé en un geste', 'Fast, secure one-tap access')}
@@ -121,7 +121,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
             type="button"
             disabled={pendingProvider !== null}
             onClick={() => void handleApple()}
-            className="w-full min-h-[48px] px-5 py-3 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-sm font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[48px] px-5 py-3 rounded-full bg-neutral-950 hover:bg-[var(--rova-ink-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {pendingProvider === 'apple' ? (
               <Loader2 className="w-4 h-4 animate-spin text-white" />

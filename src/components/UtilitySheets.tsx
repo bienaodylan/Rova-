@@ -46,7 +46,7 @@ export function TrackLookupSheet({
         </div>
         <button
           type="submit"
-          className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
+          className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
         >
           {t('Afficher le suivi en direct', 'Open live tracking')}
         </button>
@@ -128,7 +128,7 @@ export function SupportSheet() {
         <button
           type="submit"
           disabled={busy || !description.trim()}
-          className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 disabled:opacity-40 transition-colors cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-[var(--rova-ink-hover)] disabled:opacity-40 transition-colors cursor-pointer"
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           <span>{t('Envoyer au support', 'Send to support')}</span>

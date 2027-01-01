@@ -99,7 +99,7 @@ export function PaymentMethodModal({
       }
     >
       <div className="space-y-4">
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white overflow-hidden divide-y divide-[#E5E5E5]">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white overflow-hidden divide-y divide-[var(--rova-border)]">
           {PAYMENT_METHODS_EN.map((pm) => {
             const Icon = METHOD_ICONS[pm.id] || CreditCard;
             const isSelected = selected === pm.id;
@@ -119,15 +119,15 @@ export function PaymentMethodModal({
                   onClose();
                 }}
                 className={`w-full py-4 px-4 text-left flex items-center justify-between gap-3.5 transition-colors cursor-pointer ${
-                  isSelected ? 'bg-[#F3F3F3]/80' : 'hover:bg-[#F3F3F3]/50'
+                  isSelected ? 'bg-[var(--rova-surface)]/80' : 'hover:bg-[var(--rova-surface)]/50'
                 }`}
               >
                 <div className="flex items-start gap-3.5 min-w-0">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       isSelected
-                        ? 'bg-[#171717] text-white'
-                        : 'bg-[#F3F3F3] text-[#171717]'
+                        ? 'bg-[var(--rova-ink)] text-white'
+                        : 'bg-[var(--rova-surface)] text-[var(--rova-ink)]'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -135,16 +135,16 @@ export function PaymentMethodModal({
 
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-semibold text-[#171717]">
+                      <span className="text-sm font-semibold text-[var(--rova-ink)]">
                         {pm.label}
                       </span>
                       {pm.id === 'wallet' && (
-                        <span className="font-mono text-xs font-medium text-[#777777] tabular-nums">
+                        <span className="font-mono text-xs font-medium text-[var(--rova-muted)] tabular-nums">
                           {formatLocalMoney(walletBalance, walletCurrency)}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#777777] leading-relaxed">
+                    <p className="text-xs text-[var(--rova-muted)] leading-relaxed">
                       {pm.subtitle}
                     </p>
                     {isSetupRequired && (
@@ -153,7 +153,7 @@ export function PaymentMethodModal({
                       </p>
                     )}
                     {invoiceRestricted && (
-                      <p className="text-[11px] text-[#777777] pt-0.5">
+                      <p className="text-[11px] text-[var(--rova-muted)] pt-0.5">
                         {t(
                           'Facturation B2B activée après vérification entreprise',
                           'B2B billing unlocks upon business verification'
@@ -166,8 +166,8 @@ export function PaymentMethodModal({
                 <div
                   className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
                     isSelected
-                      ? 'border-[#E52B32] bg-[#E52B32] text-white'
-                      : 'border-[#E5E5E5] bg-white'
+                      ? 'border-[var(--rova-accent)] bg-[var(--rova-accent)] text-[var(--rova-on-accent)]'
+                      : 'border-[var(--rova-border)] bg-white'
                   }`}
                 >
                   {isSelected && <Check className="w-3 h-3 stroke-[2.5]" />}
@@ -177,8 +177,8 @@ export function PaymentMethodModal({
           })}
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-[#777777] pt-1">
-          <Lock className="w-3.5 h-3.5 shrink-0 text-[#171717]" />
+        <div className="flex items-center gap-2 text-[11px] text-[var(--rova-muted)] pt-1">
+          <Lock className="w-3.5 h-3.5 shrink-0 text-[var(--rova-ink)]" />
           <span>
             {t(
               'Paiements chiffrés · Aucun numéro de carte stocké sur votre appareil.',

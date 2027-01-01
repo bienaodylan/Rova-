@@ -97,7 +97,7 @@ export function PreferencesSection({ prefs, onUpdatePrefs }: PrefsProps) {
       </div>
 
       {/* Regional & Display Settings */}
-      <div className="rounded-3xl border border-[#E5E5E5] bg-white divide-y divide-neutral-200/70 px-5">
+      <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5">
         {/* Language */}
         <div className="py-5 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
@@ -226,7 +226,7 @@ export function PreferencesSection({ prefs, onUpdatePrefs }: PrefsProps) {
         <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
           {t('Préférences de communication', 'Communication preferences')}
         </h3>
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white divide-y divide-neutral-200/70 px-5">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5">
           <div className="py-4 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm font-medium text-neutral-950">
@@ -300,7 +300,7 @@ export function NotificationsSection({ prefs, onUpdatePrefs }: PrefsProps) {
         <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
           {t('Catégories d’alertes', 'Alert categories')}
         </h3>
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white divide-y divide-neutral-200/70 px-5">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5">
           <div className="py-4 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-neutral-950">
@@ -381,7 +381,7 @@ export function NotificationsSection({ prefs, onUpdatePrefs }: PrefsProps) {
         <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
           {t('Canaux de diffusion', 'Delivery channels')}
         </h3>
-        <div className="rounded-3xl border border-[#E5E5E5] bg-white divide-y divide-neutral-200/70 px-5 text-xs">
+        <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5 text-xs">
           <div className="py-4 flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-neutral-950">

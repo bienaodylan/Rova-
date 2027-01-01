@@ -302,15 +302,15 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
           headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
         } ${
           headerScrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]'
+            ? 'bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)]'
             : 'bg-white border-b border-transparent'
         }`}
       >
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#171717]">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--rova-ink)]">
             {t('Expéditions', 'Shipments')}
           </h1>
-          <p className="text-xs text-[#777777] mt-0.5">
+          <p className="text-xs text-[var(--rova-muted)] mt-0.5">
             {t(
               'Suivez vos livraisons en cours et gérez vos trajets sur la carte.',
               'Monitor active deliveries and manage your routes on the map.'
@@ -319,22 +319,22 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setQrScannerOpen(true)} aria-label={t('Scanner un colis', 'Scan a package')} title={t('Scanner un colis', 'Scan a package')} className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-[#E5E5E5] bg-white text-[#171717] hover:border-[#E52B32] hover:text-[#E52B32] transition-colors cursor-pointer">
+          <button type="button" onClick={() => setQrScannerOpen(true)} aria-label={t('Scanner un colis', 'Scan a package')} title={t('Scanner un colis', 'Scan a package')} className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-[var(--rova-border)] bg-white text-[var(--rova-ink)] hover:border-[var(--rova-accent)] hover:text-[var(--rova-accent-text)] transition-colors cursor-pointer">
             <QrCode className="w-4 h-4" />
           </button>
           {/* Segmented Liste / Carte Switcher */}
           <div
             role="group"
             aria-label={t('Mode d’affichage', 'View mode')}
-            className="inline-flex items-center rounded-full bg-[#F3F3F3] p-1 gap-0.5"
+            className="inline-flex items-center rounded-full bg-[var(--rova-surface)] p-1 gap-0.5"
           >
             <button
               type="button"
               onClick={() => setViewMode('list')}
               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'list'
-                  ? 'bg-white text-[#171717] shadow-xs'
-                  : 'text-[#777777] hover:text-[#171717]'
+                  ? 'bg-white text-[var(--rova-ink)] shadow-xs'
+                  : 'text-[var(--rova-muted)] hover:text-[var(--rova-ink)]'
               }`}
             >
               <List className="w-3.5 h-3.5" />
@@ -345,8 +345,8 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
               onClick={() => setViewMode('map')}
               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'map'
-                  ? 'bg-white text-[#171717] shadow-xs'
-                  : 'text-[#777777] hover:text-[#171717]'
+                  ? 'bg-white text-[var(--rova-ink)] shadow-xs'
+                  : 'text-[var(--rova-muted)] hover:text-[var(--rova-ink)]'
               }`}
             >
               <MapIcon className="w-3.5 h-3.5" />
@@ -357,7 +357,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
           <button
             type="button"
             onClick={() => openComposer('single')}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full bg-[#E52B32] text-white text-xs font-semibold hover:bg-[#CC2229] transition-colors cursor-pointer whitespace-nowrap"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full bg-[var(--rova-accent)] text-[var(--rova-on-accent)] text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">{t('Nouvelle livraison', 'New delivery')}</span>
@@ -367,7 +367,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
       </header>
 
       {/* Filters + Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E5E5]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--rova-border)]">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {filters.map((f) => {
             const active = shipmentFilter === f.id;
@@ -378,15 +378,15 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                 onClick={() => setShipmentFilter(f.id)}
                 className={`min-h-[36px] inline-flex items-center gap-1.5 px-3.5 rounded-full text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#171717] text-white font-semibold'
-                    : 'text-[#777777] hover:text-[#171717] hover:bg-[#F3F3F3] font-medium'
+                    ? 'bg-[var(--rova-ink)] text-white font-semibold'
+                    : 'text-[var(--rova-muted)] hover:text-[var(--rova-ink)] hover:bg-[var(--rova-surface)] font-medium'
                 }`}
               >
                 <span>{f.label}</span>
                 {f.count > 0 && (
                   <span
                     className={`font-mono text-[11px] tabular-nums ${
-                      active ? 'text-neutral-300' : 'text-[#777777]'
+                      active ? 'text-neutral-300' : 'text-[var(--rova-muted)]'
                     }`}
                   >
                     {f.count}
@@ -398,13 +398,13 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
         </div>
 
         <div className="relative sm:w-64 shrink-0">
-          <Search className="w-4 h-4 text-[#777777] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--rova-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('Référence, adresse, livreur...', 'Reference, address, driver...')}
-            className="w-full min-h-[38px] pl-10 pr-4 py-2 rounded-full bg-[#F3F3F3]/75 border border-transparent focus:bg-white focus:border-[#171717] text-xs text-[#171717] placeholder:text-[#777777] focus:outline-none transition-colors"
+            className="w-full min-h-[38px] pl-10 pr-4 py-2 rounded-full bg-[var(--rova-surface)]/75 border border-transparent focus:bg-white focus:border-[var(--rova-ink)] text-xs text-[var(--rova-ink)] placeholder:text-[var(--rova-muted)] focus:outline-none transition-colors"
           />
         </div>
       </div>
@@ -415,7 +415,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
       {viewMode === 'map' ? (
         <section className="space-y-4">
           <div className="space-y-3">
-            <div className="overflow-hidden rounded-3xl border border-[#E5E5E5]">
+            <div className="overflow-hidden rounded-3xl border border-[var(--rova-border)]">
               <RovaMap
                 center={mapCenter}
                 zoom={13}
@@ -442,14 +442,14 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
             </div>
 
             {pickedOrigin && (
-              <div className="px-4 py-3.5 rounded-3xl bg-[#F3F3F3] border border-[#E5E5E5] flex items-center justify-between gap-3">
+              <div className="px-4 py-3.5 rounded-3xl bg-[var(--rova-surface)] border border-[var(--rova-border)] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <MapPin className="w-4 h-4 text-[#E52B32] shrink-0" />
+                  <MapPin className="w-4 h-4 text-[var(--rova-accent-text)] shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[11px] text-[#777777]">
+                    <p className="text-[11px] text-[var(--rova-muted)]">
                       {t('Emplacement sélectionné', 'Selected location')}
                     </p>
-                    <p className="text-xs font-semibold text-[#171717] truncate">
+                    <p className="text-xs font-semibold text-[var(--rova-ink)] truncate">
                       {pickedOrigin.shortName || pickedOrigin.displayName}
                     </p>
                   </div>
@@ -458,7 +458,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                   <button
                     type="button"
                     onClick={() => setPickedOrigin(null)}
-                    className="text-xs text-[#777777] hover:text-[#171717] px-2.5 py-1.5 rounded-full cursor-pointer"
+                    className="text-xs text-[var(--rova-muted)] hover:text-[var(--rova-ink)] px-2.5 py-1.5 rounded-full cursor-pointer"
                   >
                     {t('Fermer', 'Clear')}
                   </button>
@@ -472,7 +472,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                         lng: pickedOrigin.lng,
                       })
                     }
-                    className="min-h-[36px] px-4 rounded-full bg-[#E52B32] hover:bg-[#CC2229] text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                    className="min-h-[36px] px-4 rounded-full bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-[var(--rova-on-accent)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
                   >
                     {t('Expédier d’ici', 'Ship from here')}
                   </button>
@@ -494,12 +494,12 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                       }}
                       className={`min-h-[36px] inline-flex items-center gap-2 px-3.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-[#171717] text-white'
-                          : 'bg-[#F3F3F3] text-[#171717] hover:bg-[#E5E5E5]'
+                          ? 'bg-[var(--rova-ink)] text-white'
+                          : 'bg-[var(--rova-surface)] text-[var(--rova-ink)] hover:bg-[var(--rova-border)]'
                       }`}
                     >
                       <span className="font-mono font-semibold">{del.reference}</span>
-                      <span className={isSelected ? 'text-neutral-300' : 'text-[#777777]'}>
+                      <span className={isSelected ? 'text-neutral-300' : 'text-[var(--rova-muted)]'}>
                         {getStatusLabel(del.status, lang)}
                       </span>
                     </button>
@@ -510,37 +510,37 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
           </div>
 
           {activeSelection ? (
-            <div className="rounded-3xl border border-[#E5E5E5] bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3.5 min-w-0">
-                <div className="w-11 h-10 rounded-xl bg-[#F3F3F3] flex items-center justify-center shrink-0">
+                <div className="w-11 h-10 rounded-xl bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
                   <VehicleIllustration
                     category={activeSelection.vehicleCategory}
-                    className="w-9 h-6 text-[#171717]"
+                    className="w-9 h-6 text-[var(--rova-ink)]"
                   />
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 text-xs text-[#777777] flex-wrap">
-                    <span className="font-mono font-semibold text-[#171717]">
+                  <div className="flex items-center gap-2 text-xs text-[var(--rova-muted)] flex-wrap">
+                    <span className="font-mono font-semibold text-[var(--rova-ink)]">
                       {activeSelection.reference}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className={`font-medium ${STATUS_META[activeSelection.status]?.text || 'text-[#171717]'}`}>
+                    <span className={`font-medium ${STATUS_META[activeSelection.status]?.text || 'text-[var(--rova-ink)]'}`}>
                       {getStatusLabel(activeSelection.status, lang)}
                     </span>
                     {activeSelection.driverName && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 text-[#171717]">
-                          <Navigation className="w-3 h-3 text-[#E52B32]" />
+                        <span className="inline-flex items-center gap-1 text-[var(--rova-ink)]">
+                          <Navigation className="w-3 h-3 text-[var(--rova-accent-text)]" />
                           {activeSelection.driverName}
                         </span>
                       </>
                     )}
                   </div>
-                  <p className="text-sm font-semibold text-[#171717] truncate">
+                  <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
                     {activeSelection.pickupAddress} → {activeSelection.primaryDestinationLabel || t('Destination', 'Destination')}
                   </p>
-                  <p className="text-xs text-[#777777] font-mono tabular-nums">
+                  <p className="text-xs text-[var(--rova-muted)] font-mono tabular-nums">
                     {activeSelection.totalDistanceKm.toFixed(1)} km · ~{activeSelection.estimatedDurationMin} min ·{' '}
                     {formatLocalMoney(activeSelection.quotedPrice, activeSelection.currency)}
                   </p>
@@ -550,18 +550,18 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
               <button
                 type="button"
                 onClick={() => openShipmentDetail(activeSelection.id)}
-                className="min-h-[40px] px-5 rounded-full bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                className="min-h-[40px] px-5 rounded-full bg-[var(--rova-ink)] hover:bg-[var(--rova-ink-hover)] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
               >
                 {t('Gérer l’expédition', 'Manage shipment')}
               </button>
             </div>
           ) : (
-            <div className="rounded-3xl border border-[#E5E5E5] bg-white px-5 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-5 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-[#171717]">
+                <p className="text-sm font-semibold text-[var(--rova-ink)]">
                   {t('Aucune expédition active sur la carte', 'No active shipments on the map')}
                 </p>
-                <p className="text-xs text-[#777777] mt-0.5">
+                <p className="text-xs text-[var(--rova-muted)] mt-0.5">
                   {t(
                     'Touchez un point sur la carte ou recherchez une adresse pour démarrer une livraison.',
                     'Tap any point on the map or search an address to start a delivery.'
@@ -571,7 +571,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
               <button
                 type="button"
                 onClick={() => openComposer('single')}
-                className="min-h-[40px] px-5 rounded-full bg-[#E52B32] hover:bg-[#CC2229] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                className="min-h-[40px] px-5 rounded-full bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-[var(--rova-on-accent)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
               >
                 {t('Nouvelle livraison', 'New delivery')}
               </button>
@@ -585,21 +585,21 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
           <div className="xl:col-span-5 space-y-6">
             {loadingData ? (
-              <div className="rounded-3xl border border-[#E5E5E5] bg-white p-5 space-y-4 animate-pulse">
-                <div className="h-4 w-36 bg-[#F3F3F3] rounded-full" />
-                <div className="h-3.5 w-full bg-[#F3F3F3] rounded-full" />
-                <div className="h-4 w-32 bg-[#F3F3F3] rounded-full pt-2" />
-                <div className="h-3.5 w-4/5 bg-[#F3F3F3] rounded-full" />
+              <div className="rounded-3xl border border-[var(--rova-border)] bg-white p-5 space-y-4 animate-pulse">
+                <div className="h-4 w-36 bg-[var(--rova-surface)] rounded-full" />
+                <div className="h-3.5 w-full bg-[var(--rova-surface)] rounded-full" />
+                <div className="h-4 w-32 bg-[var(--rova-surface)] rounded-full pt-2" />
+                <div className="h-3.5 w-4/5 bg-[var(--rova-surface)] rounded-full" />
               </div>
             ) : filteredDeliveries.length === 0 && filteredReservations.length === 0 ? (
-              <div className="rounded-3xl border border-[#E5E5E5] bg-white px-6 py-12 text-center space-y-3">
-                <Package className="w-6 h-6 text-[#777777] mx-auto" />
-                <p className="font-display text-base font-bold text-[#171717]">
+              <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-6 py-12 text-center space-y-3">
+                <Package className="w-6 h-6 text-[var(--rova-muted)] mx-auto" />
+                <p className="font-display text-base font-bold text-[var(--rova-ink)]">
                   {shipmentFilter === 'upcoming'
                     ? t('Aucune livraison planifiée', 'No scheduled deliveries')
                     : t('Aucune expédition trouvée', 'No shipments found')}
                 </p>
-                <p className="text-xs text-[#777777] max-w-xs mx-auto leading-relaxed">
+                <p className="text-xs text-[var(--rova-muted)] max-w-xs mx-auto leading-relaxed">
                   {shipmentFilter === 'upcoming'
                     ? t(
                         'Planifiez une livraison à l’avance pour vos créneaux ou tournées commerciales.',
@@ -615,7 +615,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                     <button
                       type="button"
                       onClick={openReservationSheet}
-                      className="min-h-[42px] px-5 rounded-full bg-[#171717] text-white text-xs font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
+                      className="min-h-[42px] px-5 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
                     >
                       {t('Planifier une livraison', 'Schedule a delivery')}
                     </button>
@@ -623,7 +623,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                     <button
                       type="button"
                       onClick={() => openComposer('single')}
-                      className="min-h-[42px] px-5 rounded-full bg-[#E52B32] text-white text-xs font-semibold hover:bg-[#CC2229] transition-colors cursor-pointer"
+                      className="min-h-[42px] px-5 rounded-full bg-[var(--rova-accent)] text-[var(--rova-on-accent)] text-xs font-semibold hover:bg-[var(--rova-accent-hover)] transition-colors cursor-pointer"
                     >
                       {t('Créer une livraison', 'Create a delivery')}
                     </button>
@@ -633,7 +633,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
             ) : (
               <>
                 {filteredDeliveries.length > 0 && (
-                  <div className="rounded-3xl border border-[#E5E5E5] bg-white overflow-hidden divide-y divide-[#E5E5E5]">
+                  <div className="rounded-3xl border border-[var(--rova-border)] bg-white overflow-hidden divide-y divide-[var(--rova-border)]">
                     {filteredDeliveries.map((del) => {
                       const selected = activeSelection?.id === del.id;
                       const createdLabel = del.createdAt?.toDate
@@ -648,23 +648,23 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                           type="button"
                           onClick={() => handleSelectRow(del.id)}
                           className={`w-full text-left py-4 px-5 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
-                            selected ? 'xl:bg-[#F3F3F3]/90 hover:bg-[#F3F3F3]/70' : 'hover:bg-[#F3F3F3]/50'
+                            selected ? 'xl:bg-[var(--rova-surface)]/90 hover:bg-[var(--rova-surface)]/70' : 'hover:bg-[var(--rova-surface)]/50'
                           }`}
                         >
                           <div className="flex items-start gap-3.5 min-w-0">
-                            <div className="w-10 h-10 rounded-xl bg-[#F3F3F3] flex items-center justify-center shrink-0 mt-0.5">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--rova-surface)] flex items-center justify-center shrink-0 mt-0.5">
                               <VehicleIllustration
                                 category={del.vehicleCategory}
-                                className="w-8 h-6 text-[#171717]"
+                                className="w-8 h-6 text-[var(--rova-ink)]"
                               />
                             </div>
                             <div className="min-w-0 space-y-1">
-                              <div className="flex items-center gap-2 text-xs text-[#777777] flex-wrap">
-                                <span className="font-mono font-semibold text-[#171717]">
+                              <div className="flex items-center gap-2 text-xs text-[var(--rova-muted)] flex-wrap">
+                                <span className="font-mono font-semibold text-[var(--rova-ink)]">
                                   {del.reference}
                                 </span>
                                 <span aria-hidden="true">·</span>
-                                <span className={`font-medium ${STATUS_META[del.status]?.text || 'text-[#171717]'}`}>
+                                <span className={`font-medium ${STATUS_META[del.status]?.text || 'text-[var(--rova-ink)]'}`}>
                                   {getStatusLabel(del.status, lang)}
                                 </span>
                                 {createdLabel && (
@@ -674,10 +674,10 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                                   </>
                                 )}
                               </div>
-                              <p className="text-sm font-medium text-[#171717] truncate">
+                              <p className="text-sm font-medium text-[var(--rova-ink)] truncate">
                                 {del.pickupAddress} → {del.primaryDestinationLabel || t('Destination', 'Destination')}
                               </p>
-                              <p className="text-xs text-[#777777]">
+                              <p className="text-xs text-[var(--rova-muted)]">
                                 {getVehicleLabel(del.vehicleCategory, lang)}
                                 {del.driverName ? ` · ${del.driverName}` : ''}
                                 {del.isMultiStop ? ` · ${del.stopCount} ${t('arrêts', 'stops')}` : ''}
@@ -686,10 +686,10 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                           </div>
 
                           <div className="text-right shrink-0 flex flex-col items-end gap-1">
-                            <span className="font-mono text-xs font-semibold text-[#171717] tabular-nums">
+                            <span className="font-mono text-xs font-semibold text-[var(--rova-ink)] tabular-nums">
                               {formatLocalMoney(del.quotedPrice, del.currency)}
                             </span>
-                            <ChevronRight className="w-4 h-4 text-[#777777] xl:hidden" />
+                            <ChevronRight className="w-4 h-4 text-[var(--rova-muted)] xl:hidden" />
                           </div>
                         </button>
                       );
@@ -699,24 +699,24 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
 
                 {filteredReservations.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-xs font-medium text-[#777777]">
+                    <p className="text-xs font-medium text-[var(--rova-muted)]">
                       {t('Livraisons planifiées', 'Scheduled deliveries')}
                     </p>
-                    <div className="rounded-3xl border border-[#E5E5E5] bg-white overflow-hidden divide-y divide-[#E5E5E5]">
+                    <div className="rounded-3xl border border-[var(--rova-border)] bg-white overflow-hidden divide-y divide-[var(--rova-border)]">
                       {filteredReservations.map((res) => (
                         <div key={res.id} className="px-5 py-4 flex items-center justify-between gap-3">
                           <div className="flex items-start gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-xl bg-[#F3F3F3] flex items-center justify-center shrink-0">
-                              <Calendar className="w-4 h-4 text-[#171717]" />
+                            <div className="w-10 h-10 rounded-xl bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
+                              <Calendar className="w-4 h-4 text-[var(--rova-ink)]" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-[#171717] truncate">
+                              <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
                                 {getVehicleLabel(res.vehicleCategory, lang)} · {res.reservationDate}
                               </p>
-                              <p className="text-xs text-[#777777] truncate">
+                              <p className="text-xs text-[var(--rova-muted)] truncate">
                                 {res.startTime}–{res.endTime} · {res.pickupAddress}
                               </p>
-                              <p className="text-[11px] text-[#777777] mt-0.5">
+                              <p className="text-[11px] text-[var(--rova-muted)] mt-0.5">
                                 {res.status === 'pending_approval'
                                   ? t('En attente de confirmation', 'Pending confirmation')
                                   : res.status === 'confirmed'
@@ -729,7 +729,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="font-mono text-xs font-semibold text-[#171717] tabular-nums">
+                            <span className="font-mono text-xs font-semibold text-[var(--rova-ink)] tabular-nums">
                               {formatLocalMoney(res.quotedPrice, res.currency)}
                             </span>
                             {(res.status === 'pending_approval' || res.status === 'confirmed') && (
@@ -738,7 +738,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                                 disabled={busy}
                                 onClick={() => cancelReservation(res.id)}
                                 aria-label={t('Annuler la réservation', 'Cancel reservation')}
-                                className="p-2 rounded-lg text-[#777777] hover:text-[#E52B32] hover:bg-red-50 transition-colors cursor-pointer"
+                                className="p-2 rounded-lg text-[var(--rova-muted)] hover:text-[var(--rova-accent-text)] hover:bg-red-50 transition-colors cursor-pointer"
                               >
                                 <XCircle className="w-4 h-4" />
                               </button>
@@ -755,7 +755,7 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
 
           {/* Desktop Inline Inspector */}
           <div className="hidden xl:block xl:col-span-7 sticky top-6">
-            <div className="rounded-3xl bg-white border border-[#E5E5E5] p-6">
+            <div className="rounded-3xl bg-white border border-[var(--rova-border)] p-6">
               {activeSelection ? (
                 <ShipmentDetailContent
                   delivery={activeSelection}
@@ -763,11 +763,11 @@ export function RovaShipmentsView({ onOpenPublicTracking }: RovaShipmentsViewPro
                 />
               ) : (
                 <div className="py-16 text-center space-y-2">
-                  <Package className="w-6 h-6 text-[#777777] mx-auto" />
-                  <p className="text-sm font-semibold text-[#171717]">
+                  <Package className="w-6 h-6 text-[var(--rova-muted)] mx-auto" />
+                  <p className="text-sm font-semibold text-[var(--rova-ink)]">
                     {t('Aperçu de l’expédition', 'Shipment inspector')}
                   </p>
-                  <p className="text-xs text-[#777777] max-w-xs mx-auto leading-relaxed">
+                  <p className="text-xs text-[var(--rova-muted)] max-w-xs mx-auto leading-relaxed">
                     {t(
                       'Sélectionnez une livraison à gauche ou basculez en mode Carte.',
                       'Select a delivery on the left or switch to Map view.'

@@ -971,7 +971,7 @@ export function MerchantWorkspace({
               <button
                 type="button"
                 onClick={() => setSection('create')}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-neutral-800"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-[var(--rova-ink-hover)]"
               >
                 <Plus className="w-3.5 h-3.5" />
                 {t('Expédier', 'Dispatch')}
@@ -1539,7 +1539,7 @@ export function MerchantWorkspace({
                         type="button"
                         disabled={busy}
                         onClick={handleCreateDelivery}
-                        className="w-full py-3.5 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-neutral-800 disabled:opacity-50"
+                        className="w-full py-3.5 rounded-full bg-neutral-950 text-white text-sm font-semibold hover:bg-[var(--rova-ink-hover)] disabled:opacity-50"
                       >
                         {busy
                           ? t('Création en cours...', 'Publishing...')
@@ -1564,7 +1564,7 @@ export function MerchantWorkspace({
                       <button
                         type="button"
                         onClick={() => setStep((s) => Math.min(7, s + 1))}
-                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-neutral-800"
+                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-[var(--rova-ink-hover)]"
                       >
                         {t('Continuer', 'Next')}
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -1842,7 +1842,7 @@ export function MerchantWorkspace({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full py-3 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-neutral-800"
+                  className="w-full py-3 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)]"
                 >
                   {t('Envoyer la réservation', 'Submit reservation')}
                 </button>

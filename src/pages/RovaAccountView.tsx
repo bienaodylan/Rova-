@@ -222,12 +222,12 @@ export function RovaAccountView({
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 sm:pt-8 pb-10">
       {/* DESKTOP HEADER (lg+) */}
-      <div className="hidden lg:flex items-end justify-between gap-6 pb-6 border-b border-[#E5E5E5]">
+      <div className="hidden lg:flex items-end justify-between gap-6 pb-6 border-b border-[var(--rova-border)]">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#171717]">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--rova-ink)]">
             {t('Mon compte', 'My account')}
           </h1>
-          <p className="text-sm text-[#777777] mt-1">
+          <p className="text-sm text-[var(--rova-muted)] mt-1">
             {t(
               'Gérez votre identité, vos adresses, vos paiements et les paramètres de votre espace Rovia.',
               'Manage your identity, addresses, payments, and Rovia workspace preferences.'
@@ -239,7 +239,7 @@ export function RovaAccountView({
           <button
             type="button"
             onClick={() => selectSection('profile')}
-            className="min-h-[40px] px-5 rounded-full border border-[#E5E5E5] hover:border-[#171717] text-xs font-semibold text-[#171717] transition-colors cursor-pointer"
+            className="min-h-[40px] px-5 rounded-full border border-[var(--rova-border)] hover:border-[var(--rova-ink)] text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer"
           >
             {t('Modifier le profil', 'Edit profile')}
           </button>
@@ -248,7 +248,7 @@ export function RovaAccountView({
             <button
               type="button"
               onClick={() => void signInWithGoogle().catch(() => {})}
-              className="min-h-[40px] inline-flex items-center gap-2 px-5 rounded-full bg-white border border-[#E5E5E5] hover:border-[#171717] text-xs font-semibold text-[#171717] transition-colors cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-2 px-5 rounded-full bg-white border border-[var(--rova-border)] hover:border-[var(--rova-ink)] text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer"
             >
               <GoogleLogo className="w-3.5 h-3.5" />
               <span>Google</span>
@@ -256,7 +256,7 @@ export function RovaAccountView({
             <button
               type="button"
               onClick={() => void signInWithApple().catch(() => {})}
-              className="min-h-[40px] inline-flex items-center gap-2 px-5 rounded-full bg-[#171717] text-white text-xs font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-2 px-5 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
             >
               <AppleLogo className="w-3.5 h-3.5" />
               <span>Apple</span>
@@ -268,24 +268,24 @@ export function RovaAccountView({
       {/* DESKTOP TWO-COLUMN EDITORIAL LAYOUT (lg+) */}
       <div className="hidden lg:grid lg:grid-cols-12 gap-10 pt-8 items-start">
         <aside className="lg:col-span-4 xl:col-span-3 sticky top-6 space-y-6">
-          <div className="pb-5 border-b border-[#E5E5E5] flex items-center gap-3.5">
+          <div className="pb-5 border-b border-[var(--rova-border)] flex items-center gap-3.5">
             {firebaseUser?.photoURL ? (
               <img
                 src={firebaseUser.photoURL}
                 alt={fullName}
                 referrerPolicy="no-referrer"
-                className="w-11 h-11 rounded-full object-cover border border-[#E5E5E5] shrink-0"
+                className="w-11 h-11 rounded-full object-cover border border-[var(--rova-border)] shrink-0"
               />
             ) : (
-              <div className="w-11 h-11 rounded-full bg-[#171717] text-white font-display text-sm font-bold flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-full bg-[var(--rova-ink)] text-white font-display text-sm font-bold flex items-center justify-center shrink-0">
                 {initials}
               </div>
             )}
             <div className="min-w-0">
-              <p className="font-display text-sm font-bold text-[#171717] truncate">{fullName}</p>
-              <p className="text-xs text-[#777777] truncate">{emailDisplay}</p>
+              <p className="font-display text-sm font-bold text-[var(--rova-ink)] truncate">{fullName}</p>
+              <p className="text-xs text-[var(--rova-muted)] truncate">{emailDisplay}</p>
               {firebaseUser && (
-                <p className="text-[11px] text-[#777777] mt-0.5 truncate">
+                <p className="text-[11px] text-[var(--rova-muted)] mt-0.5 truncate">
                   {roleLabel}
                   {profile?.phone ? ` · ${profile.phone}` : ''}
                 </p>
@@ -304,31 +304,31 @@ export function RovaAccountView({
                   onClick={() => selectSection(item.id)}
                   className={`group relative w-full text-left pl-4 pr-3 py-3 rounded-2xl transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                     isActive
-                      ? 'bg-[#F3F3F3] text-[#171717]'
-                      : 'text-[#777777] hover:text-[#171717] hover:bg-[#F3F3F3]/60'
+                      ? 'bg-[var(--rova-surface)] text-[var(--rova-ink)]'
+                      : 'text-[var(--rova-muted)] hover:text-[var(--rova-ink)] hover:bg-[var(--rova-surface)]/60'
                   }`}
                 >
                   {isActive && (
                     <span
-                      className="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] rounded-full bg-[#E52B32]"
+                      className="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] rounded-full bg-[var(--rova-accent)]"
                       aria-hidden="true"
                     />
                   )}
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
                       className={`w-4 h-4 shrink-0 transition-colors ${
-                        isActive ? 'text-[#171717]' : 'text-[#777777] group-hover:text-[#171717]'
+                        isActive ? 'text-[var(--rova-ink)]' : 'text-[var(--rova-muted)] group-hover:text-[var(--rova-ink)]'
                       }`}
                     />
                     <div className="min-w-0">
                       <p
                         className={`text-sm truncate ${
-                          isActive ? 'font-semibold text-[#171717]' : 'font-medium'
+                          isActive ? 'font-semibold text-[var(--rova-ink)]' : 'font-medium'
                         }`}
                       >
                         {item.label}
                       </p>
-                      <p className="text-[11px] text-[#777777] truncate">{item.hint}</p>
+                      <p className="text-[11px] text-[var(--rova-muted)] truncate">{item.hint}</p>
                     </div>
                   </div>
                 </button>
@@ -337,11 +337,11 @@ export function RovaAccountView({
           </nav>
 
           {firebaseUser && (
-            <div className="pt-4 border-t border-[#E5E5E5]">
+            <div className="pt-4 border-t border-[var(--rova-border)]">
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="w-full px-4 py-2.5 rounded-full text-left text-xs font-medium text-[#777777] hover:text-[#E52B32] hover:bg-[#F3F3F3]/70 transition-colors cursor-pointer inline-flex items-center gap-2.5"
+                className="w-full px-4 py-2.5 rounded-full text-left text-xs font-medium text-[var(--rova-muted)] hover:text-[var(--rova-accent-text)] hover:bg-[var(--rova-surface)]/70 transition-colors cursor-pointer inline-flex items-center gap-2.5"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{t('Se déconnecter', 'Sign out')}</span>
@@ -350,7 +350,7 @@ export function RovaAccountView({
           )}
         </aside>
 
-        <section className="lg:col-span-8 xl:col-span-9 bg-white border border-[#E5E5E5] rounded-3xl p-8">
+        <section className="lg:col-span-8 xl:col-span-9 bg-white border border-[var(--rova-border)] rounded-3xl p-8">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeSection}
@@ -374,14 +374,14 @@ export function RovaAccountView({
                 headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
               } ${
                 headerScrolled
-                  ? 'bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]'
+                  ? 'bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)]'
                   : 'bg-white border-b border-transparent'
               }`}
             >
-              <h1 className="font-display text-2xl font-bold tracking-tight text-[#171717]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--rova-ink)]">
                 {t('Mon compte', 'My account')}
               </h1>
-              <p className="text-xs text-[#777777] mt-0.5">
+              <p className="text-xs text-[var(--rova-muted)] mt-0.5">
                 {t(
                   'Identité, adresses, paiements et préférences.',
                   'Identity, addresses, payments, and preferences.'
@@ -389,28 +389,28 @@ export function RovaAccountView({
               </p>
             </header>
 
-            <section className="rounded-3xl border border-[#E5E5E5] bg-white p-5 space-y-4">
+            <section className="rounded-3xl border border-[var(--rova-border)] bg-white p-5 space-y-4">
               <div className="flex items-center gap-4">
                 {firebaseUser?.photoURL ? (
                   <img
                     src={firebaseUser.photoURL}
                     alt={fullName}
                     referrerPolicy="no-referrer"
-                    className="w-14 h-14 rounded-full object-cover border border-[#E5E5E5] shrink-0"
+                    className="w-14 h-14 rounded-full object-cover border border-[var(--rova-border)] shrink-0"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-full bg-[#171717] text-white font-display text-lg font-bold flex items-center justify-center shrink-0">
+                  <div className="w-14 h-14 rounded-full bg-[var(--rova-ink)] text-white font-display text-lg font-bold flex items-center justify-center shrink-0">
                     {initials}
                   </div>
                 )}
                 <div className="min-w-0 space-y-0.5">
-                  <h2 className="font-display text-base font-bold text-[#171717] truncate">
+                  <h2 className="font-display text-base font-bold text-[var(--rova-ink)] truncate">
                     {fullName}
                   </h2>
-                  <p className="text-xs text-[#777777] truncate">{emailDisplay}</p>
+                  <p className="text-xs text-[var(--rova-muted)] truncate">{emailDisplay}</p>
                   {firebaseUser && (
-                    <p className="text-xs text-[#777777] inline-flex items-center gap-1.5 pt-0.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#171717] shrink-0" />
+                    <p className="text-xs text-[var(--rova-muted)] inline-flex items-center gap-1.5 pt-0.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--rova-ink)] shrink-0" />
                       <span>
                         {firebaseUser.emailVerified
                           ? t('Vérifié', 'Verified')
@@ -427,7 +427,7 @@ export function RovaAccountView({
                 <button
                   type="button"
                   onClick={() => selectSection('profile')}
-                  className="w-full min-h-[44px] rounded-full border border-[#E5E5E5] bg-white hover:border-[#171717] text-xs font-semibold text-[#171717] transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] rounded-full border border-[var(--rova-border)] bg-white hover:border-[var(--rova-ink)] text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer"
                 >
                   {t('Modifier le profil', 'Edit profile')}
                 </button>
@@ -436,7 +436,7 @@ export function RovaAccountView({
                   <button
                     type="button"
                     onClick={() => void signInWithGoogle().catch(() => {})}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-full bg-white border border-[#E5E5E5] hover:border-[#171717] text-xs font-semibold text-[#171717] transition-colors cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-full bg-white border border-[var(--rova-border)] hover:border-[var(--rova-ink)] text-xs font-semibold text-[var(--rova-ink)] transition-colors cursor-pointer"
                   >
                     <GoogleLogo className="w-3.5 h-3.5" />
                     <span>Google</span>
@@ -444,7 +444,7 @@ export function RovaAccountView({
                   <button
                     type="button"
                     onClick={() => void signInWithApple().catch(() => {})}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-full bg-[#171717] text-white text-xs font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
                   >
                     <AppleLogo className="w-3.5 h-3.5" />
                     <span>Apple</span>
@@ -455,24 +455,24 @@ export function RovaAccountView({
 
             {firebaseUser && (
               <section className="space-y-2">
-                <h2 className="text-xs font-medium text-[#777777] px-1">
+                <h2 className="text-xs font-medium text-[var(--rova-muted)] px-1">
                   {t('Informations personnelles', 'Personal details')}
                 </h2>
-                <div className="rounded-3xl border border-[#E5E5E5] bg-white px-5 divide-y divide-[#E5E5E5] text-xs">
+                <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-5 divide-y divide-[var(--rova-border)] text-xs">
                   <div className="py-3.5 flex items-center justify-between gap-4">
-                    <span className="text-[#777777]">{t('Téléphone', 'Phone')}</span>
-                    <span className="font-medium text-[#171717] truncate">{phoneDisplay}</span>
+                    <span className="text-[var(--rova-muted)]">{t('Téléphone', 'Phone')}</span>
+                    <span className="font-medium text-[var(--rova-ink)] truncate">{phoneDisplay}</span>
                   </div>
                   <div className="py-3.5 flex items-center justify-between gap-4">
-                    <span className="text-[#777777]">{t('Localisation', 'Location')}</span>
-                    <span className="font-medium text-[#171717] truncate">
+                    <span className="text-[var(--rova-muted)]">{t('Localisation', 'Location')}</span>
+                    <span className="font-medium text-[var(--rova-ink)] truncate">
                       {business?.city || region.city}, {business?.country || region.countryName}
                     </span>
                   </div>
                   {business?.defaultPickupAddress && (
                     <div className="py-3.5 flex items-center justify-between gap-4">
-                      <span className="text-[#777777] shrink-0">{t('Adresse', 'Address')}</span>
-                      <span className="font-medium text-[#171717] truncate text-right">
+                      <span className="text-[var(--rova-muted)] shrink-0">{t('Adresse', 'Address')}</span>
+                      <span className="font-medium text-[var(--rova-ink)] truncate text-right">
                         {business.defaultPickupAddress}
                       </span>
                     </div>
@@ -482,12 +482,12 @@ export function RovaAccountView({
             )}
 
             <section className="space-y-2">
-              <h2 className="text-xs font-medium text-[#777777] px-1">
+              <h2 className="text-xs font-medium text-[var(--rova-muted)] px-1">
                 {t('Paramètres', 'Settings')}
               </h2>
               <nav
                 aria-label={t('Paramètres du compte', 'Account settings')}
-                className="rounded-3xl border border-[#E5E5E5] bg-white overflow-hidden divide-y divide-[#E5E5E5]"
+                className="rounded-3xl border border-[var(--rova-border)] bg-white overflow-hidden divide-y divide-[var(--rova-border)]"
               >
                 {navItems.map((item) => {
                   const Icon = item.icon;
@@ -496,18 +496,18 @@ export function RovaAccountView({
                       key={item.id}
                       type="button"
                       onClick={() => selectSection(item.id)}
-                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-3 active:bg-[#F3F3F3]/80 transition-colors cursor-pointer"
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-3 active:bg-[var(--rova-surface)]/80 transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <Icon className="w-4 h-4 text-[#171717] shrink-0" />
+                        <Icon className="w-4 h-4 text-[var(--rova-ink)] shrink-0" />
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#171717] truncate">
+                          <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
                             {item.label}
                           </p>
-                          <p className="text-xs text-[#777777] truncate mt-0.5">{item.hint}</p>
+                          <p className="text-xs text-[var(--rova-muted)] truncate mt-0.5">{item.hint}</p>
                         </div>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#777777] shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-[var(--rova-muted)] shrink-0" />
                     </button>
                   );
                 })}
@@ -519,7 +519,7 @@ export function RovaAccountView({
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className="w-full min-h-[44px] rounded-full border border-[#E5E5E5] bg-white hover:border-red-300 text-xs font-semibold text-[#777777] hover:text-[#E52B32] transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-[44px] rounded-full border border-[var(--rova-border)] bg-white hover:border-red-300 text-xs font-semibold text-[var(--rova-muted)] hover:text-[var(--rova-accent-text)] transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>{t('Se déconnecter', 'Sign out')}</span>
@@ -529,19 +529,19 @@ export function RovaAccountView({
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="sticky top-0 z-30 -mx-4 px-4 py-3 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5] flex items-center justify-between gap-3">
+            <div className="sticky top-0 z-30 -mx-4 px-4 py-3 bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)] flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => {
                   setMobileSection(null);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#171717] hover:text-[#E52B32] transition-colors cursor-pointer"
+                className="min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--rova-ink)] hover:text-[var(--rova-accent-text)] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>{t('Mon compte', 'My account')}</span>
               </button>
-              <span className="text-xs font-medium text-[#777777] truncate">
+              <span className="text-xs font-medium text-[var(--rova-muted)] truncate">
                 {activeNavMeta?.label}
               </span>
             </div>

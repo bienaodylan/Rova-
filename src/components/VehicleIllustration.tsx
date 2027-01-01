@@ -70,7 +70,7 @@ export function VehicleStudioImage({
   if (failed) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <VehicleIllustration category={category} className="w-16 h-12 text-[#171717]" />
+        <VehicleIllustration category={category} className="w-16 h-12 text-[var(--rova-ink)]" />
       </div>
     );
   }

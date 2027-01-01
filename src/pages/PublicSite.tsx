@@ -217,7 +217,7 @@ export function PublicSite({
               type="button"
               disabled={signingIn}
               onClick={onSignIn}
-              className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs sm:text-sm font-medium hover:bg-neutral-800 transition-colors whitespace-nowrap disabled:opacity-50"
+              className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs sm:text-sm font-medium hover:bg-[var(--rova-ink-hover)] transition-colors whitespace-nowrap disabled:opacity-50"
             >
               {signingIn
                 ? t('Connexion...', 'Signing in...')
@@ -297,7 +297,7 @@ export function PublicSite({
                       <button
                         type="button"
                         onClick={() => onOpenInterface('merchant')}
-                        className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-neutral-800 transition-colors"
+                        className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-[var(--rova-ink-hover)] transition-colors"
                       >
                         {t('Ouvrir l’Espace Marchand', 'Open Merchant Workspace')}
                         <ArrowRight className="w-4 h-4" />
@@ -744,7 +744,7 @@ export function PublicSite({
                 <button
                   type="button"
                   onClick={() => onOpenInterface('merchant')}
-                  className="px-6 py-3 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-neutral-800"
+                  className="px-6 py-3 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-[var(--rova-ink-hover)]"
                 >
                   {t('Accéder à l’Espace Marchand', 'Open Merchant Workspace')}
                 </button>
@@ -961,7 +961,7 @@ export function PublicSite({
                 <button
                   type="submit"
                   disabled={contactStatus === 'submitting'}
-                  className="px-6 py-3 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-neutral-800 disabled:opacity-50"
+                  className="px-6 py-3 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-[var(--rova-ink-hover)] disabled:opacity-50"
                 >
                   {contactStatus === 'submitting'
                     ? t('Envoi en cours...', 'Sending...')
@@ -1032,7 +1032,7 @@ export function PublicSite({
               </div>
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-neutral-800"
+                className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-[var(--rova-ink-hover)]"
               >
                 {t('Afficher le suivi', 'View live tracking')}
               </button>
@@ -1115,7 +1115,7 @@ export function PublicSite({
                 <button
                   type="submit"
                   disabled={waitlistStatus === 'submitting'}
-                  className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-neutral-800 disabled:opacity-50"
+                  className="w-full py-3 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-[var(--rova-ink-hover)] disabled:opacity-50"
                 >
                   {waitlistStatus === 'submitting'
                     ? t('Enregistrement...', 'Submitting...')

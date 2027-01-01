@@ -192,14 +192,14 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
               <button
                 type="button"
                 onClick={() => setMode('cancel')}
-                className="min-h-[44px] px-4 rounded-xl border border-[#E5E5E5] text-xs font-semibold text-[#777777] hover:text-[#E52B32] hover:border-red-200 transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl border border-[var(--rova-border)] text-xs font-semibold text-[var(--rova-muted)] hover:text-[var(--rova-accent-text)] hover:border-red-200 transition-colors cursor-pointer"
               >
                 {t('Annuler', 'Cancel')}
               </button>
               <button
                 type="button"
                 onClick={() => setMode('reschedule')}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-5 rounded-xl bg-[#171717] text-white text-xs font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-5 rounded-xl bg-[var(--rova-ink)] text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>{t('Replanifier', 'Reschedule')}</span>
@@ -211,7 +211,7 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
             <button
               type="button"
               onClick={() => setMode('overview')}
-              className="min-h-[44px] px-4 rounded-xl border border-[#E5E5E5] text-xs font-semibold text-[#171717] cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl border border-[var(--rova-border)] text-xs font-semibold text-[var(--rova-ink)] cursor-pointer"
             >
               {t('Retour', 'Back')}
             </button>
@@ -219,7 +219,7 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
               type="button"
               disabled={busy || loadingPreview || (cancelPreview !== null && !cancelPreview.allowed)}
               onClick={() => void handleConfirmCancel()}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-5 rounded-xl bg-[#E52B32] text-white text-xs font-semibold hover:bg-[#CC2229] disabled:opacity-40 cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-5 rounded-xl bg-[var(--rova-accent)] text-[var(--rova-on-accent)] text-xs font-semibold hover:bg-[var(--rova-accent-hover)] disabled:opacity-40 cursor-pointer"
             >
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <XCircle className="w-3.5 h-3.5" />}
               <span>{t('Confirmer l’annulation', 'Confirm cancellation')}</span>
@@ -230,7 +230,7 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
             <button
               type="button"
               onClick={() => setMode('overview')}
-              className="min-h-[44px] px-4 rounded-xl border border-[#E5E5E5] text-xs font-semibold text-[#171717] cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl border border-[var(--rova-border)] text-xs font-semibold text-[var(--rova-ink)] cursor-pointer"
             >
               {t('Retour', 'Back')}
             </button>
@@ -238,7 +238,7 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
               type="button"
               disabled={busy || loadingSlots || !newDate || !newStart || !newEnd}
               onClick={() => void handleConfirmReschedule()}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-5 rounded-xl bg-[#E52B32] text-white text-xs font-semibold hover:bg-[#CC2229] disabled:opacity-40 cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-5 rounded-xl bg-[var(--rova-accent)] text-[var(--rova-on-accent)] text-xs font-semibold hover:bg-[var(--rova-accent-hover)] disabled:opacity-40 cursor-pointer"
             >
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
               <span>{t('Valider le nouveau créneau', 'Confirm new slot')}</span>
@@ -250,68 +250,68 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
       {mode === 'overview' && (
         <div className="space-y-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-11 rounded-xl bg-[#F3F3F3] flex items-center justify-center shrink-0">
-              <VehicleIllustration category={reservation.vehicleCategory} className="w-10 h-7 text-[#171717]" />
+            <div className="w-12 h-11 rounded-xl bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
+              <VehicleIllustration category={reservation.vehicleCategory} className="w-10 h-7 text-[var(--rova-ink)]" />
             </div>
             <div className="min-w-0">
-              <p className="font-display text-sm font-bold text-[#171717]">
+              <p className="font-display text-sm font-bold text-[var(--rova-ink)]">
                 {getVehicleLabel(reservation.vehicleCategory, lang)}
               </p>
-              <p className="text-xs text-[#777777] font-mono">
+              <p className="text-xs text-[var(--rova-muted)] font-mono">
                 {reservation.reservationDate} · {reservation.startTime}–{reservation.endTime}
                 {reservation.timezone ? ` (${reservation.timezone})` : ''}
               </p>
             </div>
           </div>
 
-          <div className="border-y border-[#E5E5E5] divide-y divide-[#E5E5E5] text-xs">
+          <div className="border-y border-[var(--rova-border)] divide-y divide-[var(--rova-border)] text-xs">
             <div className="py-3 flex items-start justify-between gap-3">
-              <span className="text-[#777777] inline-flex items-center gap-1.5">
+              <span className="text-[var(--rova-muted)] inline-flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5" />
                 {t('Prise en charge', 'Pickup')}
               </span>
-              <span className="font-medium text-[#171717] text-right max-w-[65%]">
+              <span className="font-medium text-[var(--rova-ink)] text-right max-w-[65%]">
                 {reservation.pickupAddress}
               </span>
             </div>
             {reservation.destinationAddress && (
               <div className="py-3 flex items-start justify-between gap-3">
-                <span className="text-[#777777]">{t('Destination', 'Destination')}</span>
-                <span className="font-medium text-[#171717] text-right max-w-[65%]">
+                <span className="text-[var(--rova-muted)]">{t('Destination', 'Destination')}</span>
+                <span className="font-medium text-[var(--rova-ink)] text-right max-w-[65%]">
                   {reservation.destinationAddress}
                 </span>
               </div>
             )}
             <div className="py-3 flex items-center justify-between gap-3">
-              <span className="text-[#777777]">{t('Statut réservation', 'Booking status')}</span>
-              <span className="font-semibold text-[#171717]">{statusLabel()}</span>
+              <span className="text-[var(--rova-muted)]">{t('Statut réservation', 'Booking status')}</span>
+              <span className="font-semibold text-[var(--rova-ink)]">{statusLabel()}</span>
             </div>
             <div className="py-3 flex items-center justify-between gap-3">
-              <span className="text-[#777777]">{t('Paiement', 'Payment')}</span>
-              <span className="font-medium text-[#171717]">
+              <span className="text-[var(--rova-muted)]">{t('Paiement', 'Payment')}</span>
+              <span className="font-medium text-[var(--rova-ink)]">
                 {reservation.paymentMethod ? `${getPaymentMethodLabelEn(reservation.paymentMethod)} · ` : ''}
                 {reservation.paymentStatus || 'pending'}
               </span>
             </div>
             <div className="py-3 flex items-center justify-between gap-3">
-              <span className="text-[#777777]">{t('Chauffeur', 'Courier')}</span>
-              <span className="font-medium text-[#171717] text-right">{assignmentLabel()}</span>
+              <span className="text-[var(--rova-muted)]">{t('Chauffeur', 'Courier')}</span>
+              <span className="font-medium text-[var(--rova-ink)] text-right">{assignmentLabel()}</span>
             </div>
             <div className="py-3 flex items-center justify-between gap-3">
-              <span className="text-[#777777]">{t('Montant', 'Total')}</span>
-              <span className="font-mono text-sm font-bold text-[#171717] tabular-nums">
+              <span className="text-[var(--rova-muted)]">{t('Montant', 'Total')}</span>
+              <span className="font-mono text-sm font-bold text-[var(--rova-ink)] tabular-nums">
                 {formatLocalMoney(reservation.quotedPrice, reservation.currency)}
               </span>
             </div>
           </div>
 
           {reservation.pricingBreakdown && reservation.pricingBreakdown.length > 0 && (
-            <div className="rounded-xl bg-[#F3F3F3]/60 border border-[#E5E5E5] p-3.5 space-y-1.5 text-xs">
-              <p className="font-semibold text-[#171717]">{t('Détail du tarif', 'Price breakdown')}</p>
+            <div className="rounded-xl bg-[var(--rova-surface)]/60 border border-[var(--rova-border)] p-3.5 space-y-1.5 text-xs">
+              <p className="font-semibold text-[var(--rova-ink)]">{t('Détail du tarif', 'Price breakdown')}</p>
               {reservation.pricingBreakdown.map((item) => (
-                <div key={item.code} className="flex items-center justify-between text-[#777777]">
+                <div key={item.code} className="flex items-center justify-between text-[var(--rova-muted)]">
                   <span>{lang === 'fr' ? item.labelFr : item.labelEn}</span>
-                  <span className="font-mono text-[#171717] tabular-nums">
+                  <span className="font-mono text-[var(--rova-ink)] tabular-nums">
                     {formatLocalMoney(item.amount, reservation.currency)}
                   </span>
                 </div>
@@ -324,25 +324,25 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
       {mode === 'cancel' && (
         <div className="space-y-4">
           {loadingPreview ? (
-            <div className="py-8 flex items-center justify-center gap-2 text-xs text-[#777777]">
+            <div className="py-8 flex items-center justify-center gap-2 text-xs text-[var(--rova-muted)]">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span>{t('Calcul des conditions d’annulation...', 'Evaluating cancellation policy...')}</span>
             </div>
           ) : cancelPreview ? (
             <>
-              <div className="rounded-2xl border border-[#E5E5E5] bg-[#F3F3F3]/50 p-4 space-y-2">
-                <p className="text-xs font-semibold text-[#171717]">
+              <div className="rounded-2xl border border-[var(--rova-border)] bg-[var(--rova-surface)]/50 p-4 space-y-2">
+                <p className="text-xs font-semibold text-[var(--rova-ink)]">
                   {lang === 'fr' ? cancelPreview.policySummaryFr : cancelPreview.policySummaryEn}
                 </p>
-                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E5E5E5] text-xs">
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--rova-border)] text-xs">
                   <div>
-                    <p className="text-[#777777]">{t('Frais d’annulation', 'Cancellation fee')}</p>
-                    <p className="font-mono font-bold text-[#171717] tabular-nums mt-0.5">
+                    <p className="text-[var(--rova-muted)]">{t('Frais d’annulation', 'Cancellation fee')}</p>
+                    <p className="font-mono font-bold text-[var(--rova-ink)] tabular-nums mt-0.5">
                       {formatLocalMoney(cancelPreview.feeAmount, cancelPreview.currency)} ({cancelPreview.feePercent}%)
                     </p>
                   </div>
                   <div>
-                    <p className="text-[#777777]">{t('Remboursement estimé', 'Estimated refund')}</p>
+                    <p className="text-[var(--rova-muted)]">{t('Remboursement estimé', 'Estimated refund')}</p>
                     <p className="font-mono font-bold text-emerald-700 tabular-nums mt-0.5">
                       {formatLocalMoney(cancelPreview.refundAmount, cancelPreview.currency)}
                     </p>
@@ -357,7 +357,7 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
               )}
             </>
           ) : (
-            <p className="text-xs text-[#777777]">
+            <p className="text-xs text-[var(--rova-muted)]">
               {t('Voulez-vous vraiment annuler cette réservation ?', 'Are you sure you want to cancel this reservation?')}
             </p>
           )}
@@ -367,8 +367,8 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
       {mode === 'reschedule' && (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#171717] inline-flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#777777]" />
+            <label className="text-xs font-medium text-[var(--rova-ink)] inline-flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[var(--rova-muted)]" />
               {t('Nouvelle date', 'New date')}
             </label>
             <input
@@ -376,17 +376,17 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
               value={newDate}
               min={avail?.dates[0]?.date}
               onChange={(e) => setNewDate(e.target.value)}
-              className="w-full rounded-xl bg-white border border-[#E5E5E5] px-3.5 py-2.5 text-sm font-mono text-[#171717] focus:outline-none focus:border-[#171717]"
+              className="w-full rounded-xl bg-white border border-[var(--rova-border)] px-3.5 py-2.5 text-sm font-mono text-[var(--rova-ink)] focus:outline-none focus:border-[var(--rova-ink)]"
             />
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-[#171717] inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#777777]" />
+              <label className="text-xs font-medium text-[var(--rova-ink)] inline-flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[var(--rova-muted)]" />
                 {t('Créneaux disponibles', 'Available slots')}
               </label>
-              {loadingSlots && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#777777]" />}
+              {loadingSlots && <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--rova-muted)]" />}
             </div>
 
             {avail ? (
@@ -404,16 +404,16 @@ export function ReservationManageSheet({ reservation, onClose }: ReservationMana
                       }}
                       className={`px-3 py-2 rounded-xl border text-left transition-colors ${
                         !slot.bookable
-                          ? 'border-[#E5E5E5] bg-[#F3F3F3]/60 text-[#777777]/60 cursor-not-allowed'
+                          ? 'border-[var(--rova-border)] bg-[var(--rova-surface)]/60 text-[var(--rova-muted)]/60 cursor-not-allowed'
                           : selected
-                          ? 'border-[#E52B32] bg-[#FEF2F2]/50 text-[#171717] cursor-pointer'
-                          : 'border-[#E5E5E5] bg-white text-[#171717] hover:border-[#171717] cursor-pointer'
+                          ? 'border-[var(--rova-accent)] bg-[var(--rova-accent-soft)]/50 text-[var(--rova-ink)] cursor-pointer'
+                          : 'border-[var(--rova-border)] bg-white text-[var(--rova-ink)] hover:border-[var(--rova-ink)] cursor-pointer'
                       }`}
                     >
                       <p className="font-mono text-xs font-bold tabular-nums">
                         {slot.startTime}–{slot.endTime}
                       </p>
-                      <p className="text-[10px] text-[#777777] mt-0.5">
+                      <p className="text-[10px] text-[var(--rova-muted)] mt-0.5">
                         {slot.bookable ? `${slot.remainingCapacity} ${t('dispo', 'open')}` : t('Indisponible', 'Unavailable')}
                       </p>
                     </button>
