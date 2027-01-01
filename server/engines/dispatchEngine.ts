@@ -29,6 +29,7 @@ export const OPEN_OFFER_STATUSES = new Set<OfferStatus>([
 ]);
 
 const VEHICLE_CAPACITY_KG: Record<string, number> = {
+  car: 0,
   motorcycle: 15,
   cargo_motorcycle: 45,
   tricycle: 250,
@@ -206,8 +207,10 @@ export function buildDispatchWaveOffers(params: {
     }
 
     const courierCap = VEHICLE_CAPACITY_KG[c.vehicleCategory] ?? 0;
+    // Une course taxi ne part jamais vers une moto ou un fourgon, et inversement.
+    const taxiRide = params.requiredVehicle === 'car' || c.vehicleCategory === 'car';
     const vehicleCompatible =
-      c.vehicleCategory === params.requiredVehicle || courierCap >= requiredCapacity;
+      c.vehicleCategory === params.requiredVehicle || (!taxiRide && courierCap >= requiredCapacity);
     if (!vehicleCompatible) {
       excludedReasons[c.uid] = 'VEHICLE_INCOMPATIBLE';
       continue;

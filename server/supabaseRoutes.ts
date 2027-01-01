@@ -53,6 +53,7 @@ const ALLOWED_ROLES = new Set([
 ]);
 
 const ALLOWED_VEHICLES = new Set([
+  'car',
   'motorcycle',
   'cargo_motorcycle',
   'tricycle',
@@ -793,7 +794,8 @@ export function createSupabaseRouter(): express.Router {
           platform_commission: authoritativeQuote.platformCommission,
           currency: authoritativeQuote.currency,
           payment_method: cleanStr(body.paymentMethod, 30) || 'mobile_money',
-          payment_status: body.paymentMethod === 'invoice' ? 'invoiced' : 'authorized',
+          payment_status:
+            body.paymentMethod === 'invoice' ? 'invoiced' : vehicleCategory === 'car' ? 'pending' : 'authorized',
           search_started_at: status === 'searching_courier' ? nowIso : null,
           dispatch_wave: status === 'searching_courier' ? 1 : 0,
         })

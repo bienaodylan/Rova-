@@ -61,7 +61,7 @@ service cloud.firestore {
     }
 
     function isValidVehicleCategory(val) {
-      return val in ['motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van', 'commercial_van', 'truck'];
+      return val in ['car', 'motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van', 'commercial_van', 'truck'];
     }
 
     function isValidDeliveryStatus(val) {
@@ -355,7 +355,7 @@ service cloud.firestore {
         && data.estimatedDurationMin is number && data.estimatedDurationMin >= 0
         && data.quotedPrice is number && data.quotedPrice >= 0
         && isValidString(data.currency, 3, 8)
-        && data.paymentMethod in ['mobile_money', 'card', 'invoice', 'wallet']
+        && data.paymentMethod in ['mobile_money', 'cash', 'card', 'invoice', 'wallet']
         && data.paymentStatus in ['pending', 'authorized', 'paid', 'invoiced', 'refunded']
         && (!('driverLat' in data) || isValidLat(data.driverLat))
         && (!('driverLng' in data) || isValidLng(data.driverLng))

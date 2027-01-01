@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TaxiIllustration } from './TaxiIllustration';
 import { VehicleCategory } from '../types/rova';
 import expressImg from '../assets/images/rovia_service_express_1795725520695.jpg';
 import multistopImg from '../assets/images/rovia_service_multistop_1795725522959.jpg';
@@ -14,6 +15,7 @@ const STUDIO_VEHICLE_MAP: Record<
   VehicleCategory,
   { src: string; altFr: string; altEn: string; flipHorizontal?: boolean }
 > = {
+  car: { src: '', altFr: 'Voiture Rovia', altEn: 'Rovia car' },
   motorcycle: {
     src: expressImg,
     altFr: 'Moto express Rovia',
@@ -67,6 +69,8 @@ export function VehicleStudioImage({
   const [failed, setFailed] = useState(false);
   const spec = STUDIO_VEHICLE_MAP[category] || STUDIO_VEHICLE_MAP.motorcycle;
 
+  if (category === 'car') return <TaxiIllustration className={className} />;
+
   if (failed) {
     return (
       <div className="w-full h-full flex items-center justify-center">
@@ -95,6 +99,8 @@ export function VehicleStudioImage({
  */
 export function VehicleIllustration({ category, className = 'w-12 h-9' }: VehicleIllustrationProps) {
   switch (category) {
+    case 'car':
+      return <TaxiIllustration className={className} />;
     case 'motorcycle':
       return (
         <svg viewBox="0 0 64 40" fill="none" className={className} aria-hidden="true">

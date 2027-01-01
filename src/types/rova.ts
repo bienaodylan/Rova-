@@ -15,6 +15,7 @@ export type UserRole =
   | 'super_admin';
 
 export type VehicleCategory =
+  | 'car'
   | 'motorcycle'
   | 'cargo_motorcycle'
   | 'tricycle'
@@ -45,7 +46,7 @@ export type TimingType =
   | 'full_day';
 
 export type ProofType = 'otp' | 'pin' | 'signature' | 'photo' | 'recipient_confirm';
-export type PaymentMethod = 'mobile_money' | 'card' | 'invoice' | 'wallet';
+export type PaymentMethod = 'mobile_money' | 'cash' | 'card' | 'invoice' | 'wallet';
 
 export interface RovaUser {
   uid: string;

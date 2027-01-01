@@ -34,7 +34,7 @@ interface RovaHomeViewProps {
 
 const RIDE_OPTIONS = [
   { id: 'solo', title: 'Seul', subFr: 'La voiture pour vous', subEn: 'The car to yourself', riders: 1 },
-  { id: 'shared', title: 'Partagé', subFr: 'À deux, moins cher', subEn: 'Split it, pay less', riders: 2 },
+  { id: 'shared', title: 'Partagé', subFr: 'Bientôt disponible', subEn: 'Coming soon', riders: 2 },
 ] as const;
 
 export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
@@ -49,7 +49,6 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
     notifications,
     unreadNotifCount,
     openComposer,
-    openReservationSheet,
     openShipmentDetail,
     openTrackSheet,
     openSupportSheet,
@@ -209,8 +208,9 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
               key={ride.id}
               type="button"
               whileTap={{ scale: 0.97 }}
+              disabled={ride.id === 'shared'}
               onClick={() => openComposer('single')}
-              className="rounded-[26px] bg-[var(--rova-surface)] hover:bg-[var(--rova-surface-2)] p-4 text-left transition-colors cursor-pointer"
+              className="rounded-[26px] bg-[var(--rova-surface)] hover:bg-[var(--rova-surface-2)] p-4 text-left transition-colors cursor-pointer disabled:cursor-default disabled:hover:bg-[var(--rova-surface)]"
             >
               <TaxiIllustration riders={ride.riders} className="w-full h-auto" />
               <p className="mt-3 font-display text-[17px] font-bold text-[var(--rova-ink)]">{ride.title}</p>
@@ -229,7 +229,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
         <motion.button
           type="button"
           whileTap={{ scale: 0.985 }}
-          onClick={openReservationSheet}
+          onClick={() => openComposer('scheduled')}
           className="group w-full rounded-[26px] border border-[var(--rova-border)] hover:border-[var(--rova-ink)]/40 bg-white px-5 py-4 text-left flex items-center justify-between gap-4 transition-colors cursor-pointer min-h-[76px]"
         >
           <div className="flex items-center gap-3.5 min-w-0">

@@ -118,7 +118,7 @@ export function createInitialDraft(
         lng: (business?.defaultPickupLng ?? DEFAULT_COORDS.lng) + 0.01,
       },
     ],
-    vehicleCategory: 'motorcycle',
+    vehicleCategory: 'car',
     timingType: 'instant',
     scheduledFor: '',
     packageType: '',
@@ -717,18 +717,11 @@ export function RovaAppProvider({
 
   const requireAuth = useCallback((): boolean => {
     if (!uid) {
-      showToast(
-        t(
-          'Connectez-vous avec Google ou Apple pour enregistrer cette action.',
-          'Sign in with Google or Apple to save this action.'
-        ),
-        'info'
-      );
       void onSignIn();
       return false;
     }
     return true;
-  }, [uid, showToast, t, onSignIn]);
+  }, [uid, onSignIn]);
 
   const submitDelivery = useCallback(
     async (
@@ -801,7 +794,7 @@ export function RovaAppProvider({
               pickupInstructions: draft.pickup.instructions.trim() || undefined,
               pickupLat: draft.pickup.lat,
               pickupLng: draft.pickup.lng,
-              packageType: draft.packageType.trim() || t('Colis commercial', 'Commercial parcel'),
+              packageType: draft.packageType.trim() || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis commercial', 'Commercial parcel')),
               packageSize: draft.packageSize,
               weightKg: Math.max(0.5, Number(draft.weightKg) || 1),
               quantity: Math.max(1, Math.floor(Number(draft.quantity) || 1)),
@@ -823,7 +816,7 @@ export function RovaAppProvider({
             setSelectedDeliveryId(res.delivery.id);
           }
           showToast(
-            t(`Livraison ${reference} créée avec succès.`, `Delivery ${reference} created successfully.`),
+            t('Course commandée. On cherche votre chauffeur.', 'Ride booked. Finding your driver.'),
             'success'
           );
           return res.delivery;
@@ -875,7 +868,7 @@ export function RovaAppProvider({
           pickupLng: draft.pickup.lng,
           primaryDestinationLabel: preparedStops[0].data.address.trim().slice(0, 240),
           stopIds: preparedStops.map((p) => p.stopId),
-          packageType: draft.packageType.trim().slice(0, 80) || t('Colis commercial', 'Commercial parcel'),
+          packageType: draft.packageType.trim().slice(0, 80) || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis commercial', 'Commercial parcel')),
           packageSize: draft.packageSize,
           weightKg: Math.max(0.5, Number(draft.weightKg) || 1),
           quantity: Math.max(1, Math.floor(Number(draft.quantity) || 1)),
@@ -891,7 +884,7 @@ export function RovaAppProvider({
           quotedPrice: Math.max(0, Number(quotedTotal) || rule.minimumFare),
           currency: rule.currency || 'GHS',
           paymentMethod: draft.paymentMethod,
-          paymentStatus: draft.paymentMethod === 'invoice' ? 'invoiced' : 'authorized',
+          paymentStatus: draft.paymentMethod === 'invoice' ? 'invoiced' : draft.vehicleCategory === 'car' ? 'pending' : 'authorized',
           ...(matched ? { driverLat: matched.currentLat, driverLng: matched.currentLng } : {}),
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
@@ -954,7 +947,7 @@ export function RovaAppProvider({
 
         await addDoc(collection(db, 'notifications'), {
           userId: uid,
-          title: t(`Livraison ${reference} confirmée`, `Delivery ${reference} confirmed`),
+          title: t('Course confirmée', 'Ride confirmed'),
           message: matched
             ? t(`Assignée à ${matched.firstName}.`, `Assigned to ${matched.firstName}.`)
             : t('Votre demande est en cours d’affectation.', 'Your request is being dispatched.'),
@@ -971,13 +964,13 @@ export function RovaAppProvider({
           setSelectedDeliveryId(deliveryRef.id);
         }
         showToast(
-          t(`Livraison ${reference} créée avec succès.`, `Delivery ${reference} created successfully.`),
+          t('Course commandée. On cherche votre chauffeur.', 'Ride booked. Finding your driver.'),
           'success'
         );
         return createdRecord;
       } catch (err) {
         showToast(
-          t('Impossible de créer la livraison. Vérifiez les champs saisis.', 'Could not create delivery. Please review fields.'),
+          t('La course n’a pas pu être commandée. Réessayez.', 'Your ride could not be booked. Try again.'),
           'error'
         );
         if (!useSupabase) handleFirestoreError(err, OperationType.CREATE, 'deliveries');

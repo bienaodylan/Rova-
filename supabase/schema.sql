@@ -130,7 +130,7 @@ create table if not exists public.drivers (
     partner_type in ('independent', 'rova_fleet', 'fleet_partner', 'commercial_partner')
   ),
   vehicle_category text not null default 'motorcycle' check (
-    vehicle_category in ('motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van', 'commercial_van', 'truck')
+    vehicle_category in ('car', 'motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van', 'commercial_van', 'truck')
   ),
   vehicle_plate text not null,
   license_number text not null,

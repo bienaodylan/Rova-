@@ -180,7 +180,7 @@ function GoogleMapCameraAndRoute({
         const line = new mapsLib.Polyline({
           path,
           geodesic: true,
-          strokeColor: '#0a0a0a',
+          strokeColor: '#063B43',
           strokeOpacity: 0.9,
           strokeWeight: 4,
           map,
@@ -985,7 +985,7 @@ function LeafletRovaMap({
 
     if (routeCoordinates.length >= 2) {
       routeLayerRef.current = L.polyline(routeCoordinates, {
-        color: '#0a0a0a',
+        color: '#063B43',
         weight: 3.5,
         opacity: 0.9,
       }).addTo(map);

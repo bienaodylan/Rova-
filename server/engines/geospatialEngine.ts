@@ -171,7 +171,7 @@ export const DEFAULT_CITIES: CityConfig[] = [
     bounds: { minLat: 5.18, maxLat: 5.56, minLng: -4.28, maxLng: -3.72 },
     maxDeliveryDistanceKm: 45,
     maxDeliveryDurationMin: 150,
-    allowedVehicles: ['motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van', 'commercial_van', 'truck'],
+    allowedVehicles: ['car', 'motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van', 'commercial_van', 'truck'],
     operatingHours: { open: '06:00', close: '23:00', days: [0, 1, 2, 3, 4, 5, 6] },
     dispatchConfig: {
       offerTtlSeconds: 30,
@@ -209,7 +209,7 @@ export const DEFAULT_CITIES: CityConfig[] = [
     bounds: { minLat: 7.5, maxLat: 7.88, minLng: -5.22, maxLng: -4.84 },
     maxDeliveryDistanceKm: 30,
     maxDeliveryDurationMin: 120,
-    allowedVehicles: ['motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van'],
+    allowedVehicles: ['car', 'motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van'],
     operatingHours: { open: '06:30', close: '22:00', days: [0, 1, 2, 3, 4, 5, 6] },
     dispatchConfig: {
       offerTtlSeconds: 30,
@@ -247,7 +247,7 @@ export const DEFAULT_CITIES: CityConfig[] = [
     bounds: { minLat: 6.66, maxLat: 7.0, minLng: -5.46, maxLng: -5.1 },
     maxDeliveryDistanceKm: 28,
     maxDeliveryDurationMin: 120,
-    allowedVehicles: ['motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van'],
+    allowedVehicles: ['car', 'motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van'],
     operatingHours: { open: '06:30', close: '22:00', days: [0, 1, 2, 3, 4, 5, 6] },
     dispatchConfig: {
       offerTtlSeconds: 30,
@@ -323,7 +323,7 @@ export const DEFAULT_CITIES: CityConfig[] = [
     bounds: { minLat: 14.58, maxLat: 14.88, minLng: -17.56, maxLng: -17.18 },
     maxDeliveryDistanceKm: 40,
     maxDeliveryDurationMin: 150,
-    allowedVehicles: ['motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van', 'commercial_van'],
+    allowedVehicles: ['car', 'motorcycle', 'cargo_motorcycle', 'tricycle', 'cargo_van', 'commercial_van'],
     operatingHours: { open: '06:00', close: '23:00', days: [0, 1, 2, 3, 4, 5, 6] },
     dispatchConfig: {
       offerTtlSeconds: 30,

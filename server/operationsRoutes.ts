@@ -527,6 +527,7 @@ export function createOperationsRouter(): express.Router {
           isFallbackEstimate: quote.isFallbackEstimate,
           currency: quote.currency,
           customerTotal: quote.customerTotal,
+          maximumTotal: quote.maximumTotal,
           breakdown: quote.breakdown,
           createdAt: quote.createdAt,
           expiresAt: quote.expiresAt,

@@ -14,6 +14,18 @@ export const VEHICLE_CATALOG: Array<{
   fullDayFallback: number;
 }> = [
   {
+    id: 'car',
+    label: 'Car',
+    labelFr: 'Voiture',
+    maxWeightKg: 0,
+    sizes: ['small'],
+    summary: 'Passenger ride',
+    summaryFr: 'Course avec chauffeur',
+    baseFallback: 500,
+    perKmFallback: 140,
+    fullDayFallback: 45000,
+  },
+  {
     id: 'motorcycle',
     label: 'Motorcycle',
     labelFr: 'Moto rapide',
@@ -96,6 +108,7 @@ export const PAYMENT_METHODS_EN: Array<{
   subtitle: string;
 }> = [
   { id: 'mobile_money', label: 'Mobile Money', subtitle: 'MTN MoMo · Telecel Cash · AirtelTigo' },
+  { id: 'cash', label: 'Cash', subtitle: 'Pay the driver' },
   { id: 'card', label: 'Bank Card', subtitle: 'Visa · Mastercard · Paystack · Stripe' },
   { id: 'invoice', label: 'Corporate Invoice', subtitle: 'Monthly B2B Billing (Net 15 / Net 30)' },
   { id: 'wallet', label: 'Business Wallet', subtitle: 'Prepaid ROVA Merchant Balance' },
@@ -128,17 +141,17 @@ export const STATUS_META: Record<
   DeliveryStatus,
   { label: string; labelFr: string; dot: string; text: string }
 > = {
-  pending: { label: 'Pending dispatch', labelFr: 'En attente d’affectation', dot: 'bg-neutral-400', text: 'text-neutral-700' },
-  scheduled: { label: 'Scheduled', labelFr: 'Planifiée', dot: 'bg-neutral-900', text: 'text-neutral-900' },
-  driver_assigned: { label: 'Driver assigned', labelFr: 'Livreur assigné', dot: 'bg-blue-600', text: 'text-blue-700' },
-  driver_approaching_pickup: { label: 'Approaching pickup', labelFr: 'En route vers la collecte', dot: 'bg-blue-600', text: 'text-blue-700' },
-  at_pickup: { label: 'At pickup', labelFr: 'Arrivé à la collecte', dot: 'bg-amber-600', text: 'text-amber-700' },
-  package_collected: { label: 'Package collected', labelFr: 'Colis récupéré', dot: 'bg-amber-600', text: 'text-amber-700' },
-  in_transit: { label: 'In transit', labelFr: 'En cours de livraison', dot: 'bg-emerald-600', text: 'text-emerald-700' },
-  approaching_recipient: { label: 'Approaching recipient', labelFr: 'Proche du destinataire', dot: 'bg-emerald-600', text: 'text-emerald-700' },
+  pending: { label: 'Pending dispatch', labelFr: 'Recherche d’un chauffeur', dot: 'bg-neutral-400', text: 'text-neutral-700' },
+  scheduled: { label: 'Scheduled', labelFr: 'Réservée', dot: 'bg-neutral-900', text: 'text-neutral-900' },
+  driver_assigned: { label: 'Driver assigned', labelFr: 'Chauffeur trouvé', dot: 'bg-blue-600', text: 'text-blue-700' },
+  driver_approaching_pickup: { label: 'Approaching pickup', labelFr: 'Chauffeur en route', dot: 'bg-blue-600', text: 'text-blue-700' },
+  at_pickup: { label: 'At pickup', labelFr: 'Chauffeur arrivé', dot: 'bg-amber-600', text: 'text-amber-700' },
+  package_collected: { label: 'Package collected', labelFr: 'Client à bord', dot: 'bg-amber-600', text: 'text-amber-700' },
+  in_transit: { label: 'In transit', labelFr: 'En course', dot: 'bg-emerald-600', text: 'text-emerald-700' },
+  approaching_recipient: { label: 'Approaching recipient', labelFr: 'Bientôt arrivé', dot: 'bg-emerald-600', text: 'text-emerald-700' },
   arrived: { label: 'Arrived', labelFr: 'Arrivé à destination', dot: 'bg-emerald-600', text: 'text-emerald-700' },
-  delivered: { label: 'Delivered', labelFr: 'Livrée', dot: 'bg-emerald-700', text: 'text-emerald-800' },
-  failed: { label: 'Failed', labelFr: 'Échec de livraison', dot: 'bg-red-600', text: 'text-red-700' },
+  delivered: { label: 'Delivered', labelFr: 'Terminée', dot: 'bg-emerald-700', text: 'text-emerald-800' },
+  failed: { label: 'Failed', labelFr: 'Course non effectuée', dot: 'bg-red-600', text: 'text-red-700' },
   rescheduled: { label: 'Rescheduled', labelFr: 'Reprogrammée', dot: 'bg-amber-600', text: 'text-amber-700' },
   cancelled: { label: 'Cancelled', labelFr: 'Annulée', dot: 'bg-neutral-400', text: 'text-neutral-500' },
 };
@@ -181,6 +194,9 @@ export function rankSuitableDrivers(
   return onlineDrivers
     .filter((d) => {
       if (d.approvalStatus !== 'approved' || !d.isOnline) return false;
+      if (requiredVehicle === 'car' || d.vehicleCategory === 'car') {
+        return d.vehicleCategory === requiredVehicle;
+      }
       const drvSpec = VEHICLE_CATALOG.find((v) => v.id === d.vehicleCategory);
       if (!drvSpec || drvSpec.maxWeightKg < minCapacity) return false;
       return d.vehicleCategory === requiredVehicle || drvSpec.maxWeightKg >= (requiredSpec?.maxWeightKg || weightKg);
@@ -234,6 +250,27 @@ export function getEffectivePricingRule(
   const matched = rules.find((r) => r.active && r.vehicleCategory === vehicleCategory);
   if (matched) return matched;
   const fallback = VEHICLE_CATALOG.find((v) => v.id === vehicleCategory) || VEHICLE_CATALOG[0];
+  if (vehicleCategory === 'car') {
+    return {
+      id: 'default_car',
+      zoneName: 'Abidjan',
+      city: 'Abidjan',
+      country: 'Côte d’Ivoire',
+      currency: 'XOF',
+      vehicleCategory,
+      baseFee: 500,
+      perKmRate: 140,
+      minimumFare: 500,
+      waitingFeePerMin: 0,
+      scheduledFee: 0,
+      cargoSurcharge: 0,
+      multiStopFee: 300,
+      priorityMultiplier: 1,
+      peakMultiplier: 1,
+      fullDayRate: 45000,
+      active: true,
+    };
+  }
   return {
     id: `default_${vehicleCategory}`,
     zoneName: 'Zone Métropolitaine',
@@ -270,27 +307,27 @@ export function getNextDriverStatus(
     case 'driver_assigned':
       return {
         next: 'driver_approaching_pickup',
-        actionLabel: lang === 'fr' ? 'Partir vers la collecte' : 'Head to Pickup',
+        actionLabel: lang === 'fr' ? 'Aller chercher le client' : 'Head to Pickup',
       };
     case 'driver_approaching_pickup':
       return {
         next: 'at_pickup',
-        actionLabel: lang === 'fr' ? 'Confirmer l’arrivée à la collecte' : 'Confirm Arrival at Pickup',
+        actionLabel: lang === 'fr' ? 'Je suis arrivé' : 'Confirm Arrival at Pickup',
       };
     case 'at_pickup':
       return {
         next: 'package_collected',
-        actionLabel: lang === 'fr' ? 'Confirmer la prise en charge' : 'Confirm Parcel Collection',
+        actionLabel: lang === 'fr' ? 'Client à bord' : 'Confirm Parcel Collection',
       };
     case 'package_collected':
       return {
         next: 'in_transit',
-        actionLabel: lang === 'fr' ? 'Démarrer le trajet destinataire' : 'Start Route to Recipient',
+        actionLabel: lang === 'fr' ? 'Démarrer la course' : 'Start Route to Recipient',
       };
     case 'in_transit':
       return {
         next: 'approaching_recipient',
-        actionLabel: lang === 'fr' ? 'En approche du destinataire' : 'Approaching Recipient',
+        actionLabel: lang === 'fr' ? 'Bientôt arrivé' : 'Approaching Recipient',
       };
     case 'approaching_recipient':
       return {

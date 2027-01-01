@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
+import { Banknote,
   Building2,
   Check,
   CreditCard,
@@ -33,6 +33,7 @@ interface PaymentMethodModalProps {
 
 const METHOD_ICONS: Record<PaymentMethod, React.ComponentType<{ className?: string }>> = {
   mobile_money: Smartphone,
+  cash: Banknote,
   card: CreditCard,
   invoice: Building2,
   wallet: Wallet,

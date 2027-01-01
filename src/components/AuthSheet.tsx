@@ -81,7 +81,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
       size="sm"
       title={t('Connexion à Rovia', 'Sign in to Rovia')}
       subtitle={t(
-        'Synchronisez vos expéditions, adresses et suivis en temps réel.',
+        'Pour commander et suivre vos courses',
         'Sync your shipments, saved addresses, and live tracking.'
       )}
     >
@@ -143,7 +143,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
 
         <p className="text-[11px] text-neutral-400 text-center leading-relaxed pt-1">
           {t(
-            'Vos données logistiques sont protégées par authentification chiffrée.',
+            'Vos données sont protégées par authentification chiffrée.',
             'Your logistics data is protected with encrypted authentication.'
           )}
         </p>

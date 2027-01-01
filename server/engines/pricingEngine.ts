@@ -57,6 +57,8 @@ export interface AuthoritativeQuote {
   isFallbackEstimate: boolean;
   currency: string;
   customerTotal: number;
+  /** Plafond que le client ne dépasse jamais (taxi uniquement, hors péage). */
+  maximumTotal?: number;
   courierEarnings: number;
   platformCommission: number;
   breakdown: QuoteBreakdownItem[];
@@ -122,7 +124,30 @@ interface VehicleBaseTariff {
   commissionRate: number;
 }
 
+// Taxi : 500 F au départ + 140 F/km. Aucune commission (le chauffeur paie un forfait
+// journalier) et aucune hausse liée à la demande, à la pluie ou à l'heure.
+export const TAXI_CATEGORY = 'car';
+const TAXI_XOF_TARIFF: VehicleBaseTariff = {
+  baseFee: 500,
+  perKmRate: 140,
+  perMinRate: 0,
+  minimumFare: 500,
+  cargoSurcharge: 0,
+  fragileSurcharge: 0,
+  multiStopFee: 300,
+  scheduledFee: 0,
+  waitingFeePerMin: 0,
+  fullDayRate: 45000,
+  commissionRate: 0,
+};
+
+/** Maximum annoncé avant de monter : prix + 25 %, arrondi aux 500 F supérieurs (500 F au moins). */
+export function computeTaxiMaximum(total: number): number {
+  return total + Math.max(500, Math.ceil((total * 0.25) / 500) * 500);
+}
+
 const XOF_CITY_TARIFFS: Record<string, VehicleBaseTariff> = {
+  car: TAXI_XOF_TARIFF,
   motorcycle: {
     baseFee: 1000,
     perKmRate: 250,
@@ -313,8 +338,9 @@ export function resolvePricingRuleVersion(
   }
 
   const catalog = city.currency === 'GHS' ? GHS_CITY_TARIFFS : XOF_CITY_TARIFFS;
+  const isTaxi = vehicleCategory === TAXI_CATEGORY;
   const spec = catalog[vehicleCategory] || catalog.motorcycle;
-  const mult = CITY_PRICE_MULTIPLIERS[city.id] ?? 1.0;
+  const mult = isTaxi ? 1.0 : CITY_PRICE_MULTIPLIERS[city.id] ?? 1.0;
 
   return {
     id: `prv_${city.id}_${vehicleCategory}_v1`,
@@ -323,7 +349,7 @@ export function resolvePricingRuleVersion(
     versionNumber: 1,
     currency: city.currency,
     baseFee: roundCurrency(spec.baseFee * mult, city.currency),
-    perKmRate: roundCurrency(spec.perKmRate * mult, city.currency),
+    perKmRate: isTaxi ? spec.perKmRate : roundCurrency(spec.perKmRate * mult, city.currency),
     perMinRate: city.currency === 'GHS' ? Number((spec.perMinRate * mult).toFixed(2)) : Math.round(spec.perMinRate * mult),
     minimumFare: roundCurrency(spec.minimumFare * mult, city.currency),
     cargoSurcharge: roundCurrency(spec.cargoSurcharge * mult, city.currency),
@@ -333,8 +359,8 @@ export function resolvePricingRuleVersion(
     waitingFeePerMin: spec.waitingFeePerMin,
     returnFeeMultiplier: city.cancellationPolicy.returnFeeMultiplier,
     platformCommissionRate: spec.commissionRate,
-    priorityMultiplier: 1.25,
-    peakMultiplier: 1.15,
+    priorityMultiplier: isTaxi ? 1 : 1.25,
+    peakMultiplier: isTaxi ? 1 : 1.15,
     fullDayRate: roundCurrency(spec.fullDayRate * mult, city.currency),
     isActive: true,
   };
@@ -576,6 +602,9 @@ export function generateAuthoritativeQuote(input: QuoteRequestInput): QuoteGener
       isFallbackEstimate: route.isFallbackEstimate,
       currency: city.currency,
       customerTotal,
+      ...(input.vehicleCategory === TAXI_CATEGORY
+        ? { maximumTotal: computeTaxiMaximum(customerTotal) }
+        : {}),
       courierEarnings,
       platformCommission,
       breakdown,
