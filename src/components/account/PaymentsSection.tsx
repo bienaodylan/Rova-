@@ -123,9 +123,6 @@ export function PaymentsSection() {
     showToast(t('Référence copiée.', 'Reference copied.'), 'success');
   };
 
-  const walletCurrency = business?.currency || 'GHS';
-  const walletAmount = business?.walletBalance ?? 0;
-  const isCorporateVerified = business?.verificationStatus === 'verified';
   const currentPaymentMeta = PAYMENT_METHODS_EN.find((m) => m.id === preferredPayment);
 
   return (
@@ -137,8 +134,8 @@ export function PaymentsSection() {
         </h2>
         <p className="text-xs text-[var(--rova-muted)]">
           {t(
-            'Moyen de paiement par défaut, solde entreprise, facturation et reçus.',
-            'Default settlement method, business balance, billing status, and itemized receipts.'
+            'Votre moyen de paiement habituel et vos reçus.',
+            'Your usual payment method and receipts.'
           )}
         </p>
       </div>
@@ -146,11 +143,7 @@ export function PaymentsSection() {
       {/* 1. Default Payment Method (Contextual Stripe × Apple Selector) */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-medium text-[var(--rova-muted)]">Default Payment Method</h3>
-          <span className="inline-flex items-center gap-1 text-[11px] text-[var(--rova-muted)]">
-            <Lock className="w-3 h-3 text-[var(--rova-ink)]" />
-            <span>{t('Chiffré', 'Encrypted')}</span>
-          </span>
+          <h3 className="text-xs font-medium text-[var(--rova-muted)]">{t('Moyen de paiement', 'Payment method')}</h3>
         </div>
 
         <button
@@ -167,7 +160,7 @@ export function PaymentsSection() {
                 {getPaymentMethodLabelEn(preferredPayment)}
               </p>
               <p className="text-xs text-[var(--rova-muted)] truncate mt-0.5">
-                {currentPaymentMeta?.subtitle || 'Verified electronic settlement'}
+                {currentPaymentMeta?.subtitle || ''}
               </p>
             </div>
           </div>
@@ -177,44 +170,6 @@ export function PaymentsSection() {
             <ChevronRight className="w-4 h-4" />
           </span>
         </button>
-      </div>
-
-      {/* 2. Balances & Corporate Billing Eligibility (Separated Clearly) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--rova-border)] border border-[var(--rova-border)] rounded-3xl overflow-hidden bg-white">
-        <div className="p-4 space-y-1.5">
-          <div className="flex items-center gap-2 text-xs text-[var(--rova-muted)]">
-            <Wallet className="w-3.5 h-3.5 text-[var(--rova-ink)]" />
-            <span>Business Wallet</span>
-          </div>
-          <p className="font-mono text-lg font-bold text-[var(--rova-ink)] tabular-nums">
-            {formatExactCurrency(walletAmount, walletCurrency, lang)}
-          </p>
-          {walletCurrency.toUpperCase() !== currency.toUpperCase() && (
-            <p className="font-mono text-[11px] text-[var(--rova-muted)] tabular-nums">
-              ≈ {formatLocalMoney(walletAmount, walletCurrency)}
-            </p>
-          )}
-        </div>
-
-        <div className="p-4 space-y-1.5">
-          <div className="flex items-center gap-2 text-xs text-[var(--rova-muted)]">
-            <Building2 className="w-3.5 h-3.5 text-[var(--rova-ink)]" />
-            <span>Corporate Invoice</span>
-          </div>
-          <p className="text-sm font-semibold text-[var(--rova-ink)]">
-            {isCorporateVerified
-              ? t('Éligible · Net 15 / Net 30', 'Eligible · Net 15 / Net 30')
-              : t('Vérification entreprise requise', 'Business verification required')}
-          </p>
-          <p className="text-[11px] text-[var(--rova-muted)]">
-            {isCorporateVerified
-              ? t('Facturation mensuelle activée sur votre compte.', 'Monthly consolidated billing active.')
-              : t(
-                  'Complétez votre profil commerçant pour activer la facturation différée.',
-                  'Complete business verification to unlock monthly invoicing.'
-                )}
-          </p>
-        </div>
       </div>
 
       {/* 3. Real Transactions & Receipts History */}
@@ -236,8 +191,8 @@ export function PaymentsSection() {
             </p>
             <p className="text-xs text-[var(--rova-muted)] max-w-sm mx-auto">
               {t(
-                'Les reçus de vos livraisons et réservations apparaîtront automatiquement ici.',
-                'Receipts for your deliveries and vehicle reservations will appear here automatically.'
+                'Les reçus de vos courses et réservations apparaîtront automatiquement ici.',
+                'Receipts for your rides and vehicle reservations will appear here automatically.'
               )}
             </p>
           </div>

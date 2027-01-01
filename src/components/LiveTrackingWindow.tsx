@@ -207,13 +207,13 @@ export function LiveTrackingWindow({
       const eta = formatArrivalTime(record.etaMinutes, lang);
       const detail =
         record.status === 'delivered'
-          ? t('Votre colis a été remis avec succès.', 'Your parcel has been delivered.')
+          ? t('Vous êtes arrivé. Merci d’avoir voyagé avec Rovia.', 'You have arrived. Thanks for riding with Rovia.')
           : eta
           ? t(
               `Arrivée estimée à ${eta.clock} (${eta.relative}).`,
               `Estimated arrival at ${eta.clock} (${eta.relative}).`
             )
-          : t('Votre livreur Rovia progresse vers votre adresse.', 'Your Rovia courier is on the way.');
+          : t('Votre chauffeur Rovia arrive vers vous.', 'Your Rovia driver is on the way.');
 
       setLiveUpdateBanner({
         id: Date.now(),
@@ -279,7 +279,7 @@ export function LiveTrackingWindow({
         lat: record.driverLat,
         lng: record.driverLng,
         kind: 'driver',
-        label: record.driverFirstName || t('Livreur Rovia', 'Rovia Driver'),
+        label: record.driverFirstName || t('Chauffeur Rovia', 'Rovia Driver'),
       });
     }
     return list;
@@ -293,8 +293,8 @@ export function LiveTrackingWindow({
         if (perm === 'granted') {
           showToast(
             t(
-              'Alertes en direct activées pour cette livraison.',
-              'Live alerts enabled for this delivery.'
+              'Alertes en direct activées pour cette course.',
+              'Live alerts enabled for this ride.'
             ),
             'success'
           );
@@ -314,11 +314,11 @@ export function LiveTrackingWindow({
   };
 
   const recipientMilestones: Array<{ key: DeliveryStatus; label: string }> = [
-    { key: 'driver_assigned', label: t('Livreur assigné', 'Driver assigned') },
-    { key: 'package_collected', label: t('Colis récupéré', 'Package collected') },
-    { key: 'in_transit', label: t('En route vers vous', 'On the way to you') },
-    { key: 'arrived', label: t('Livreur arrivé', 'Driver arrived') },
-    { key: 'delivered', label: t('Colis livré', 'Parcel delivered') },
+    { key: 'driver_assigned', label: t('Chauffeur assigné', 'Driver assigned') },
+    { key: 'package_collected', label: t('Client à bord', 'On board') },
+    { key: 'in_transit', label: t('En course', 'On the way to you') },
+    { key: 'arrived', label: t('Chauffeur arrivé', 'Driver arrived') },
+    { key: 'delivered', label: t('Course terminée', 'Ride completed') },
   ];
 
   const activeEta = isTokenMode
@@ -340,7 +340,7 @@ export function LiveTrackingWindow({
           className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center sm:p-5"
           role="dialog"
           aria-modal="true"
-          aria-label={t('Suivi de livraison en direct', 'Live delivery tracking')}
+          aria-label={t('Suivi de course en direct', 'Live ride tracking')}
         >
           {/* Backdrop */}
           <motion.div
@@ -378,8 +378,8 @@ export function LiveTrackingWindow({
                   </p>
                   <p className="text-[11px] text-[var(--rova-muted)] truncate">
                     {isTokenMode
-                      ? t('Suivi destinataire', 'Recipient tracking')
-                      : t('Suivi expéditeur', 'Sender tracking')}
+                      ? t('Suivi de la course', 'Ride tracking')
+                      : t('Suivi de la course', 'Ride tracking')}
                   </p>
                 </div>
               </div>
@@ -515,13 +515,13 @@ export function LiveTrackingWindow({
                       <MapPin className="w-5 h-5 text-[var(--rova-muted)] mx-auto" />
                       <h2 className="font-display text-base font-bold text-[var(--rova-ink)]">
                         {notFound
-                          ? t('Aucun colis trouvé pour ce code', 'No parcel found for this code')
+                          ? t('Aucune course trouvée pour ce code', 'No ride found for this code')
                           : t('Suivi en direct Rovia', 'Rovia Live Tracking')}
                       </h2>
                       <p className="text-xs text-[var(--rova-muted)] max-w-sm mx-auto leading-relaxed">
                         {t(
-                          'Vérifiez le code communiqué par l’expéditeur pour suivre le livreur et connaître l’heure d’arrivée estimée.',
-                          'Verify the tracking code shared by the sender to follow your courier and estimated arrival.'
+                          'Vérifiez le lien reçu pour suivre la course.',
+                          'Verify the tracking code shared by the sender to follow your driver and estimated arrival.'
                         )}
                       </p>
                     </div>
@@ -557,7 +557,7 @@ export function LiveTrackingWindow({
                               <>
                                 <span aria-hidden="true">·</span>
                                 <span>
-                                  {t('Livreur', 'Courier')}:{' '}
+                                  {t('Chauffeur', 'Driver')}:{' '}
                                   <strong className="text-[var(--rova-ink)] font-semibold">{record.driverFirstName}</strong>
                                 </span>
                               </>
@@ -573,8 +573,8 @@ export function LiveTrackingWindow({
                       {!record.showLiveDriver && record.status !== 'delivered' && (
                         <div className="rounded-2xl bg-[var(--rova-surface)]/75 border border-[var(--rova-border)] px-4 py-3 text-xs text-[var(--rova-muted)] leading-relaxed">
                           {t(
-                            'La position GPS du livreur s’affichera automatiquement dès que votre arrêt sera le prochain sur la tournée.',
-                            'Live courier GPS activates automatically once your stop is next on the route.'
+                            'La position GPS du chauffeur s’affichera automatiquement dès que le chauffeur sera en route.',
+                            'Live driver GPS activates automatically once your stop is next on the route.'
                           )}
                         </div>
                       )}
@@ -582,7 +582,7 @@ export function LiveTrackingWindow({
                       {/* Linear Vertical Progress Spine */}
                       <div className="space-y-3">
                         <p className="text-xs font-medium text-[var(--rova-muted)]">
-                          {t('Progression de la livraison', 'Delivery progress')}
+                          {t('Progression de la course', 'Ride progress')}
                         </p>
                         <div className="relative pl-6 space-y-3.5">
                           <div className="absolute left-[7px] top-2 bottom-2 w-px bg-[var(--rova-border)]" aria-hidden="true" />
@@ -628,10 +628,10 @@ export function LiveTrackingWindow({
                         <div className="rounded-3xl bg-[var(--rova-ink)] text-white px-5 py-4 flex items-center justify-between gap-4">
                           <div className="space-y-0.5">
                             <p className="text-xs font-semibold text-white">
-                              {t('Code de remise sécurisé (OTP)', 'Secure handover code (OTP)')}
+                              {t('Code de la course', 'Secure handover code (OTP)')}
                             </p>
                             <p className="text-[11px] text-neutral-400">
-                              {t('À communiquer au livreur à son arrivée', 'Share with courier upon arrival')}
+                              {t('À donner au chauffeur à son arrivée', 'Share with driver upon arrival')}
                             </p>
                           </div>
                           <span className="font-mono text-xl font-bold tracking-[0.2em] text-white tabular-nums">

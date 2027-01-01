@@ -735,7 +735,7 @@ export function RovaAppProvider({
       const validStops = draft.stops.filter((s) => s.address.trim().length > 0);
       if (!draft.pickup.address.trim() || validStops.length === 0) {
         showToast(
-          t('Indiquez une adresse de collecte et au moins une destination.', 'Enter a pickup address and at least one destination.'),
+          t('Indiquez un départ et une destination.', 'Enter a pickup address and at least one destination.'),
           'error'
         );
         return null;
@@ -781,7 +781,7 @@ export function RovaAppProvider({
             body: JSON.stringify({
               reference,
               businessId: business?.id,
-              merchantName: (business?.name || profile?.displayName || 'Marchand ROVA').slice(0, 160),
+              merchantName: (business?.name || profile?.displayName || 'Client Rovia').slice(0, 160),
               driverUid: matched ? matched.uid : '',
               driverName: matched ? matched.firstName.slice(0, 120) : undefined,
               driverLat: matched?.currentLat,
@@ -794,7 +794,7 @@ export function RovaAppProvider({
               pickupInstructions: draft.pickup.instructions.trim() || undefined,
               pickupLat: draft.pickup.lat,
               pickupLng: draft.pickup.lng,
-              packageType: draft.packageType.trim() || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis commercial', 'Commercial parcel')),
+              packageType: draft.packageType.trim() || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis commercial', 'Commercial ride')),
               packageSize: draft.packageSize,
               weightKg: Math.max(0.5, Number(draft.weightKg) || 1),
               quantity: Math.max(1, Math.floor(Number(draft.quantity) || 1)),
@@ -853,7 +853,7 @@ export function RovaAppProvider({
           reference,
           ...(business?.id ? { businessId: business.id } : {}),
           merchantUid: uid,
-          merchantName: (business?.name || profile?.displayName || 'Marchand ROVA').slice(0, 160),
+          merchantName: (business?.name || profile?.displayName || 'Client Rovia').slice(0, 160),
           driverUid: matched ? matched.uid : '',
           ...(matched ? { driverName: matched.firstName.slice(0, 120) } : {}),
           vehicleCategory: draft.vehicleCategory,
@@ -868,7 +868,7 @@ export function RovaAppProvider({
           pickupLng: draft.pickup.lng,
           primaryDestinationLabel: preparedStops[0].data.address.trim().slice(0, 240),
           stopIds: preparedStops.map((p) => p.stopId),
-          packageType: draft.packageType.trim().slice(0, 80) || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis commercial', 'Commercial parcel')),
+          packageType: draft.packageType.trim().slice(0, 80) || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis commercial', 'Commercial ride')),
           packageSize: draft.packageSize,
           weightKg: Math.max(0.5, Number(draft.weightKg) || 1),
           quantity: Math.max(1, Math.floor(Number(draft.quantity) || 1)),
@@ -896,7 +896,7 @@ export function RovaAppProvider({
         const batch = writeBatch(db);
 
         for (const p of preparedStops) {
-          const cleanName = p.data.recipientName.trim().slice(0, 120) || t('Destinataire', 'Recipient');
+          const cleanName = p.data.recipientName.trim().slice(0, 120) || t('Passager', 'Passenger');
           const cleanPhone = p.data.recipientPhone.trim().slice(0, 40) || '+225 00 00 00 00';
           const cleanAddr = p.data.address.trim().slice(0, 300);
 
@@ -993,17 +993,17 @@ export function RovaAppProvider({
             body: JSON.stringify({ status: 'cancelled' }),
           });
           await refreshSupabaseWorkspace();
-          showToast(t('Livraison annulée.', 'Delivery cancelled.'), 'info');
+          showToast(t('Course annulée.', 'Ride cancelled.'), 'info');
           return true;
         }
         await updateDoc(doc(db, 'deliveries', deliveryId), {
           status: 'cancelled',
           updatedAt: serverTimestamp(),
         });
-        showToast(t('Livraison annulée.', 'Delivery cancelled.'), 'info');
+        showToast(t('Course annulée.', 'Ride cancelled.'), 'info');
         return true;
       } catch (err) {
-        showToast(t('Annulation impossible pour ce statut.', 'Cannot cancel delivery at this status.'), 'error');
+        showToast(t('Annulation impossible pour ce statut.', 'Cannot cancel ride at this status.'), 'error');
         if (!useSupabase) handleFirestoreError(err, OperationType.UPDATE, `deliveries/${deliveryId}`);
         return false;
       } finally {
@@ -1098,11 +1098,11 @@ export function RovaAppProvider({
         setSelectedDeliveryId(null);
         setComposerOpen(true);
         showToast(
-          t('Expédition pré-remplie. Vérifiez puis confirmez.', 'Shipment pre-filled. Review and confirm.'),
+          t('Course pré-remplie. Vérifiez puis confirmez.', 'Goment pre-filled. Review and confirm.'),
           'info'
         );
       } catch {
-        showToast(t('Impossible de dupliquer cette livraison.', 'Could not duplicate this delivery.'), 'error');
+        showToast(t('Impossible de dupliquer cette course.', 'Could not duplicate this ride.'), 'error');
       }
     },
     [useSupabase, showToast, t]
@@ -1141,7 +1141,7 @@ export function RovaAppProvider({
         if (useSupabase) {
           const holdRes = await createScheduledHoldApi({
             businessId: business?.id,
-            merchantName: (business?.name || profile?.displayName || 'Marchand ROVA').slice(0, 160),
+            merchantName: (business?.name || profile?.displayName || 'Client Rovia').slice(0, 160),
             pickup: { lat: payload.pickupLat, lng: payload.pickupLng },
             pickupAddress: payload.pickupAddress,
             destination:
@@ -1167,7 +1167,7 @@ export function RovaAppProvider({
           await refreshSupabaseWorkspace();
 
           if (confirmRes.paymentOutcome.reservationConfirmed) {
-            showToast(t('Livraison planifiée confirmée.', 'Scheduled delivery confirmed.'), 'success');
+            showToast(t('Course planifiée confirmée.', 'Scheduled ride confirmed.'), 'success');
           } else {
             showToast(
               t(
@@ -1188,7 +1188,7 @@ export function RovaAppProvider({
         const docRef = await addDoc(collection(db, 'reservations'), {
           ...(business?.id ? { businessId: business.id } : {}),
           merchantUid: uid,
-          merchantName: (business?.name || profile?.displayName || 'Marchand ROVA').slice(0, 160),
+          merchantName: (business?.name || profile?.displayName || 'Client Rovia').slice(0, 160),
           vehicleCategory: payload.vehicleCategory,
           driverUid: '',
           reservationDate: payload.reservationDate.slice(0, 20),
@@ -1215,7 +1215,7 @@ export function RovaAppProvider({
           id: docRef.id,
           reference: `RV-SCH-${docRef.id.slice(0, 6).toUpperCase()}`,
           merchantUid: uid,
-          merchantName: (business?.name || profile?.displayName || 'Marchand ROVA').slice(0, 160),
+          merchantName: (business?.name || profile?.displayName || 'Client Rovia').slice(0, 160),
           vehicleCategory: payload.vehicleCategory,
           driverUid: '',
           reservationDate: payload.reservationDate,
@@ -1421,7 +1421,7 @@ export function RovaAppProvider({
           bizId = uid;
           await setDoc(doc(db, 'businesses', bizId), {
             ownerId: uid,
-            name: (profile?.displayName || 'Entreprise ROVA').slice(0, 160),
+            name: (profile?.displayName || 'Client Rovia').slice(0, 160),
             city: 'Abidjan',
             country: 'Côte d’Ivoire',
             currency,
@@ -1528,7 +1528,7 @@ export function RovaAppProvider({
         }
         if (business?.id) {
           await updateDoc(doc(db, 'businesses', business.id), {
-            name: input.name.trim().slice(0, 160) || profile?.displayName || 'Entreprise ROVA',
+            name: input.name.trim().slice(0, 160) || profile?.displayName || 'Client Rovia',
             city: input.city.trim().slice(0, 100) || 'Abidjan',
             country: input.country.trim().slice(0, 80) || 'Côte d’Ivoire',
             ...(input.defaultPickupAddress?.trim()
@@ -1541,7 +1541,7 @@ export function RovaAppProvider({
         } else {
           await setDoc(doc(db, 'businesses', uid), {
             ownerId: uid,
-            name: input.name.trim().slice(0, 160) || profile?.displayName || 'Entreprise ROVA',
+            name: input.name.trim().slice(0, 160) || profile?.displayName || 'Client Rovia',
             city: input.city.trim().slice(0, 100) || 'Abidjan',
             country: input.country.trim().slice(0, 80) || 'Côte d’Ivoire',
             currency: 'GHS',
@@ -1603,7 +1603,7 @@ export function RovaAppProvider({
           }
           setSupportSheetOpen(false);
           setSupportContextDeliveryId(undefined);
-          showToast(t('Votre message a bien été transmis au support ROVA.', 'Your message has been sent to ROVA Support.'), 'success');
+          showToast(t('Votre message a bien été transmis au support Rovia.', 'Your message has been sent to Rovia Support.'), 'success');
           return true;
         }
         if (uid) {
@@ -1628,7 +1628,7 @@ export function RovaAppProvider({
         }
         setSupportSheetOpen(false);
         setSupportContextDeliveryId(undefined);
-        showToast(t('Votre message a bien été transmis au support ROVA.', 'Your message has been sent to ROVA Support.'), 'success');
+        showToast(t('Votre message a bien été transmis au support Rovia.', 'Your message has been sent to Rovia Support.'), 'success');
         return true;
       } catch (err) {
         showToast(t('Envoi impossible. Réessayez dans un instant.', 'Could not send message. Please retry.'), 'error');

@@ -156,7 +156,7 @@ export function PaymentMethodModal({
                     {invoiceRestricted && (
                       <p className="text-[11px] text-[var(--rova-muted)] pt-0.5">
                         {t(
-                          'Facturation B2B activée après vérification entreprise',
+                          'Reçus B2B activée après vérification entreprise',
                           'B2B billing unlocks upon business verification'
                         )}
                       </p>

@@ -233,7 +233,7 @@ export function PreferencesSection({ prefs, onUpdatePrefs }: PrefsProps) {
                 {t('Récapitulatifs opérationnels', 'Operational summaries')}
               </p>
               <p className="text-xs text-neutral-500">
-                {t('Synthèse de vos livraisons et réservations confirmées.', 'Summary of your confirmed deliveries and bookings.')}
+                {t('Synthèse de vos courses et réservations confirmées.', 'Summary of your confirmed rides and bookings.')}
               </p>
             </div>
             <EditorialSwitch
@@ -283,7 +283,7 @@ export function NotificationsSection({ prefs, onUpdatePrefs }: PrefsProps) {
           </h2>
           <p className="text-xs text-neutral-500 mt-1">
             {t(
-              'Choisissez les alertes importantes pour suivre vos livraisons sans distraction.',
+              'Choisissez les alertes importantes pour suivre vos courses sans distraction.',
               'Choose the operational alerts that matter without unnecessary noise.'
             )}
           </p>
@@ -304,19 +304,19 @@ export function NotificationsSection({ prefs, onUpdatePrefs }: PrefsProps) {
           <div className="py-4 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-neutral-950">
-                {t('Suivi des livraisons', 'Delivery tracking')}
+                {t('Suivi des courses', 'Ride tracking')}
               </p>
               <p className="text-xs text-neutral-500 mt-0.5">
                 {t(
-                  'Affectation livreur, collecte du colis, arrivée et preuve de remise OTP.',
-                  'Driver assignment, parcel pickup, arrival, and OTP proof of delivery.'
+                  'Chauffeur trouvé, en route, arrivé et course terminée.',
+                  'Driver assignment, ride pickup, arrival, and OTP proof of ride.'
                 )}
               </p>
             </div>
             <EditorialSwitch
               checked={notificationsEnabled && prefs.notifDeliveries}
               onChange={toggleDeliveries}
-              label={t('Suivi des livraisons', 'Delivery tracking')}
+              label={t('Suivi des courses', 'Ride tracking')}
             />
           </div>
 
@@ -346,7 +346,7 @@ export function NotificationsSection({ prefs, onUpdatePrefs }: PrefsProps) {
               </p>
               <p className="text-xs text-neutral-500 mt-0.5">
                 {t(
-                  'Confirmation de règlement, facturation entreprise et remboursements.',
+                  'Reçus et remboursements.',
                   'Settlement confirmations, corporate invoices, and refunds.'
                 )}
               </p>
@@ -379,7 +379,7 @@ export function NotificationsSection({ prefs, onUpdatePrefs }: PrefsProps) {
       {/* Delivery Channels — Honest status without faking unsupported push/email servers */}
       <div className="space-y-2">
         <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-          {t('Canaux de diffusion', 'Delivery channels')}
+          {t('Canaux de diffusion', 'Ride channels')}
         </h3>
         <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5 text-xs">
           <div className="py-4 flex items-center justify-between gap-4">

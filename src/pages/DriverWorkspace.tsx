@@ -499,10 +499,10 @@ export function DriverWorkspace({
 
       await addDoc(collection(db, 'notifications'), {
         userId: job.merchantUid,
-        title: t(`Livreur assigné · ${job.reference}`, `Driver assigned · ${job.reference}`),
+        title: t(`Chauffeur assigné · ${job.reference}`, `Driver assigned · ${job.reference}`),
         message: t(
           `${driver.fullName} a accepté votre course (arrivée estimée ${etaLabel}). Appuyez pour suivre en direct.`,
-          `${driver.fullName} accepted your delivery (est. arrival ${etaLabel}). Tap to track live.`
+          `${driver.fullName} accepted your ride (est. arrival ${etaLabel}). Tap to track live.`
         ),
         eventType: 'driver_assigned',
         deliveryId: job.id,
@@ -511,7 +511,7 @@ export function DriverWorkspace({
       });
 
       setTab('active');
-      flash(t(`Course ${job.reference} acceptée.`, `Accepted delivery ${job.reference}.`));
+      flash(t(`Course ${job.reference} acceptée.`, `Accepted ride ${job.reference}.`));
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, `deliveries/${job.id}`);
     } finally {
@@ -563,12 +563,12 @@ export function DriverWorkspace({
           `${driver.fullName} is heading to pickup. Tap to follow live.`
         ),
         package_collected: t(
-          `${driver.fullName} a récupéré la marchandise et démarre la livraison (arrivée estimée ${etaLabel}).`,
+          `${driver.fullName} a récupéré la marchandise et démarre la course (arrivée estimée ${etaLabel}).`,
           `${driver.fullName} collected the cargo and is departing (est. arrival ${etaLabel}).`
         ),
         in_transit: t(
           `${driver.fullName} est en route avec votre marchandise · Arrivée estimée ${etaLabel}. Appuyez pour suivre.`,
-          `${driver.fullName} is in transit with your shipment · Est. arrival ${etaLabel}. Tap to track.`
+          `${driver.fullName} is in transit with your ride · Est. arrival ${etaLabel}. Tap to track.`
         ),
         arrived: t(
           `${driver.fullName} est arrivé chez ${currentStop?.recipientName || 'le destinataire'} pour la remise.`,
@@ -581,7 +581,7 @@ export function DriverWorkspace({
         title: `${getStatusLabel(step.next, lang)} · ${activeDelivery.reference}`,
         message:
           statusMessages[step.next] ||
-          t('Mise à jour en direct de votre livraison. Appuyez pour suivre.', 'Live delivery update. Tap to view.'),
+          t('Mise à jour en direct de votre course. Appuyez pour suivre.', 'Live ride update. Tap to view.'),
         eventType: step.next,
         deliveryId: activeDelivery.id,
         read: false,
@@ -680,7 +680,7 @@ export function DriverWorkspace({
       await addDoc(collection(db, 'notifications'), {
         userId: activeDelivery.merchantUid,
         title: isFinalStop
-          ? t(`Livraison terminée · ${activeDelivery.reference}`, `Delivery completed · ${activeDelivery.reference}`)
+          ? t(`Course terminée · ${activeDelivery.reference}`, `Ride completed · ${activeDelivery.reference}`)
           : t(`Arrêt #${podStop.sequence} livré · ${activeDelivery.reference}`, `Stop #${podStop.sequence} delivered · ${activeDelivery.reference}`),
         message: isFinalStop
           ? t(
@@ -704,7 +704,7 @@ export function DriverWorkspace({
       setPodNotes('');
       flash(
         isFinalStop
-          ? t('Livraison terminée et preuve enregistrée !', 'Delivery completed with proof!')
+          ? t('Course terminée et preuve enregistrée !', 'Ride completed with proof!')
           : t('Arrêt validé. Passage automatique au destinataire suivant.', 'Stop delivered. Advancing to next stop.')
       );
     } catch (error) {
@@ -763,7 +763,7 @@ export function DriverWorkspace({
         lat: activeDelivery.pickupLat,
         lng: activeDelivery.pickupLng,
         kind: 'pickup',
-        label: `${t('Collecte', 'Pickup')}: ${activeDelivery.pickupAddress}`,
+        label: `${t('Départ', 'Pickup')}: ${activeDelivery.pickupAddress}`,
       },
     ];
     activeStops.forEach((s) =>
@@ -831,7 +831,7 @@ export function DriverWorkspace({
                 /
               </span>
               <span className="text-xs font-medium text-[var(--rova-muted)] whitespace-nowrap">
-                {t('Livreur', 'Driver')}
+                {t('Chauffeur', 'Driver')}
               </span>
             </div>
 
@@ -890,7 +890,7 @@ export function DriverWorkspace({
 
           {loadingDriver ? (
             <div className="py-20 text-center text-xs text-neutral-500">
-              {t('Chargement de votre espace livreur...', 'Loading your driver workspace...')}
+              {t('Chargement de votre espace chauffeur...', 'Loading your driver workspace...')}
             </div>
           ) : (
             <AnimatePresence mode="wait" initial={false}>
@@ -916,11 +916,11 @@ export function DriverWorkspace({
                           {driver?.isOnline
                             ? t(
                                 'Position GPS diffusée en direct · Les nouvelles courses apparaissent ci-dessous.',
-                                'Live GPS active · Incoming delivery requests appear below.'
+                                'Live GPS active · Incoming ride requests appear below.'
                               )
                             : t(
                                 'Passez en ligne pour recevoir des courses et partager votre trajet en temps réel.',
-                                'Go online to accept deliveries and share real-time progress.'
+                                'Go online to accept rides and share real-time progress.'
                               )}
                         </p>
                       </div>
@@ -959,7 +959,7 @@ export function DriverWorkspace({
                           {activeDelivery
                             ? `${getStatusLabel(activeDelivery.status, lang)} · ${activeDelivery.pickupAddress}`
                             : t(
-                                `${pendingJobs.length} course(s) en attente · ${driver?.completedDeliveries || 0} livraisons réalisées.`,
+                                `${pendingJobs.length} course(s) en attente · ${driver?.completedDeliveries || 0} courses réalisées.`,
                                 `${pendingJobs.length} pending request(s) · ${driver?.completedDeliveries || 0} completed trips.`
                               )}
                         </p>
@@ -1011,7 +1011,7 @@ export function DriverWorkspace({
                         </p>
                       </div>
                       <div className="rounded-2xl bg-white border border-neutral-200/80 p-4">
-                        <p className="text-xs text-neutral-500">{t('Livrées', 'Delivered')}</p>
+                        <p className="text-xs text-neutral-500">{t('Terminées', 'Delivered')}</p>
                         <p className="font-mono text-xl font-bold text-neutral-950 mt-1 tabular-nums">
                           {driver?.completedDeliveries || 0}
                         </p>
@@ -1033,7 +1033,7 @@ export function DriverWorkspace({
                         <p className="text-neutral-500">
                           {t(
                             'Votre dossier est enregistré. Une fois validé dans le Centre d’Opérations, vous pourrez accepter des courses.',
-                            'Your profile is pending review. Once approved in Operations, you can accept deliveries.'
+                            'Your profile is pending review. Once approved in Operations, you can accept rides.'
                           )}
                         </p>
                       </div>
@@ -1056,12 +1056,12 @@ export function DriverWorkspace({
                             <TrackingParcelIllustration className="w-28 h-20" />
                           </div>
                           <p className="font-display text-base font-bold text-neutral-950">
-                            {t('Aucune course en attente', 'No pending deliveries')}
+                            {t('Aucune course en attente', 'No pending rides')}
                           </p>
                           <p className="text-xs text-neutral-500 max-w-sm mx-auto leading-relaxed">
                             {t(
-                              'Dès qu’un client ou commerçant confirme une expédition dans votre zone, elle s’affiche ici en temps réel.',
-                              'As soon as a client or merchant confirms a delivery in your area, it appears here live.'
+                              'Dès qu’un client ou commerçant confirme une course dans votre zone, elle s’affiche ici en temps réel.',
+                              'As soon as a client or merchant confirms a ride in your area, it appears here live.'
                             )}
                           </p>
                         </div>
@@ -1099,7 +1099,7 @@ export function DriverWorkspace({
 
                                 <div className="text-xs text-neutral-600 space-y-1.5 border-t border-neutral-100 pt-3">
                                   <p className="truncate">
-                                    <strong className="text-neutral-950">{t('Collecte', 'Pickup')}:</strong>{' '}
+                                    <strong className="text-neutral-950">{t('Départ', 'Pickup')}:</strong>{' '}
                                     {job.pickupAddress}
                                   </p>
                                   {job.primaryDestinationLabel && (
@@ -1117,7 +1117,7 @@ export function DriverWorkspace({
                                 onClick={() => handleClaimJob(job)}
                                 className="w-full min-h-[44px] rounded-full bg-neutral-950 hover:bg-red-600 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                               >
-                                {t('Accepter la course', 'Accept delivery')}
+                                {t('Accepter la course', 'Accept ride')}
                               </button>
                             </div>
                           ))}
@@ -1160,12 +1160,12 @@ export function DriverWorkspace({
                           <Navigation className="w-5 h-5 text-neutral-700" />
                         </div>
                         <p className="font-display text-base font-bold text-neutral-950">
-                          {t('Aucune course active', 'No active delivery')}
+                          {t('Aucune course active', 'No active ride')}
                         </p>
                         <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                           {t(
-                            'Acceptez une livraison depuis l’onglet Accueil pour démarrer le guidage et les notifications en direct.',
-                            'Accept a delivery from the Home tab to start live navigation and alerts.'
+                            'Acceptez une course depuis l’onglet Accueil pour démarrer le guidage et les notifications en direct.',
+                            'Accept a ride from the Home tab to start live navigation and alerts.'
                           )}
                         </p>
                         <div className="pt-1">
@@ -1244,7 +1244,7 @@ export function DriverWorkspace({
                                     onClick={() => setPodStop(currentStop)}
                                     className="w-full min-h-[48px] rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer"
                                   >
-                                    {t('Valider la preuve de livraison', 'Capture Proof of Delivery')}
+                                    {t('Valider la preuve de course', 'Capture Proof of Ride')}
                                   </button>
                                 );
                               }
@@ -1264,7 +1264,7 @@ export function DriverWorkspace({
                                 P
                               </div>
                               <div className="min-w-0">
-                                <p className="text-[11px] text-neutral-500">{t('Collecte', 'Pickup')}</p>
+                                <p className="text-[11px] text-neutral-500">{t('Départ', 'Pickup')}</p>
                                 <p className="text-sm font-semibold text-neutral-950">
                                   {activeDelivery.pickupAddress}
                                 </p>
@@ -1367,7 +1367,7 @@ export function DriverWorkspace({
 
                     <div className="space-y-3">
                       <h2 className="font-display text-sm font-bold text-neutral-950">
-                        {t('Historique des courses terminées', 'Completed deliveries')}
+                        {t('Historique des courses terminées', 'Completed rides')}
                       </h2>
                       {completedDeliveries.length === 0 ? (
                         <div className="rounded-3xl bg-white border border-neutral-200/80 p-10 text-center space-y-3">
@@ -1379,7 +1379,7 @@ export function DriverWorkspace({
                           </p>
                           <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                             {t(
-                              'Vos revenus apparaîtront automatiquement après chaque livraison validée.',
+                              'Vos revenus apparaîtront automatiquement après chaque course validée.',
                               'Your earnings will appear here automatically after each completed run.'
                             )}
                           </p>
@@ -1421,7 +1421,7 @@ export function DriverWorkspace({
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <h1 className="font-display text-2xl font-bold tracking-tight text-neutral-950">
-                          {t('Compte livreur', 'Driver account')}
+                          {t('Compte chauffeur', 'Driver account')}
                         </h1>
                         <p className="text-xs text-neutral-500 mt-0.5">
                           {t(
@@ -1598,8 +1598,8 @@ export function DriverWorkspace({
                             </p>
                             <p className="text-xs text-neutral-500 mt-0.5">
                               {t(
-                                'Créer une livraison, réserver un véhicule ou suivre vos expéditions.',
-                                'Create shipments, book vehicles, or track active deliveries.'
+                                'Créer une course, réserver un véhicule ou suivre vos courses.',
+                                'Create rides, book vehicles, or track active rides.'
                               )}
                             </p>
                           </div>
@@ -1647,7 +1647,7 @@ export function DriverWorkspace({
       {/* Unified Floating 4-Tab Bottom Navigation Bar matching main Rovia app */}
       <div className="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[calc(100vw-1.5rem)] pointer-events-none pb-[env(safe-area-inset-bottom,0px)]">
         <nav
-          aria-label={t('Navigation livreur', 'Driver navigation')}
+          aria-label={t('Navigation chauffeur', 'Driver navigation')}
           className="pointer-events-auto relative flex items-center gap-1 p-1.5 rounded-full bg-white/95 backdrop-blur-xl border border-[var(--rova-border)] shadow-[0_10px_30px_rgba(23,23,23,0.10)]"
         >
           {driverNavItems.map((item) => {
@@ -1716,8 +1716,8 @@ export function DriverWorkspace({
         size="sm"
         title={
           podStop
-            ? `${t('Preuve de livraison', 'Proof of Delivery')} · #${podStop.sequence}`
-            : t('Preuve de livraison', 'Proof of Delivery')
+            ? `${t('Preuve de course', 'Proof of Ride')} · #${podStop.sequence}`
+            : t('Preuve de course', 'Proof of Ride')
         }
         subtitle={podStop ? `${podStop.recipientName} — ${podStop.address}` : undefined}
       >
@@ -1726,7 +1726,7 @@ export function DriverWorkspace({
             {(activeDelivery.proofRequired === 'otp' || activeDelivery.proofRequired === 'pin') && (
               <div>
                 <label className="block text-xs font-medium text-neutral-700 mb-1.5">
-                  {t('Code OTP du destinataire', 'Recipient OTP code')}
+                  {t('Code OTP du destinataire', 'Passenger OTP code')}
                 </label>
                 <input
                   type="text"
@@ -1774,7 +1774,7 @@ export function DriverWorkspace({
               disabled={busy}
               className="w-full min-h-[46px] rounded-full bg-neutral-950 hover:bg-red-600 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-40"
             >
-              {t('Confirmer la remise', 'Confirm delivery')}
+              {t('Confirmer la remise', 'Confirm ride')}
             </button>
           </form>
         )}
@@ -1798,8 +1798,8 @@ export function DriverWorkspace({
             className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
           >
             <option value="delay">{t('Retard / Trafic', 'Traffic delay')}</option>
-            <option value="failed_delivery">{t('Destinataire absent', 'Recipient unavailable')}</option>
-            <option value="damage">{t('Colis endommagé', 'Package damage')}</option>
+            <option value="failed_delivery">{t('Passager absent', 'Passenger unavailable')}</option>
+            <option value="damage">{t('Objet oublié', 'Package damage')}</option>
             <option value="driver_report">{t('Autre incident terrain', 'Other field report')}</option>
           </select>
           <textarea

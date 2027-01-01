@@ -6,6 +6,7 @@ import { GOOGLE_MAPS_LIBRARIES, useMapsRuntime } from '../context/MapsContext';
 import { markGoogleMapsAuthFailed } from '../lib/mapsConfig';
 import { useRovaApp } from '../context/RovaAppContext';
 import { GeoPlace, PaymentMethod } from '../types/rova';
+import { formatFare } from '../lib/logistics';
 import { RovaMap, MapMarkerItem } from './RovaMap';
 import { TaxiIllustration } from './TaxiIllustration';
 
@@ -39,10 +40,6 @@ function GooglePlacesBridge({ onReady }: { onReady: (lib: google.maps.PlacesLibr
   }, [places, onReady]);
   return null;
 }
-
-/** Le tarif taxi est toujours payé, donc affiché, en francs CFA. */
-const formatFare = (amount: number) =>
-  `${Math.round(amount).toString().replace(/\B(?=(\d{3})+$)/g, '\u202f')}\u00a0F`;
 
 /** Commande d'une course : adresses, puis prix fixe et maximum, puis confirmation. */
 export function RideComposerSheet() {

@@ -130,7 +130,7 @@ export function RovaAccountView({
                 `${recipients.length} enregistrée${recipients.length > 1 ? 's' : ''}`,
                 `${recipients.length} saved`
               )
-            : t('Domicile, bureau, clients', 'Home, office, recipients'),
+            : t('Maison, bureau', 'Home, office, recipients'),
         icon: MapPin,
       },
       {

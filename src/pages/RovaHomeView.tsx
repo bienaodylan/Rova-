@@ -23,6 +23,7 @@ import { RovaWordmark } from '../components/RovaSplashScreen';
 import { BottomSheet } from '../components/BottomSheet';
 import { PrimaryTab } from '../components/InterfaceExplorerBar';
 import {
+  formatFare,
   getStatusLabel,
   getVehicleLabel,
   STATUS_META,
@@ -39,7 +40,7 @@ const RIDE_OPTIONS = [
 
 export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
   const { firebaseUser, profile } = useAuth();
-  const { lang, t, formatLocalMoney, region } = useLanguage();
+  const { lang, t, region } = useLanguage();
   const {
     loadingData,
     deliveries,
@@ -50,7 +51,6 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
     unreadNotifCount,
     openComposer,
     openShipmentDetail,
-    openTrackSheet,
     openSupportSheet,
     repeatDelivery,
     markAllNotificationsRead,
@@ -98,16 +98,6 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={openTrackSheet}
-            aria-label={t('Suivre une course', 'Track a ride')}
-            className="min-h-[42px] px-3.5 rounded-full bg-[var(--rova-surface)] hover:bg-[var(--rova-border)] text-xs font-medium text-[var(--rova-ink)] inline-flex items-center gap-1.5 transition-colors active:scale-[0.97] cursor-pointer whitespace-nowrap"
-          >
-            <Search className="w-3.5 h-3.5 text-[var(--rova-muted)]" />
-            <span>{t('Suivre', 'Track')}</span>
-          </button>
-
           {firebaseUser ? (
             <>
               <button
@@ -281,7 +271,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => onNavigateTab('shipments')}
+                  onClick={() => onNavigateTab('rides')}
                   className="text-xs font-medium text-[var(--rova-muted)] hover:text-[var(--rova-ink)] inline-flex items-center gap-0.5 cursor-pointer py-1"
                 >
                   <span>{t('Tout voir', 'View all')}</span>
@@ -348,7 +338,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
 
                       <div className="flex items-center gap-3 shrink-0">
                         <span className="hidden sm:inline font-mono text-xs font-semibold text-[var(--rova-ink)] tabular-nums">
-                          {formatLocalMoney(del.quotedPrice, del.currency)}
+                          {formatFare(del.quotedPrice)}
                         </span>
                         <span className="px-4 py-2 rounded-full bg-[var(--rova-ink)] text-white text-xs font-semibold whitespace-nowrap">
                           {t('Suivre', 'Track')}
@@ -375,7 +365,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => onNavigateTab('shipments')}
+                  onClick={() => onNavigateTab('rides')}
                   className="text-xs font-medium text-[var(--rova-muted)] hover:text-[var(--rova-ink)] inline-flex items-center gap-0.5 cursor-pointer py-1"
                 >
                   <span>{t('Gérer', 'Manage')}</span>
@@ -400,7 +390,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
                       </div>
                     </div>
                     <span className="font-mono text-xs font-semibold text-[var(--rova-ink)] tabular-nums shrink-0">
-                      {formatLocalMoney(res.quotedPrice, res.currency)}
+                      {formatFare(res.quotedPrice)}
                     </span>
                   </div>
                 ))}
@@ -417,7 +407,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
                 </h2>
                 <button
                   type="button"
-                  onClick={() => onNavigateTab('activity')}
+                  onClick={() => onNavigateTab('rides')}
                   className="text-xs font-medium text-[var(--rova-muted)] hover:text-[var(--rova-ink)] inline-flex items-center gap-0.5 cursor-pointer py-1"
                 >
                   <span>{t('Historique', 'History')}</span>
@@ -449,7 +439,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
                         <p className="text-xs text-[var(--rova-muted)] truncate mt-0.5">
                           {getVehicleLabel(del.vehicleCategory, lang)} ·{' '}
                           <span className="font-mono tabular-nums">
-                            {formatLocalMoney(del.quotedPrice, del.currency)}
+                            {formatFare(del.quotedPrice)}
                           </span>
                         </p>
                       </div>
@@ -478,13 +468,8 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
         <h2 className="text-xs font-medium text-[var(--rova-muted)]">
           {t('Accès direct', 'Quick access')}
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {[
-            {
-              label: t('Suivre un code', 'Track code'),
-              icon: Search,
-              onClick: () => openTrackSheet(),
-            },
             {
               label: t('Adresses', 'Addresses'),
               icon: Bookmark,

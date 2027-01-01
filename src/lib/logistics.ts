@@ -1,6 +1,11 @@
 import { DeliveryStatus, DriverDispatchRecord, PaymentMethod, PricingRuleRecord, VehicleCategory } from '../types/rova';
 import type { AppLanguage } from '../context/LanguageContext';
 
+/** Le tarif taxi est toujours payé, donc affiché, en francs CFA. */
+export function formatFare(amount: number): string {
+  return `${Math.round(amount).toString().replace(/\B(?=(\d{3})+$)/g, '\u202f')}\u00a0F`;
+}
+
 export const VEHICLE_CATALOG: Array<{
   id: VehicleCategory;
   label: string;
@@ -107,11 +112,8 @@ export const PAYMENT_METHODS_EN: Array<{
   label: string;
   subtitle: string;
 }> = [
-  { id: 'mobile_money', label: 'Mobile Money', subtitle: 'MTN MoMo · Telecel Cash · AirtelTigo' },
-  { id: 'cash', label: 'Cash', subtitle: 'Pay the driver' },
-  { id: 'card', label: 'Bank Card', subtitle: 'Visa · Mastercard · Paystack · Stripe' },
-  { id: 'invoice', label: 'Corporate Invoice', subtitle: 'Monthly B2B Billing (Net 15 / Net 30)' },
-  { id: 'wallet', label: 'Business Wallet', subtitle: 'Prepaid ROVA Merchant Balance' },
+  { id: 'mobile_money', label: 'Wave', subtitle: 'À l’arrivée, au chauffeur' },
+  { id: 'cash', label: 'Espèces', subtitle: 'À l’arrivée, au chauffeur' },
 ];
 
 export function getPaymentMethodLabelEn(method: PaymentMethod): string {

@@ -194,8 +194,8 @@ export function SecuritySection() {
             </p>
             <p className="text-xs text-neutral-500 leading-relaxed max-w-2xl">
               {t(
-                'Les liens de suivi destinataires sont strictement isolés : ils n’exposent ni vos autres commandes, ni votre carnet d’adresses, ni vos informations de facturation. Les codes OTP de remise et coordonnées GPS sont protégés par les règles d’accès serveur Rovia.',
-                'Recipient tracking links are strictly isolated: they never expose your other orders, saved addresses, or billing records. Delivery OTP codes and GPS coordinates are enforced by Rovia server access rules.'
+                'Un lien de suivi partagé montre uniquement la course concernée, jamais vos autres trajets ni vos adresses.',
+                'A shared tracking link shows only that ride, never your other trips or addresses.'
               )}
             </p>
           </div>
@@ -209,7 +209,7 @@ export function SecuritySection() {
               <p className="text-xs text-neutral-500">
                 {t(
                   'Clôture de votre accès et traitement de l’effacement de vos données personnelles conformément aux obligations légales de traçabilité.',
-                  'Closes your access and initiates personal data erasure in compliance with delivery audit obligations.'
+                  'Closes your access and initiates personal data erasure in compliance with ride audit obligations.'
                 )}
               </p>
             </div>
@@ -299,32 +299,26 @@ export function SupportSection() {
 
   const faqs = [
     {
-      q: t('Comment suivre une livraison en temps réel ?', 'How do I track a delivery live?'),
+      q: t('Comment le prix est-il calculé ?', 'How is the fare calculated?'),
       a: t(
-        'Ouvrez l’onglet Expéditions puis basculez sur « Carte » ou touchez une course pour voir son trajet, son statut et la position du livreur.',
-        'Open the Shipments tab and switch to Map view or tap any order to inspect its live route, status, and courier position.'
+        '650 F au départ, puis 140 F par kilomètre. Le prix est annoncé avant de monter.',
+        '650 F to start, then 140 F per kilometre. The fare is shown before you ride.'
       ),
     },
     {
-      q: t('Comment fonctionne le code OTP de remise ?', 'How does OTP proof of delivery work?'),
+      q: t('Le prix peut-il monter ?', 'Can the fare go up?'),
       a: t(
-        'Chaque arrêt génère un code unique communiqué au destinataire. Le livreur saisit ce code lors de la remise pour horodater et sécuriser la preuve de livraison.',
-        'Every stop generates a unique handover code shared with the recipient. The driver enters it on arrival to verify and timestamp delivery.'
+        'Seulement en cas de gros embouteillage, et jamais au-dessus du maximum affiché. La pluie ou l’heure de pointe ne changent rien. Un péage s’ajoute s’il y en a un.',
+        'Only in heavy traffic, and never above the maximum shown. Rain or rush hour change nothing. Any toll is extra.'
       ),
     },
     {
-      q: t('Puis-je planifier une tournée avec plusieurs arrêts ?', 'Can I schedule a multi-stop route?'),
-      a: t(
-        'Oui. Choisissez « Tournée multi-arrêts » depuis l’accueil, ajoutez vos destinataires manuellement ou par fichier CSV, puis cliquez sur « Optimiser » pour ordonner le parcours.',
-        'Yes. Pick Multi-stop delivery from Home, add stops manually or via CSV import, and tap Optimize to sequence the route.'
-      ),
+      q: t('Comment suivre mon chauffeur ?', 'How do I follow my driver?'),
+      a: t('Ouvrez Courses, puis touchez votre course en cours.', 'Open Rides, then tap your active ride.'),
     },
     {
-      q: t('Pourquoi la devise d’affichage peut-elle différer du reçu ?', 'Why can display currency differ from the billed receipt?'),
-      a: t(
-        'La devise d’affichage dans Préférences facilite la lecture locale. Chaque commande reste toutefois enregistrée dans sa devise d’origine pour garantir la précision comptable.',
-        'Display currency in Preferences helps you estimate prices locally, while every billed order retains its exact original settlement currency.'
-      ),
+      q: t('Comment payer ?', 'How do I pay?'),
+      a: t('À l’arrivée, par Wave ou en espèces, directement au chauffeur.', 'On arrival, with Wave or cash, directly to the driver.'),
     },
   ];
 
@@ -372,10 +366,10 @@ export function SupportSection() {
             <HelpCircle className="w-4 h-4 text-red-600 shrink-0" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-neutral-950">
-                {t('Signaler un problème ou un incident', 'Report a delivery issue or incident')}
+                {t('Signaler un problème ou un incident', 'Report a ride issue or incident')}
               </p>
               <p className="text-xs text-neutral-500 mt-0.5">
-                {t('Retard, colis endommagé, litige ou demande de remboursement.', 'Delay, damaged parcel, dispute, or refund request.')}
+                {t('Retard, objet oublié, litige ou demande de remboursement.', 'Delay, damaged ride, dispute, or refund request.')}
               </p>
             </div>
           </div>
@@ -450,17 +444,17 @@ export function LegalSection({
           {
             id: 'terms' as const,
             title: t('Conditions générales d’utilisation', 'Terms of Service'),
-            subtitle: t('Règles d’expédition, tarifs, responsabilités et annulations.', 'Shipping terms, pricing, liabilities, and cancellations.'),
+            subtitle: t('Prix, responsabilités et annulations.', 'Fares, liabilities and cancellations.'),
           },
           {
             id: 'privacy' as const,
             title: t('Politique de confidentialité', 'Privacy Policy'),
-            subtitle: t('Collecte des adresses, géolocalisation et conservation des preuves.', 'Address data, geolocation handling, and proof retention.'),
+            subtitle: t('Adresses et position GPS.', 'Addresses and GPS position.'),
           },
           {
             id: 'about' as const,
             title: t('À propos de Rovia', 'About Rovia'),
-            subtitle: t(`Plateforme logistique urbaine · Région active : ${region.countryName}`, `Urban logistics platform · Active region: ${region.countryName}`),
+            subtitle: t(`Taxi à prix fixe · ${region.countryName}`, `Fixed-fare taxi · ${region.countryName}`),
           },
         ].map((docItem) => (
           <button
@@ -487,14 +481,14 @@ export function LegalSection({
           {[
             {
               id: 'driver' as const,
-              title: t('Application Livreur', 'Driver App'),
-              subtitle: t('Radar GPS, courses assignées et preuves de livraison.', 'GPS radar, assigned runs, and delivery proofs.'),
+              title: t('Application Chauffeur', 'Driver App'),
+              subtitle: t('Passer en ligne et recevoir des courses.', 'Go online and receive rides.'),
               icon: Smartphone,
             },
             {
               id: 'operations' as const,
               title: t('Centre d’Opérations', 'Operations Center'),
-              subtitle: t('Dispatch temps réel, validation des livreurs et grille tarifaire.', 'Live dispatch, driver verification, and pricing rules.'),
+              subtitle: t('Dispatch temps réel, validation des chauffeurs et grille tarifaire.', 'Live dispatch, driver verification, and pricing rules.'),
               icon: Shield,
             },
           ].map((ws) => {
@@ -538,20 +532,20 @@ export function LegalSection({
             <>
               <p>
                 {t(
-                  'Rovia met en relation les expéditeurs, commerçants et livreurs partenaires pour l’acheminement de colis et la réservation de véhicules dédiés.',
-                  'Rovia connects senders, merchants, and partner drivers for parcel delivery and dedicated vehicle bookings.'
+                  'Rovia met en relation des clients et des chauffeurs partenaires pour des trajets en voiture.',
+                  'Rovia connects riders and partner drivers for car trips.'
                 )}
               </p>
               <p>
                 {t(
-                  'Les tarifs affichés avant confirmation tiennent compte de la distance routière estimée, du type de véhicule, du nombre d’arrêts et des options choisies. Une expédition peut être annulée sans frais tant qu’elle est au statut « En attente » ou « Planifiée ».',
-                  'Quotes displayed prior to confirmation reflect estimated road distance, vehicle class, stop count, and selected options. Deliveries may be cancelled while Pending or Scheduled.'
+                  'Le prix annoncé dépend de la distance estimée. Le maximum est affiché avant la commande. Les péages sont en plus.',
+                  'The fare shown depends on the estimated distance. The maximum is displayed before you order. Tolls are extra.'
                 )}
               </p>
               <p>
                 {t(
-                  'L’expéditeur garantit l’exactitude des coordonnées de collecte et de destination ainsi que la conformité légale des marchandises confiées.',
-                  'Senders confirm the accuracy of pickup and delivery coordinates and the lawful nature of shipped items.'
+                  'Le client indique un départ et une destination exacts.',
+                  'Riders provide an accurate pickup and destination.'
                 )}
               </p>
             </>
@@ -561,8 +555,8 @@ export function LegalSection({
             <>
               <p>
                 {t(
-                  'Rovia collecte uniquement les données nécessaires à l’exécution des livraisons : identité, coordonnées de contact, adresses de collecte/livraison, positions GPS lors des courses actives et preuves de remise.',
-                  'Rovia collects only the information needed to fulfill deliveries: account identity, contact details, pickup/drop-off addresses, active trip GPS positions, and handover proofs.'
+                  'Rovia utilise les données nécessaires aux courses : identité, contact, adresses de départ et d’arrivée, et position GPS pendant la course.',
+                  'Rovia uses the data needed for rides: identity, contact details, pickup and destination, and GPS position during the ride.'
                 )}
               </p>
               <p>
@@ -576,11 +570,11 @@ export function LegalSection({
 
           {activeDoc === 'about' && (
             <>
-              <p className="font-display text-sm font-bold text-neutral-950">Rovia Logistics Platform</p>
+              <p className="font-display text-sm font-bold text-neutral-950">Rovia</p>
               <p>
                 {t(
-                  'Infrastructure de livraison urbaine et de gestion de tournées conçue pour les clients, commerçants et livreurs.',
-                  'Urban delivery and multi-stop dispatch infrastructure designed for customers, merchants, and drivers.'
+                  'Le taxi à prix fixe à Abidjan.',
+                  'Fixed-fare taxis in Abidjan.'
                 )}
               </p>
               <p className="font-mono text-[11px] text-neutral-500">

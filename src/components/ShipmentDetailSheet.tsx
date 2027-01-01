@@ -135,20 +135,20 @@ export function ShipmentDetailContent({
         lat: delivery.driverLat,
         lng: delivery.driverLng,
         kind: 'driver',
-        label: delivery.driverName || t('Livreur Rovia', 'Rovia Driver'),
+        label: delivery.driverName || t('Chauffeur Rovia', 'Rovia Driver'),
       });
     }
     return list;
   }, [delivery, stops, t]);
 
   const timelineSteps: Array<{ key: DeliveryStatus; label: string }> = [
-    { key: 'pending', label: t('Livraison confirmée', 'Delivery confirmed') },
-    { key: 'driver_assigned', label: t('Livreur assigné', 'Driver assigned') },
-    { key: 'driver_approaching_pickup', label: t('En route vers la collecte', 'Heading to pickup') },
-    { key: 'package_collected', label: t('Colis récupéré', 'Cargo collected') },
-    { key: 'in_transit', label: t('Livraison en cours', 'In transit') },
+    { key: 'pending', label: t('Course confirmée', 'Ride confirmed') },
+    { key: 'driver_assigned', label: t('Chauffeur assigné', 'Driver assigned') },
+    { key: 'driver_approaching_pickup', label: t('Chauffeur en route', 'Heading to pickup') },
+    { key: 'package_collected', label: t('Client à bord', 'On board') },
+    { key: 'in_transit', label: t('Course en cours', 'In transit') },
     { key: 'arrived', label: t('Arrivé à destination', 'Arrived at destination') },
-    { key: 'delivered', label: t('Livrée', 'Delivered') },
+    { key: 'delivered', label: t('Terminée', 'Delivered') },
   ];
 
   const currentRank = DELIVERY_STATUS_ORDER.indexOf(delivery.status);
@@ -220,7 +220,7 @@ export function ShipmentDetailContent({
           </div>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
-              {delivery.driverName || t('Affectation livreur en cours', 'Awaiting courier assignment')}
+              {delivery.driverName || t('Recherche d’un chauffeur', 'Awaiting driver assignment')}
             </p>
             <p className="text-xs text-[var(--rova-muted)] truncate">
               {delivery.quantity}× {delivery.packageType} ({delivery.weightKg} kg)
@@ -281,14 +281,14 @@ export function ShipmentDetailContent({
       {/* Route & Recipients Ledger */}
       <div className="space-y-2.5 pt-2 border-t border-[var(--rova-border)]">
         <h3 className="text-xs font-medium text-[var(--rova-muted)]">
-          {t('Itinéraire & destinataires', 'Route & recipients')}
+          {t('Trajet', 'Trip')}
         </h3>
 
         <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-4 divide-y divide-[var(--rova-border)]">
           <div className="py-3.5 flex items-start gap-3">
             <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-[var(--rova-ink)] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-[11px] text-[var(--rova-muted)]">{t('Collecte', 'Pickup')}</p>
+              <p className="text-[11px] text-[var(--rova-muted)]">{t('Départ', 'Pickup')}</p>
               <p className="text-sm font-medium text-[var(--rova-ink)]">{delivery.pickupAddress}</p>
               {delivery.pickupInstructions && (
                 <p className="text-xs text-[var(--rova-muted)] mt-0.5">{delivery.pickupInstructions}</p>
@@ -299,7 +299,7 @@ export function ShipmentDetailContent({
           {loadingStops ? (
             <div className="py-5 flex items-center justify-center gap-2 text-xs text-[var(--rova-muted)]">
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>{t('Chargement des arrêts...', 'Loading stops...')}</span>
+              <span>{t('Chargement du trajet...', 'Loading stops...')}</span>
             </div>
           ) : (
             stops.map((stop) => (
@@ -349,7 +349,7 @@ export function ShipmentDetailContent({
                     className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[var(--rova-surface)] hover:bg-[var(--rova-border)] text-xs font-medium text-[var(--rova-ink)] transition-colors cursor-pointer"
                   >
                     <Eye className="w-3 h-3" />
-                    <span>{t('Vue destinataire', 'Recipient view')}</span>
+                    <span>{t('Partager la course', 'Share ride')}</span>
                   </button>
                 </div>
               </div>
@@ -362,8 +362,8 @@ export function ShipmentDetailContent({
       {isPostPickup && (
         <div className="rounded-2xl border border-[var(--rova-border)] bg-[var(--rova-surface)]/70 px-4 py-3 text-xs text-[var(--rova-muted)] leading-relaxed">
           {t(
-            'Le colis est déjà pris en charge par le livreur. Contactez le support pour initier un retour expéditeur sécurisé.',
-            'Parcel is in courier custody. Contact support to initiate a secure return to sender.'
+            'La course a commencé. Pour un problème, contactez l’assistance.',
+            'Parcel is in driver custody. Contact support to initiate a secure return to sender.'
           )}
         </div>
       )}
@@ -390,7 +390,7 @@ export function ShipmentDetailContent({
             className="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full border border-red-200 text-[var(--rova-accent-text)] hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
           >
             <XCircle className="w-3.5 h-3.5" />
-            <span>{t('Annuler la livraison', 'Cancel delivery')}</span>
+            <span>{t('Annuler la course', 'Cancel ride')}</span>
           </button>
         )}
       </div>
@@ -411,7 +411,7 @@ export function ShipmentDetailSheet({
       open={Boolean(selectedDelivery)}
       onClose={closeShipmentDetail}
       size="lg"
-      title={selectedDelivery?.reference || t('Détails de l’expédition', 'Shipment details')}
+      title={selectedDelivery?.reference || t('Détails de la course', 'Goment details')}
       subtitle={
         selectedDelivery
           ? `${selectedDelivery.pickupAddress} → ${selectedDelivery.primaryDestinationLabel || ''}`
@@ -429,7 +429,7 @@ export function ShipmentDetailSheet({
       ) : (
         <div className="py-12 text-center text-sm text-[var(--rova-muted)]">
           <MapPin className="w-5 h-5 mx-auto mb-2 text-[var(--rova-muted)]" />
-          {t('Sélectionnez une expédition.', 'Select a shipment.')}
+          {t('Sélectionnez une course.', 'Select a ride.')}
         </div>
       )}
     </BottomSheet>

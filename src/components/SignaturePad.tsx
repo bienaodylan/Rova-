@@ -68,7 +68,7 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-neutral-600">
-          {t('Signature du destinataire', 'Recipient signature')}
+          {t('Signature du destinataire', 'Passenger signature')}
         </span>
         <button
           type="button"

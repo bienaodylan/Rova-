@@ -122,7 +122,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
     await saveBusinessProfile({
       displayName: combined,
       phone: phone.trim(),
-      name: roleKind === 'merchant' ? businessName.trim() || combined : business?.name || combined,
+      name: business?.name || combined,
       city: city.trim() || region.city,
       country: country.trim() || region.countryName,
       defaultPickupAddress: primaryAddress.trim(),
@@ -149,10 +149,10 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
         serviceArea: driverArea.trim().slice(0, 120),
         updatedAt: serverTimestamp(),
       });
-      showToast(t('Dossier livreur mis à jour.', 'Driver profile updated.'), 'success');
+      showToast(t('Dossier chauffeur mis à jour.', 'Driver profile updated.'), 'success');
     } catch {
       showToast(
-        t('Impossible de modifier le dossier livreur pour ce statut.', 'Could not update driver profile.'),
+        t('Impossible de modifier le dossier chauffeur pour ce statut.', 'Could not update driver profile.'),
         'error'
       );
     } finally {
@@ -197,8 +197,8 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
           </h2>
           <p className="text-xs text-neutral-500 mt-1">
             {t(
-              'Identité, coordonnées de contact et adresse principale utilisées pour vos expéditions.',
-              'Identity, contact details, and primary address used across your deliveries.'
+              'Identité, coordonnées de contact et adresse principale utilisées pour vos courses.',
+              'Identity, contact details, and primary address used across your rides.'
             )}
           </p>
         </div>
@@ -327,7 +327,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
 
           <div className="sm:col-span-2">
             <label className="block text-[11px] font-mono uppercase tracking-wider text-[var(--rova-muted)] mb-1.5">
-              {t('Adresse principale / collecte par défaut', 'Primary / default pickup address')}
+              {t('Adresse principale', 'Primary / default pickup address')}
             </label>
             <LocationSearchField
               value={primaryAddress}
@@ -345,42 +345,6 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
             />
           </div>
 
-          {/* Role Adaptation: Merchant Business Name */}
-          {roleKind === 'merchant' && (
-            <div className="sm:col-span-2 pt-4 border-t border-neutral-200/70 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-semibold text-neutral-950">
-                    {t('Espace commerçant', 'Merchant profile')}
-                  </h3>
-                  <p className="text-xs text-neutral-500">
-                    {t('Affiché sur vos bordereaux d’expédition et liens clients.', 'Shown on dispatch records and recipient tracking links.')}
-                  </p>
-                </div>
-                {business?.verificationStatus && (
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-600">
-                    {business.verificationStatus === 'verified'
-                      ? t('Vérifié', 'Verified')
-                      : business.verificationStatus === 'pending'
-                      ? t('En vérification', 'Pending review')
-                      : business.verificationStatus}
-                  </span>
-                )}
-              </div>
-              <div>
-                <label className="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 mb-1.5">
-                  {t('Nom commercial / Entreprise', 'Business name')}
-                </label>
-                <input
-                  type="text"
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder={t('Nom de votre boutique ou société', 'Store or company name')}
-                  className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
-                />
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="pt-2 flex items-center justify-end">
@@ -401,7 +365,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-display text-base font-bold text-neutral-950">
-                {t('Profil livreur', 'Driver profile')}
+                {t('Profil chauffeur', 'Driver profile')}
               </h3>
               <p className="text-xs text-neutral-500 mt-0.5">
                 {t(
@@ -416,7 +380,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-neutral-300 hover:border-neutral-950 text-xs font-medium text-neutral-900 transition-colors cursor-pointer"
             >
               <Smartphone className="w-3.5 h-3.5" />
-              <span>{t('Ouvrir l’Application Livreur', 'Open Driver App')}</span>
+              <span>{t('Ouvrir l’Application Chauffeur', 'Open Driver App')}</span>
             </button>
           </div>
 
@@ -505,7 +469,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-semibold hover:bg-[var(--rova-ink-hover)] disabled:opacity-40 transition-colors cursor-pointer"
                   >
                     {savingDriver && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>{t('Mettre à jour le dossier livreur', 'Update driver dossier')}</span>
+                    <span>{t('Mettre à jour le dossier chauffeur', 'Update driver dossier')}</span>
                   </button>
                 </div>
               ) : (
@@ -521,8 +485,8 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
             <div className="px-4 py-4 rounded-2xl border border-neutral-200/80 bg-white flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-neutral-600">
                 {t(
-                  'Complétez votre inscription véhicule dans l’Application Livreur pour recevoir des courses.',
-                  'Complete your vehicle onboarding in the Driver App to start receiving deliveries.'
+                  'Complétez votre inscription véhicule dans l’Application Chauffeur pour recevoir des courses.',
+                  'Complete your vehicle onboarding in the Driver App to start receiving rides.'
                 )}
               </p>
               <button

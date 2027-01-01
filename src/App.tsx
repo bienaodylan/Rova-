@@ -11,17 +11,15 @@ import { RoleOnboarding } from './components/RoleOnboardingModal';
 import { FloatingBottomNav } from './components/InterfaceExplorerBar';
 import type { PrimaryTab } from './components/InterfaceExplorerBar';
 import { RideComposerSheet } from './components/RideComposerSheet';
-import { ReservationSheet } from './components/ReservationSheet';
 import { LiveTrackingWindow } from './components/LiveTrackingWindow';
 import { LiveNotificationBanner } from './components/LiveNotificationBanner';
 import { RovaSplashScreen } from './components/RovaSplashScreen';
-import { SupportSheet, TrackLookupSheet } from './components/UtilitySheets';
+import { SupportSheet } from './components/UtilitySheets';
 import { AuthSheet } from './components/AuthSheet';
 import { ToastBanner } from './components/ToastBanner';
 
 const RovaHomeView = lazy(() => import('./pages/RovaHomeView').then((m) => ({ default: m.RovaHomeView })));
-const RovaShipmentsView = lazy(() => import('./pages/RovaShipmentsView').then((m) => ({ default: m.RovaShipmentsView })));
-const RovaActivityView = lazy(() => import('./pages/RovaActivityView').then((m) => ({ default: m.RovaActivityView })));
+const RidesView = lazy(() => import('./pages/RidesView').then((m) => ({ default: m.RidesView })));
 const RovaAccountView = lazy(() => import('./pages/RovaAccountView').then((m) => ({ default: m.RovaAccountView })));
 
 const DriverWorkspace = lazy(() =>
@@ -51,8 +49,10 @@ function readUrlState(): {
     }
     const tabParam = params.get('tab');
     const tab: PrimaryTab =
-      tabParam === 'shipments' || tabParam === 'activity' || tabParam === 'account'
-        ? tabParam
+      tabParam === 'account'
+        ? 'account'
+        : tabParam === 'rides' || tabParam === 'shipments' || tabParam === 'activity'
+        ? 'rides'
         : 'home';
     return { tab, workspace: 'none', trackToken: '' };
   } catch {
@@ -276,10 +276,7 @@ function RovaApplicationShell({
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             >
               {activeTab === 'home' && <RovaHomeView onNavigateTab={navigateTab} />}
-              {activeTab === 'shipments' && (
-                <RovaShipmentsView onOpenPublicTracking={openTrackingTokenOverlay} />
-              )}
-              {activeTab === 'activity' && <RovaActivityView />}
+              {activeTab === 'rides' && <RidesView />}
               {activeTab === 'account' && (
                 <RovaAccountView
                   onOpenWorkspace={openWorkspace}
@@ -301,7 +298,6 @@ function RovaApplicationShell({
 
       {/* Contextual Bottom Sheets & Unified Fixed Live Tracking Window */}
       <RideComposerSheet />
-      <ReservationSheet />
       <LiveTrackingWindow
         delivery={selectedDelivery}
         trackingToken={trackingToken}
@@ -309,7 +305,6 @@ function RovaApplicationShell({
         onLookupToken={openTrackingTokenOverlay}
         onSwitchToToken={openTrackingTokenOverlay}
       />
-      <TrackLookupSheet onOpenTracking={openTrackingTokenOverlay} />
       <SupportSheet />
       <AuthSheet open={authSheetOpen} onClose={closeAuthSheet} />
 

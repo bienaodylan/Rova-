@@ -154,8 +154,8 @@ export function AddressesSection() {
           </h2>
           <p className="text-xs text-neutral-500 mt-1">
             {t(
-              'Gérez votre adresse par défaut et vos lieux de collecte ou livraison fréquents.',
-              'Manage your default address and saved pickup or delivery locations.'
+              'Gérez votre adresse par défaut et vos lieux fréquents.',
+              'Manage your default address and saved pickup or ride locations.'
             )}
           </p>
         </div>
@@ -198,7 +198,7 @@ export function AddressesSection() {
               }
               className="px-3.5 py-1.5 rounded-full border border-neutral-300 hover:border-neutral-950 text-xs font-medium text-neutral-900 transition-colors cursor-pointer"
             >
-              {t('Expédier d’ici', 'Ship from here')}
+              {t('Partir d’ici', 'Start here')}
             </button>
           </div>
         </div>
@@ -225,8 +225,8 @@ export function AddressesSection() {
           </p>
           <p className="text-xs text-neutral-500 max-w-sm mx-auto leading-relaxed">
             {t(
-              'Ajoutez votre domicile, votre bureau ou vos destinataires habituels pour pré-remplir vos livraisons en un geste.',
-              'Save your home, office, or frequent recipients to pre-fill deliveries in one tap.'
+              'Ajoutez votre domicile, votre bureau ou vos lieux habituels pour commander en un geste.',
+              'Save your home, office, or frequent recipients to pre-fill rides in one tap.'
             )}
           </p>
           <button
@@ -280,7 +280,7 @@ export function AddressesSection() {
                     onClick={() => openComposer('single', rec)}
                     className="px-3 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-medium hover:bg-[var(--rova-ink-hover)] transition-colors cursor-pointer"
                   >
-                    {t('Expédier', 'Ship')}
+                    {t('Y aller', 'Go')}
                   </button>
                   {!isDefault && (
                     <button
@@ -395,7 +395,7 @@ export function AddressesSection() {
               required
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              placeholder={t('Intitulé (ex. Maison, Boutique, Entrepôt)', 'Label (e.g. Home, Store, Warehouse)')}
+              placeholder={t('Intitulé (ex. Maison, Bureau)', 'Label (e.g. Home, Store, Warehouse)')}
               className="w-full rounded-2xl border border-[var(--rova-border)] px-3.5 py-2.5 text-sm text-[var(--rova-ink)] focus:outline-none focus:border-[var(--rova-ink)]"
             />
             <input
@@ -452,8 +452,8 @@ export function AddressesSection() {
       >
         <p className="text-sm text-neutral-600 leading-relaxed">
           {t(
-            `L’adresse « ${confirmDeleteTarget?.name || ''} » (${confirmDeleteTarget?.address || ''}) sera retirée de votre carnet d’adresses. Vos livraisons existantes ne seront pas affectées.`,
-            `“${confirmDeleteTarget?.name || ''}” (${confirmDeleteTarget?.address || ''}) will be removed from your saved addresses. Existing deliveries will not be affected.`
+            `L’adresse « ${confirmDeleteTarget?.name || ''} » (${confirmDeleteTarget?.address || ''}) sera retirée de votre liste d’adresses. Vos courses existantes ne seront pas affectées.`,
+            `“${confirmDeleteTarget?.name || ''}” (${confirmDeleteTarget?.address || ''}) will be removed from your saved addresses. Existing rides will not be affected.`
           )}
         </p>
       </BottomSheet>

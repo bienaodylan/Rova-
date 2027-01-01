@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Building2, Shield, Truck, Users } from 'lucide-react';
+import { CarFront, KeyRound, Shield, User } from 'lucide-react';
 import { UserRole } from '../types/rova';
 import { LanguageSelector, useLanguage } from '../context/LanguageContext';
 
@@ -32,38 +32,38 @@ export function RoleOnboarding({
   }> = [
     {
       id: 'business_owner',
-      title: t('Marchand / Entreprise', 'Merchant / Business'),
+      title: t('Client', 'Rider'),
       desc: t(
-        'Créez des livraisons instantanées, des tournées multi-arrêts, réservez des véhicules et gérez votre équipe.',
-        'Create instant deliveries, multi-stop routes, scheduled vehicle reservations, and manage teams.'
+        'Commandez une course, réservez à l’avance et suivez votre chauffeur.',
+        'Order a ride, book ahead and follow your driver.'
       ),
-      icon: Building2,
+      icon: User,
     },
     {
       id: 'independent_driver',
-      title: t('Livreur indépendant', 'Delivery Driver'),
+      title: t('Chauffeur', 'Driver'),
       desc: t(
-        'Complétez votre dossier chauffeur, passez en ligne avec GPS en direct, acceptez des courses et soumettez la preuve de livraison.',
-        'Complete driver onboarding, go online with live GPS, accept dispatches, and submit proof of delivery.'
+        'Inscrivez votre voiture, passez en ligne et recevez des courses.',
+        'Register your car, go online and receive rides.'
       ),
-      icon: Truck,
+      icon: CarFront,
     },
     {
       id: 'fleet_partner',
-      title: t('Partenaire de flotte', 'Fleet Partner'),
+      title: t('Propriétaire de voitures', 'Car owner'),
       desc: t(
-        'Exploitez vos véhicules partenaires, gérez vos contrats commerciaux et coordonnez vos tournées.',
-        'Operate partner vehicles, manage commercial contracts, and coordinate fleet dispatches.'
+        'Confiez vos voitures à des chauffeurs et suivez leur activité.',
+        'Hand your cars to drivers and follow their activity.'
       ),
-      icon: Users,
+      icon: KeyRound,
     },
     ...(canSelectAdmin
       ? [
           {
             id: 'super_admin' as UserRole,
-            title: t('Centre d’Opérations ROVA (Admin)', 'ROVA Operations Center (Admin)'),
+            title: t('Centre d’Opérations Rovia (Admin)', 'Rovia Operations Center (Admin)'),
             desc: t(
-              'Carte opérationnelle en direct, validation des livreurs, flotte & équipements, règles tarifaires et analyses.',
+              'Carte opérationnelle en direct, validation des chauffeurs, flotte & équipements, règles tarifaires et analyses.',
               'Centralized live operations map, driver approvals, fleet & brand inventory, pricing rules, and analytics.'
             ),
             icon: Shield,
@@ -107,12 +107,12 @@ export function RoleOnboarding({
 
         <div className="space-y-2">
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-            {t('Configurez votre espace ROVA', 'Configure your ROVA workspace')}
+            {t('Bienvenue sur Rovia', 'Welcome to Rovia')}
           </h1>
           <p className="text-sm text-neutral-600">
             {t(
-              'Sélectionnez votre rôle principal dans le réseau logistique ROVA pour démarrer de zéro.',
-              'Select your primary role in the ROVA logistics network to enter the right workspace.'
+              'Comment allez-vous utiliser Rovia ?',
+              'How will you use Rovia?'
             )}
           </p>
         </div>
@@ -180,7 +180,7 @@ export function RoleOnboarding({
           >
             {saving
               ? t('Création de votre espace...', 'Creating workspace...')
-              : t('Continuer sur ROVA', 'Continue to ROVA')}
+              : t('Continuer sur Rovia', 'Continue to Rovia')}
           </button>
         </form>
       </div>
