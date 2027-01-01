@@ -542,7 +542,7 @@ export function RideComposerSheet() {
         <button type="button" onClick={closeComposer} aria-label={t('Fermer', 'Close')} className="absolute top-3 left-3 z-[1000] w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
           <X className="w-5 h-5" />
         </button>
-        <button type="button" onClick={locate} aria-label={t('Utiliser ma position', 'Use my location')} className="absolute bottom-10 left-3 z-[1000] w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
+        <button type="button" onClick={locate} aria-label={t('Utiliser ma position', 'Use my location')} className="absolute bottom-14 left-3 z-[1000] w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
           {locating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Crosshair className="w-5 h-5" />}
         </button>
       </div>
