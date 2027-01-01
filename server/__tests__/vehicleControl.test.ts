@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nextPhotosDue, requiredPhotos, tooManyComplaints } from '../engines/vehicleControl.ts';
-import { rankSuggestions, Visit } from '../../src/lib/suggestions.ts';
+import { tidyName } from '../../src/lib/placeNames.ts';
+import { matchKnown, rankSuggestions, Visit } from '../../src/lib/suggestions.ts';
 
 const answers = (text: string) => [...text].map((c, i) => ({ clean: c === 'o', at: 1000 - i }));
 
@@ -55,4 +56,15 @@ test('suggestions : les destinations très demandées remontent, sans doublon', 
   const list = rankSuggestions({ from: { lat: 5.34, lng: -4.0 }, popular, now: at('2027-01-04T10:00:00Z'), limit: 20 });
   assert.equal(list[0].title, 'Marché Gouro');
   assert.equal(list.filter((s) => /cap sud/i.test(s.title)).length, 1);
+});
+
+test('lieux : noms lisibles et recherche sans accents', () => {
+  assert.equal(tidyName('PHARMACIE CENTRALE ANGRE'), 'Pharmacie Centrale Angre');
+  assert.equal(tidyName("MARCHE DE L'AVENIR"), "Marche de L'Avenir");
+  assert.equal(tidyName('CHU DE TREICHVILLE'), 'CHU de Treichville');
+  assert.equal(tidyName('CNPS'), 'CNPS');
+  assert.equal(tidyName('PlaYce Marcory'), 'PlaYce Marcory');
+  assert.equal(matchKnown('aero', {})[0].title, 'Aéroport Félix Houphouët-Boigny');
+  assert.equal(matchKnown('marche treich', {})[0].title, 'Marché de Treichville');
+  assert.deepEqual(matchKnown('xyz', {}), []);
 });

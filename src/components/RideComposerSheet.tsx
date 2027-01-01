@@ -6,8 +6,10 @@ import { GOOGLE_MAPS_LIBRARIES, useMapsRuntime } from '../context/MapsContext';
 import { markGoogleMapsAuthFailed } from '../lib/mapsConfig';
 import { useRovaApp } from '../context/RovaAppContext';
 import { GeoPlace, PaymentMethod } from '../types/rova';
-import { rememberVisit, saveLastPickup } from '../lib/recentPlaces';
-import { Suggestion } from '../lib/suggestions';
+import { loadVisits, rememberVisit, saveLastPickup } from '../lib/recentPlaces';
+import { distanceKm, matchKnown, Suggestion } from '../lib/suggestions';
+import { recentFix, trackPosition } from '../lib/geolocation';
+import { namePoint, tidyName } from '../lib/placeNames';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { formatFare, haversineDistanceKm } from '../lib/logistics';
 import { useAuth } from '../context/AuthContext';
@@ -31,12 +33,14 @@ interface PlaceOption {
   id: string;
   title: string;
   detail: string;
+  km?: number;
   lat?: number;
   lng?: number;
   prediction?: google.maps.places.PlacePrediction;
 }
 
 const ABIDJAN = { lat: 5.348, lng: -4.017 };
+const FAR_KM = 45;
 
 function GooglePlacesBridge({ onReady }: { onReady: (lib: google.maps.PlacesLibrary) => void }) {
   const places = useMapsLibrary('places');
@@ -79,6 +83,14 @@ export function RideComposerSheet() {
   const [searching, setSearching] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [refused, setRefused] = useState(false);
+  const stopTracking = useRef<() => void>(() => {});
+  const placesRef = useRef(places);
+  placesRef.current = places;
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const hasDestination = useRef(false);
+  hasDestination.current = Boolean(draft.stops[0]?.address);
   const [note, setNote] = useState('');
   const [quote, setQuote] = useState<RideQuote | null>(null);
   const [quoteError, setQuoteError] = useState('');
@@ -103,36 +115,66 @@ export function RideComposerSheet() {
     setQuery((prev) => ({ ...prev, [target]: address }));
   };
 
+  const cancelLocate = () => {
+    locateRun.current += 1;
+    stopTracking.current();
+    setLocating(false);
+  };
+
+  /** Place le départ tout de suite, puis lui donne un nom que l'on comprend. */
+  const pinPickup = async (run: number, point: { lat: number; lng: number }) => {
+    const waiting = t('Ma position', 'My location');
+    const address = await namePoint(point, placesRef.current, waiting);
+    if (run === locateRun.current) setPlace('pickup', address, point.lat, point.lng);
+  };
+
   const locate = () => {
-    if (!navigator.geolocation) {
-      setNote(t('Votre appareil ne donne pas sa position. Écrivez votre départ.', 'Location is unavailable. Type your pickup.'));
+    cancelLocate();
+    const run = locateRun.current;
+    mapTouched.current = false;
+    setRefused(false);
+    setNote('');
+
+    const known = recentFix();
+    if (known && known.accuracy <= 60 && distanceKm(known, ABIDJAN) <= FAR_KM) {
+      setPlace('pickup', t('Ma position', 'My location'), known.lat, known.lng);
+      void pinPickup(run, known);
+      if (phaseRef.current === 'search' && hasDestination.current) setPhase('fare');
       return;
     }
-    const run = ++locateRun.current;
-    mapTouched.current = false;
+
     setLocating(true);
-    setNote('');
-    navigator.geolocation.getCurrentPosition(
-      async ({ coords }) => {
-        let address = t('Ma position', 'My location');
-        try {
-          const res = await fetch(`/api/geo/reverse?lat=${coords.latitude}&lng=${coords.longitude}`);
-          const data = await res.json();
-          address = data.shortName || data.displayName || data.result?.shortName || data.result?.displayName || address;
-        } catch {
-          // La position suffit : l'adresse écrite est un confort.
+    const fail = (message: string) => {
+      setLocating(false);
+      setNote(message);
+      // Une destination est déjà choisie : il ne manque que le départ.
+      if (phaseRef.current === 'fare') {
+        setField('pickup');
+        setPhase('search');
+      }
+    };
+    stopTracking.current = trackPosition({
+      onFix: (fix) => {
+        if (run !== locateRun.current || distanceKm(fix, ABIDJAN) > FAR_KM) return;
+        setPlace('pickup', t('Ma position', 'My location'), fix.lat, fix.lng);
+      },
+      onDone: (fix) => {
+        if (run !== locateRun.current) return;
+        if (distanceKm(fix, ABIDJAN) > FAR_KM) {
+          fail(t('Vous êtes hors d’Abidjan. Écrivez le lieu de départ.', 'You are outside Abidjan. Type the pickup place.'));
+          return;
         }
-        if (run !== locateRun.current) return;
-        setPlace('pickup', address, coords.latitude, coords.longitude);
         setLocating(false);
+        if (fix.accuracy > 120) setNote(t('Position approximative. Bougez la carte pour préciser.', 'Approximate location. Move the map to adjust.'));
+        void pinPickup(run, fix);
+        if (phaseRef.current === 'search' && hasDestination.current) setPhase('fare');
       },
-      () => {
+      onError: (reason) => {
         if (run !== locateRun.current) return;
-        setLocating(false);
-        setNote(t('Position non trouvée. Écrivez votre départ.', 'Location not found. Type your pickup.'));
+        setRefused(reason === 'denied');
+        fail(reason === 'denied' ? (phaseRef.current === 'map' ? '' : t('Position bloquée. Écrivez votre départ.', 'Location blocked. Type your pickup.')) : t('Position introuvable. Écrivez votre départ ou bougez la carte.', 'Location not found. Type your pickup or move the map.'));
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-    );
+    });
   };
 
   // À l'ouverture : repartir de la course préparée et chercher le point de départ.
@@ -152,6 +194,7 @@ export function RideComposerSheet() {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeComposer();
     window.addEventListener('keydown', onKey);
     return () => {
+      stopTracking.current();
       document.body.style.overflow = previous;
       window.removeEventListener('keydown', onKey);
     };
@@ -187,13 +230,13 @@ export function RideComposerSheet() {
               input: text,
               sessionToken: sessionToken.current,
               includedRegionCodes: ['ci'],
-              locationBias: { center: ABIDJAN, radius: 35000 },
+              locationBias: { center: { lat: draft.pickup.lat, lng: draft.pickup.lng }, radius: 20000 },
               origin: { lat: draft.pickup.lat, lng: draft.pickup.lng },
               language: lang,
             });
             const found = suggestions.flatMap(({ placePrediction: p }) =>
               p
-                ? [{ id: p.placeId, title: p.mainText?.text || p.text.text, detail: p.secondaryText?.text || '', prediction: p }]
+                ? [{ id: p.placeId, title: tidyName(p.mainText?.text || p.text.text), detail: (p.secondaryText?.text || '').replace(/,? ?Côte d['’]Ivoire$/, ''), km: p.distanceMeters ? p.distanceMeters / 1000 : undefined, prediction: p }]
                 : []
             );
             if (found.length > 0) {
@@ -214,8 +257,9 @@ export function RideComposerSheet() {
           setResults(
             list.slice(0, 6).map((p) => ({
               id: `${p.lat},${p.lng}`,
-              title: p.shortName || p.displayName,
-              detail: p.displayName === p.shortName ? '' : p.displayName,
+              title: tidyName(p.landmark || p.shortName || p.displayName),
+              detail: p.displayName.replace(/, Abidjan.*$/, ''),
+              km: distanceKm(draft.pickup, p),
               lat: p.lat,
               lng: p.lng,
             }))
@@ -298,10 +342,17 @@ export function RideComposerSheet() {
 
   if (!composerOpen) return null;
 
+  // Les lieux déjà connus répondent tout de suite, Google complète dessous.
+  const instant: PlaceOption[] = editing && text.length >= 2 && text !== chosen
+    ? matchKnown(text, { visits: loadVisits(), saved: recipients }).map((p) => ({ id: `k:${p.lat},${p.lng}`, ...p, km: distanceKm(draft.pickup, p) }))
+    : [];
+  const sameName = (a: string, b: string) => a.localeCompare(b, 'fr', { sensitivity: 'base' }) === 0;
+  const options = [...instant, ...results.filter((place) => !instant.some((known) => sameName(known.title, place.title)))].slice(0, 7);
+
   const choose = (place: { address: string; detail?: string; lat: number; lng: number }) => {
     if (field === 'pickup') {
-      locateRun.current += 1;
-      setLocating(false);
+      cancelLocate();
+      setRefused(false);
       setNote('');
     }
     setPlace(field, place.address, place.lat, place.lng);
@@ -340,25 +391,17 @@ export function RideComposerSheet() {
   const goTo = (place: Suggestion) => {
     setNote('');
     setPlace('destination', place.address, place.lat, place.lng);
-    if (draft.pickup.address) setPhase('fare');
+    if (draft.pickup.address || locating) setPhase('fare');
     else openSearch('pickup');
   };
 
   // Le client déplace la carte sous le repère : le départ suit.
   const movePickup = async (lat: number, lng: number) => {
     if (!mapTouched.current || haversineDistanceKm(lat, lng, pickupPoint.current.lat, pickupPoint.current.lng) < 0.015) return;
-    const run = ++locateRun.current;
-    setLocating(false);
+    cancelLocate();
+    setRefused(false);
     setNote('');
-    let address = t('Point choisi sur la carte', 'Point on the map');
-    try {
-      const res = await fetch(`/api/geo/reverse?lat=${lat}&lng=${lng}`);
-      const data = await res.json();
-      address = data.shortName || data.displayName || address;
-    } catch {
-      // Le point suffit.
-    }
-    if (run === locateRun.current) setPlace('pickup', address, lat, lng);
+    await pinPickup(locateRun.current, { lat, lng });
   };
 
   const confirm = () => {
@@ -391,7 +434,7 @@ export function RideComposerSheet() {
         placeholder={
           target === 'pickup'
             ? locating
-              ? t('Recherche de votre position…', 'Finding your location…')
+              ? t('On vous localise…', 'Locating you…')
               : t('Votre départ', 'Your pickup')
             : t('Votre destination', 'Your destination')
         }
@@ -407,6 +450,7 @@ export function RideComposerSheet() {
           type="button"
           aria-label={t('Effacer', 'Clear')}
           onClick={() => {
+            if (target === 'pickup') cancelLocate();
             setPlace(target, '', draft.pickup.lat, draft.pickup.lng);
             setField(target);
           }}
@@ -416,6 +460,21 @@ export function RideComposerSheet() {
         </button>
       )}
     </label>
+  );
+
+  const locationHelp = (
+    <div role="status" className="mt-3 shrink-0 rounded-[18px] bg-[var(--rova-accent-soft)] px-4 py-3.5">
+      <p className="font-bold">{t('Votre position est bloquée', 'Your location is blocked')}</p>
+      <p className="mt-0.5 text-sm">
+        {/iPhone|iPad/.test(navigator.userAgent)
+          ? t('Réglages → Confidentialité → Service de localisation → Safari → « Lorsque l’app est active ».', 'Settings → Privacy → Location Services → Safari → “While Using the App”.')
+          : t('Touchez le cadenas à côté de l’adresse du site, puis autorisez « Position ».', 'Tap the lock next to the site address, then allow “Location”.')}
+      </p>
+      <div className="mt-3 flex gap-2">
+        <button type="button" onClick={() => openSearch('pickup')} className="min-h-[46px] flex-1 rounded-2xl bg-[var(--rova-accent)] text-white font-bold cursor-pointer">{t('Écrire mon départ', 'Type my pickup')}</button>
+        <button type="button" onClick={locate} className="min-h-[46px] px-5 rounded-2xl bg-white font-bold cursor-pointer">{t('Réessayer', 'Try again')}</button>
+      </div>
+    </div>
   );
 
   const mapScreen = (
@@ -449,7 +508,7 @@ export function RideComposerSheet() {
           <span className="min-w-0">
             <span className="block text-xs text-[var(--rova-muted)]">{t('Départ', 'Pickup')}</span>
             <span className="block text-[15px] font-semibold truncate">
-              {draft.pickup.address || (locating ? t('Recherche de votre position…', 'Finding your location…') : t('Indiquez votre départ', 'Set your pickup'))}
+              {draft.pickup.address || (locating ? t('On vous localise…', 'Locating you…') : t('Indiquez votre départ', 'Set your pickup'))}
             </span>
           </span>
           <ChevronRight className="w-4 h-4 shrink-0" />
@@ -471,6 +530,7 @@ export function RideComposerSheet() {
           <Search className="w-6 h-6 shrink-0" />
           {t('Où allez-vous ?', 'Where to?')}
         </button>
+        {refused && locationHelp}
         {note && <p role="status" className="pt-3 text-sm text-[var(--rova-muted)]">{note}</p>}
         <div className="mt-2 flex-1 min-h-0 overflow-y-auto">
           <SuggestionList items={suggestions} onSelect={goTo} />
@@ -514,7 +574,7 @@ export function RideComposerSheet() {
                   {t('Utiliser ma position', 'Use my location')}
                 </button>
               )}
-              {results.map((place) => {
+              {options.map((place) => {
                 return (
                   <button
                     key={place.id}
@@ -522,27 +582,29 @@ export function RideComposerSheet() {
                     onClick={() => void chooseOption(place)}
                     className="w-full min-h-[64px] py-2.5 flex items-center gap-3 text-left border-b border-[var(--rova-border)] cursor-pointer"
                   >
-                    <MapPin className="w-5 h-5 shrink-0 text-[var(--rova-muted)]" />
-                    <span className="min-w-0">
-                      <span className="block text-[15px] font-semibold truncate">{place.title}</span>
+                    <MapPin className="w-5 h-5 shrink-0 text-[var(--rova-accent-text)]" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-semibold truncate">{place.title}</span>
                       {place.detail && (
-                        <span className="block text-xs text-[var(--rova-muted)] truncate">{place.detail}</span>
+                        <span className="block text-sm text-[var(--rova-muted)] truncate">{place.detail}</span>
                       )}
                     </span>
+                    {place.km !== undefined && draft.pickup.address && (
+                      <span className="shrink-0 text-sm text-[var(--rova-muted)] tabular-nums">{place.km < 1 ? `${Math.max(50, Math.round(place.km * 20) * 50)} m` : `${Math.round(place.km)} km`}</span>
+                    )}
                   </button>
                 );
               })}
               {text.length < 2 && field === 'destination' && <SuggestionList items={suggestions} onSelect={goTo} />}
-              {text.length < 2 && field === 'pickup' &&
-                recipients.slice(0, 5).map((saved) => (
-                  <button key={saved.id} type="button" onClick={() => choose(saved)} className="w-full min-h-[60px] flex items-center gap-3.5 text-left cursor-pointer">
-                    <MapPin className="w-5 h-5 shrink-0 text-[var(--rova-accent-text)]" />
-                    <span className="text-base font-semibold truncate">{saved.name}</span>
-                  </button>
-                ))}
-              {searching && results.length === 0 && <p role="status" className="py-4 text-sm text-[var(--rova-muted)]">{t('Recherche…', 'Searching…')}</p>}
+              {text.length < 2 && field === 'pickup' && (
+                <SuggestionList
+                  items={suggestions.filter((place) => !stop?.address || distanceKm(place, stop) > 0.3)}
+                  onSelect={(place) => choose({ address: place.address, lat: place.lat, lng: place.lng })}
+                />
+              )}
+              {searching && options.length === 0 && <p role="status" className="py-4 text-sm text-[var(--rova-muted)]">{t('Recherche…', 'Searching…')}</p>}
               {searchFailed && <p role="alert" className="py-4 text-sm">{t('La recherche ne répond pas. Vérifiez votre connexion.', 'Search is not responding. Check your connection.')}</p>}
-              {!searching && !searchFailed && text.length >= 3 && text !== chosen && results.length === 0 && (
+              {!searching && !searchFailed && text.length >= 3 && text !== chosen && options.length === 0 && (
                 <p className="py-4 text-sm text-[var(--rova-muted)]">{t('Aucun lieu trouvé. Essayez le quartier ou un repère connu.', 'No place found. Try the area or a landmark.')}</p>
               )}
             </div>
@@ -559,7 +621,7 @@ export function RideComposerSheet() {
             </div>
             <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[76dvh] overflow-y-auto">
               <button type="button" onClick={() => openSearch('destination')} className="w-full text-left cursor-pointer space-y-2">
-                {[draft.pickup.address, stop.address].map((address, i) => (
+                {[draft.pickup.address || t('On vous localise…', 'Locating you…'), stop.address].map((address, i) => (
                   <span key={i} className="flex items-center gap-3 text-[15px] font-semibold">
                     <span aria-hidden="true" className={i === 0 ? 'w-3 h-3 rounded-full bg-[var(--rova-accent)] shrink-0' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)] shrink-0'} />
                     <span className="truncate flex-1">{address}</span>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -13,6 +13,8 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useRovaApp } from '../context/RovaAppContext';
 import berline from '../assets/cars/berline.webp';
+import { locationState, recentFix, trackPosition } from '../lib/geolocation';
+import { Point } from '../lib/suggestions';
 import { loadLastPickup } from '../lib/recentPlaces';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { SuggestionList } from '../components/SuggestionList';
@@ -50,7 +52,20 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
   } = useRovaApp();
 
   const [notifsOpen, setNotifsOpen] = useState(false);
-  const [from] = useState(() => loadLastPickup() ?? { lat: 5.348, lng: -4.017 });
+  const [from, setFrom] = useState<Point>(() => recentFix() ?? loadLastPickup() ?? { lat: 5.3594, lng: -3.9897 });
+  // Position déjà autorisée : on la prépare, la carte s'ouvrira au bon endroit. Sinon, rien n'est demandé ici.
+  useEffect(() => {
+    let stop = () => {};
+    let gone = false;
+    void locationState().then((state) => {
+      if (gone || state !== 'granted' || recentFix()) return;
+      stop = trackPosition({ onFix: () => {}, onDone: (fix) => setFrom({ lat: fix.lat, lng: fix.lng }), onError: () => {} });
+    });
+    return () => {
+      gone = true;
+      stop();
+    };
+  }, []);
   const suggestions = useSuggestions(from, true, 4);
 
   const firstName = useMemo(() => {

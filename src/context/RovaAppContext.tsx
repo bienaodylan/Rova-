@@ -89,7 +89,7 @@ export interface DeliveryDraft {
   selectedDriverUid: string;
 }
 
-const DEFAULT_COORDS = { lat: 5.3235, lng: -4.0267 };
+const DEFAULT_COORDS = { lat: 5.3594, lng: -3.9897 };
 
 export function createInitialDraft(
   business?: BusinessRecord | null,

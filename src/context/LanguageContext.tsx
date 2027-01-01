@@ -61,8 +61,8 @@ const DEFAULT_REGION: RegionProfile = {
   countryName: 'Côte d’Ivoire',
   currency: 'XOF',
   city: 'Abidjan',
-  lat: 5.3235,
-  lng: -4.0267,
+  lat: 5.3594,
+  lng: -3.9897,
   source: 'default',
   detected: false,
 };

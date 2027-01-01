@@ -1,6 +1,7 @@
 import React from 'react';
 import { Bookmark, Building2, Clock, GraduationCap, Hospital, Hotel, LucideIcon, MapPin, Plane, ShoppingBag, ShoppingBasket, Ticket, BusFront, Repeat } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { tidyName } from '../lib/placeNames';
 import { PlaceKind, Suggestion } from '../lib/suggestions';
 
 const KIND_ICON: Record<PlaceKind, LucideIcon> = {
@@ -26,7 +27,7 @@ export function SuggestionList({ items, onSelect }: { items: Suggestion[]; onSel
                 <Icon className="w-5 h-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-base font-semibold leading-snug truncate">{item.title}</span>
+                <span className="block text-base font-semibold leading-snug truncate">{tidyName(item.title)}</span>
                 {detail && <span className="block text-sm text-[var(--rova-muted)] truncate">{detail}</span>}
               </span>
             </button>

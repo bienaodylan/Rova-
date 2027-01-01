@@ -1,0 +1,93 @@
+export interface Fix { lat: number; lng: number; accuracy: number; at: number }
+export type LocationState = 'granted' | 'prompt' | 'denied' | 'unknown';
+
+const GOOD_ENOUGH_M = 35;
+const SETTLE_MS = 3500;
+const GIVE_UP_MS = 12000;
+let lastFix: Fix | null = null;
+
+/** Dernière position connue, si elle est encore fraîche. */
+export const recentFix = (maxAgeMs = 120_000): Fix | null => (lastFix && Date.now() - lastFix.at < maxAgeMs ? lastFix : null);
+
+export async function locationState(): Promise<LocationState> {
+  try {
+    return (await navigator.permissions.query({ name: 'geolocation' })).state;
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
+ * Position en deux temps : une première réponse tout de suite (antennes, Wi-Fi),
+ * puis le GPS l'affine pendant quelques secondes. `onDone` donne la meilleure.
+ */
+export function trackPosition(handlers: {
+  onFix: (fix: Fix) => void;
+  onDone: (fix: Fix) => void;
+  onError: (reason: 'denied' | 'unavailable') => void;
+}): () => void {
+  if (!navigator.geolocation) {
+    handlers.onError('unavailable');
+    return () => {};
+  }
+  let best: Fix | null = null;
+  let over = false;
+  let settle = 0;
+  let giveUp = 0;
+  let watch = 0;
+
+  const stop = () => {
+    over = true;
+    navigator.geolocation.clearWatch(watch);
+    window.clearTimeout(settle);
+    window.clearTimeout(giveUp);
+  };
+  const finish = () => {
+    if (over || !best) return;
+    stop();
+    handlers.onDone(best);
+  };
+  const receive = ({ coords, timestamp }: GeolocationPosition) => {
+    if (over) return;
+    const fix = { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy, at: Math.min(timestamp, Date.now()) };
+    if (best && fix.accuracy >= best.accuracy) return;
+    const first = !best;
+    best = fix;
+    lastFix = { ...fix, at: Date.now() };
+    handlers.onFix(fix);
+    if (fix.accuracy <= GOOD_ENOUGH_M) finish();
+    else if (first) settle = window.setTimeout(finish, SETTLE_MS);
+  };
+  const refuse = (err: GeolocationPositionError) => {
+    if (over || best) return;
+    if (err.code === err.PERMISSION_DENIED) {
+      stop();
+      handlers.onError('denied');
+    }
+  };
+
+  watch = navigator.geolocation.watchPosition(receive, refuse, { enableHighAccuracy: true, maximumAge: 15_000, timeout: GIVE_UP_MS });
+  navigator.geolocation.getCurrentPosition(receive, refuse, { enableHighAccuracy: false, maximumAge: 180_000, timeout: 6_000 });
+
+  // Le délai ne démarre qu'une fois l'autorisation donnée : lire la question prend du temps.
+  const arm = () => {
+    if (over || giveUp) return;
+    giveUp = window.setTimeout(() => {
+      if (over || best) return;
+      stop();
+      handlers.onError('unavailable');
+    }, GIVE_UP_MS);
+  };
+  void locationState().then((state) => {
+    if (state !== 'prompt') return arm();
+    const poll = window.setInterval(() => {
+      if (over) return window.clearInterval(poll);
+      void locationState().then((now) => {
+        if (now === 'prompt') return;
+        window.clearInterval(poll);
+        arm();
+      });
+    }, 700);
+  });
+  return stop;
+}

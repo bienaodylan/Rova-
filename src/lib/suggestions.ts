@@ -190,3 +190,23 @@ export function rankSuggestions(input: {
     })
     .slice(0, limit);
 }
+
+const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Lieux déjà connus qui répondent à la recherche, sans attendre le réseau. */
+export function matchKnown(text: string, input: { visits?: Visit[]; saved?: SavedPlace[] }, limit = 3): Array<Point & { title: string; detail: string }> {
+  const words = plain(text).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const all = [
+    ...(input.saved || []).map((p) => ({ title: p.name, detail: p.address, lat: p.lat, lng: p.lng })),
+    ...(input.visits || []).map((v) => ({ title: v.address, detail: v.detail || '', lat: v.lat, lng: v.lng })),
+    ...ABIDJAN_PLACES.map((p) => ({ title: p.name, detail: p.area, lat: p.lat, lng: p.lng })),
+  ];
+  const found: typeof all = [];
+  for (const place of all) {
+    const hay = plain(`${place.title} ${place.detail}`).split(/[^a-z0-9]+/);
+    if (words.every((w) => hay.some((h) => h.startsWith(w))) && !found.some((f) => distanceKm(f, place) < SAME_PLACE_KM)) found.push(place);
+    if (found.length === limit) break;
+  }
+  return found;
+}
