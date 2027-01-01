@@ -1,14 +1,25 @@
 {
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [
         {
           "type": "host",
           "value": "rova-xi.vercel.app"
         }
       ],
-      "destination": "https://rovia-taxi.vercel.app/:path*",
+      "destination": "https://rovia-taxi.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "rova-xi.vercel.app"
+        }
+      ],
+      "destination": "https://rovia-taxi.vercel.app/:path+",
       "permanent": false
     }
   ],
