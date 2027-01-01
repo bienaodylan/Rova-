@@ -96,7 +96,7 @@ export function BottomSheet({
               scrollable
                 ? 'max-h-[min(calc(var(--app-h)*0.92),calc(var(--app-h)-var(--safe-top)-0.5rem))] sm:max-h-[86dvh]'
                 : 'h-[calc(var(--app-h)-var(--safe-top)-0.5rem)] max-h-[calc(var(--app-h)-var(--safe-top)-0.5rem)] sm:h-[min(860px,90dvh)] sm:max-h-[90dvh]'
-            } bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_24px_64px_rgba(23,23,23,0.16)] border border-[var(--rova-border)] flex flex-col overflow-hidden`}
+            } bg-white rounded-none sm:rounded-none shadow-[0_24px_64px_rgba(23,23,23,0.16)] border border-[var(--rova-border)] flex flex-col overflow-hidden`}
           >
             {/* Mobile Drag Handle */}
             <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">

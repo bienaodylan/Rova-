@@ -355,7 +355,7 @@ export function LiveTrackingWindow({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.99 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full sm:max-w-2xl h-[min(calc(var(--app-h)*0.94),calc(var(--app-h)-var(--safe-top)-0.5rem))] sm:h-[min(860px,90dvh)] bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_24px_64px_rgba(23,23,23,0.18)] border border-[var(--rova-border)] flex flex-col overflow-hidden"
+            className="relative z-10 w-full sm:max-w-2xl h-[min(calc(var(--app-h)*0.94),calc(var(--app-h)-var(--safe-top)-0.5rem))] sm:h-[min(860px,90dvh)] bg-white rounded-none sm:rounded-none shadow-[0_24px_64px_rgba(23,23,23,0.18)] border border-[var(--rova-border)] flex flex-col overflow-hidden"
           >
             {/* Mobile Drag Handle */}
             <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
@@ -447,7 +447,7 @@ export function LiveTrackingWindow({
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="mx-5 sm:mx-6 mt-3 rounded-2xl bg-[var(--rova-accent)] text-[var(--rova-on-accent)] px-4 py-3 flex items-center justify-between gap-3 shrink-0"
+                  className="mx-5 sm:mx-6 mt-3 rounded-none bg-[var(--rova-accent)] text-[var(--rova-on-accent)] px-4 py-3 flex items-center justify-between gap-3 shrink-0"
                 >
                   <div className="min-w-0">
                     <p className="text-xs font-bold truncate">{liveUpdateBanner.title}</p>
@@ -508,7 +508,7 @@ export function LiveTrackingWindow({
                   )}
 
                   {!loadingToken && !record && (
-                    <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-6 py-10 text-center space-y-2.5">
+                    <div className="rounded-none border border-[var(--rova-border)] bg-white px-6 py-10 text-center space-y-2.5">
                       <MapPin className="w-5 h-5 text-[var(--rova-muted)] mx-auto" />
                       <h2 className="font-display text-base font-bold text-[var(--rova-ink)]">
                         {notFound
@@ -527,14 +527,14 @@ export function LiveTrackingWindow({
                   {!loadingToken && record && (
                     <div className="space-y-5">
                       {/* Map-First View */}
-                      <div className="overflow-hidden rounded-3xl border border-[var(--rova-border)]">
+                      <div className="overflow-hidden rounded-none border border-[var(--rova-border)]">
                         <RovaMap
                           center={[record.destinationLat, record.destinationLng]}
                           zoom={14}
                           markers={recipientMarkers}
                           routeCoordinates={routeCoords}
                           heightClass="h-[250px] sm:h-[290px]"
-                          className="rounded-3xl border-0"
+                          className="rounded-none border-0"
                         />
                       </div>
 
@@ -568,7 +568,7 @@ export function LiveTrackingWindow({
                       </div>
 
                       {!record.showLiveDriver && record.status !== 'delivered' && (
-                        <div className="rounded-2xl bg-[var(--rova-surface)]/75 border border-[var(--rova-border)] px-4 py-3 text-xs text-[var(--rova-muted)] leading-relaxed">
+                        <div className="rounded-none bg-[var(--rova-surface)]/75 border border-[var(--rova-border)] px-4 py-3 text-xs text-[var(--rova-muted)] leading-relaxed">
                           {t(
                             'La position GPS du chauffeur s’affichera automatiquement dès que le chauffeur sera en route.',
                             'Live driver GPS activates automatically once your stop is next on the route.'
@@ -622,7 +622,7 @@ export function LiveTrackingWindow({
 
                       {/* OTP Handover Code */}
                       {record.otpHint && record.status !== 'delivered' && (
-                        <div className="rounded-3xl bg-[var(--rova-accent)] text-white px-5 py-4 flex items-center justify-between gap-4">
+                        <div className="rounded-none bg-[var(--rova-accent)] text-white px-5 py-4 flex items-center justify-between gap-4">
                           <div className="space-y-0.5">
                             <p className="text-xs font-semibold text-white">
                               {t('Code de la course', 'Secure handover code (OTP)')}

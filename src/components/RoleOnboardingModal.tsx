@@ -35,7 +35,7 @@ export function RoleOnboarding({ email, initialName, canSelectAdmin, onComplete,
     }
   };
 
-  const input = 'mt-1.5 w-full min-h-[56px] rounded-2xl bg-[var(--rova-surface)] px-4 text-base';
+  const input = 'mt-1.5 w-full min-h-[56px] rounded-full bg-[var(--rova-surface)] px-4 text-base';
   return (
     <div className="min-h-[var(--app-h)] bg-white text-[var(--rova-ink)]">
       <header className="bg-[var(--rova-accent)] text-white">
@@ -53,7 +53,7 @@ export function RoleOnboarding({ email, initialName, canSelectAdmin, onComplete,
           <input required autoComplete="name" maxLength={120} value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={input} />
         </label>
         {failed && <p role="alert" className="text-[var(--rova-error)] font-semibold">{t('Non enregistré. Réessayez.', 'Not saved. Try again.')}</p>}
-        <button type="submit" disabled={saving} className="w-full min-h-[64px] rounded-[20px] bg-[var(--rova-accent)] text-white font-display text-xl font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
+        <button type="submit" disabled={saving} className="w-full min-h-[64px] rounded-full bg-[var(--rova-accent)] text-white font-display text-xl font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
           {saving && <Loader2 className="w-5 h-5 animate-spin" />}{t('Continuer', 'Continue')}
         </button>
         <p className="text-sm text-[var(--rova-muted)]">{email} · <button type="button" onClick={onSignOut} className="underline cursor-pointer">{t('Changer de compte', 'Use another account')}</button></p>

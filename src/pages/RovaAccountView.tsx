@@ -302,7 +302,7 @@ export function RovaAccountView({
                   key={item.id}
                   type="button"
                   onClick={() => selectSection(item.id)}
-                  className={`group relative w-full text-left pl-4 pr-3 py-3 rounded-2xl transition-colors cursor-pointer flex items-center justify-between gap-3 ${
+                  className={`group relative w-full text-left pl-4 pr-3 py-3 rounded-full transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                     isActive
                       ? 'bg-[var(--rova-surface)] text-[var(--rova-ink)]'
                       : 'text-[var(--rova-muted)] hover:text-[var(--rova-ink)] hover:bg-[var(--rova-surface)]/60'
@@ -350,7 +350,7 @@ export function RovaAccountView({
           )}
         </aside>
 
-        <section className="lg:col-span-8 xl:col-span-9 bg-white border border-[var(--rova-border)] rounded-3xl p-8">
+        <section className="lg:col-span-8 xl:col-span-9 bg-white border border-[var(--rova-border)] rounded-none p-8">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeSection}
@@ -377,17 +377,17 @@ export function RovaAccountView({
                 <p className="mt-2 text-white/80 truncate">{emailDisplay}</p>
               ) : (
                 <div className="mt-6 grid grid-cols-2 gap-2.5">
-                  <button type="button" onClick={() => void signInWithGoogle().catch(() => {})} className="min-h-[54px] inline-flex items-center justify-center gap-2.5 rounded-[18px] bg-white text-[var(--rova-ink)] font-bold cursor-pointer">
+                  <button type="button" onClick={() => void signInWithGoogle().catch(() => {})} className="min-h-[54px] inline-flex items-center justify-center gap-2.5 rounded-full bg-white text-[var(--rova-ink)] font-bold cursor-pointer">
                     <GoogleLogo className="w-4 h-4" />Google
                   </button>
-                  <button type="button" onClick={() => void signInWithApple().catch(() => {})} className="min-h-[54px] inline-flex items-center justify-center gap-2.5 rounded-[18px] bg-black text-white font-bold cursor-pointer">
+                  <button type="button" onClick={() => void signInWithApple().catch(() => {})} className="min-h-[54px] inline-flex items-center justify-center gap-2.5 rounded-full bg-black text-white font-bold cursor-pointer">
                     <AppleLogo className="w-4 h-4" />Apple
                   </button>
                 </div>
               )}
             </header>
 
-            <button type="button" onClick={() => onOpenWorkspace('driver')} className="w-full min-h-[84px] rounded-[24px] bg-[var(--rova-accent-soft)] px-5 flex items-center gap-4 text-left cursor-pointer">
+            <button type="button" onClick={() => onOpenWorkspace('driver')} className="w-full min-h-[84px] rounded-none bg-[var(--rova-accent-soft)] px-5 flex items-center gap-4 text-left cursor-pointer">
               <CarFront className="w-7 h-7 shrink-0 text-[var(--rova-accent-text)]" />
               <span className="flex-1 min-w-0">
                 <span className="block font-display text-lg font-bold">{t('Conduire avec Rovia', 'Drive with Rovia')}</span>
@@ -401,7 +401,7 @@ export function RovaAccountView({
                 <h2 className="text-xs font-medium text-[var(--rova-muted)] px-1">
                   {t('Informations personnelles', 'Personal details')}
                 </h2>
-                <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-5 divide-y divide-[var(--rova-border)] text-xs">
+                <div className="rounded-none border border-[var(--rova-border)] bg-white px-5 divide-y divide-[var(--rova-border)] text-xs">
                   <div className="py-3.5 flex items-center justify-between gap-4">
                     <span className="text-[var(--rova-muted)]">{t('Téléphone', 'Phone')}</span>
                     <span className="font-medium text-[var(--rova-ink)] truncate">{phoneDisplay}</span>

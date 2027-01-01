@@ -92,7 +92,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
             type="button"
             disabled={pendingProvider !== null}
             onClick={() => void handleGoogle()}
-            className="w-full min-h-[60px] px-5 rounded-[18px] bg-[var(--rova-surface)] hover:bg-[var(--rova-surface-2)] text-[var(--rova-ink)] text-lg font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[60px] px-5 rounded-full bg-[var(--rova-surface)] hover:bg-[var(--rova-surface-2)] text-[var(--rova-ink)] text-lg font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {pendingProvider === 'google' ? (
               <Loader2 className="w-4 h-4 animate-spin text-neutral-700" />
@@ -106,7 +106,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
             type="button"
             disabled={pendingProvider !== null}
             onClick={() => void handleApple()}
-            className="w-full min-h-[60px] px-5 rounded-[18px] bg-black text-white text-lg font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[60px] px-5 rounded-full bg-black text-white text-lg font-semibold inline-flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {pendingProvider === 'apple' ? (
               <Loader2 className="w-4 h-4 animate-spin text-white" />
@@ -120,7 +120,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
         {authError && (
           <div
             role="alert"
-            className="rounded-2xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-800 leading-relaxed"
+            className="rounded-none bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-800 leading-relaxed"
           >
             {authError}
           </div>

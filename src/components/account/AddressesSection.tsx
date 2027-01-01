@@ -172,7 +172,7 @@ export function AddressesSection() {
 
       {/* Default Address Card */}
       {business?.defaultPickupAddress && (
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white p-5 space-y-2">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white p-5 space-y-2">
           <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--rova-accent)]" aria-hidden="true" />
             <span>{t('Adresse principale par défaut', 'Default primary address')}</span>
@@ -206,7 +206,7 @@ export function AddressesSection() {
 
       {/* Saved Addresses Card */}
       {!firebaseUser ? (
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white py-10 px-6 text-center space-y-3">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white py-10 px-6 text-center space-y-3">
           <p className="text-sm font-semibold text-neutral-900">
             {t('Connectez-vous pour retrouver vos adresses', 'Sign in to access saved addresses')}
           </p>
@@ -219,7 +219,7 @@ export function AddressesSection() {
           </button>
         </div>
       ) : recipients.length === 0 ? (
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white py-12 px-6 text-center space-y-3">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white py-12 px-6 text-center space-y-3">
           <p className="text-sm font-semibold text-neutral-950">
             {t('Aucune adresse enregistrée', 'No saved addresses yet')}
           </p>
@@ -238,7 +238,7 @@ export function AddressesSection() {
           </button>
         </div>
       ) : (
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5 overflow-hidden">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5 overflow-hidden">
           {recipients.map((rec) => {
             const parsed = parseAddressTag(rec.landmark);
             const isDefault =
@@ -337,7 +337,7 @@ export function AddressesSection() {
       >
         <form id="rova-account-address-form" onSubmit={handleSave} className="space-y-4">
           {formError && (
-            <div className="px-3.5 py-2.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700">
+            <div className="px-3.5 py-2.5 rounded-none bg-red-50 border border-red-200 text-xs text-red-700">
               {formError}
             </div>
           )}
@@ -396,28 +396,28 @@ export function AddressesSection() {
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
               placeholder={t('Intitulé (ex. Maison, Bureau)', 'Label (e.g. Home, Store, Warehouse)')}
-              className="w-full rounded-2xl border border-[var(--rova-border)] px-3.5 py-2.5 text-sm text-[var(--rova-ink)] focus:outline-none focus:border-[var(--rova-ink)]"
+              className="w-full rounded-full border border-[var(--rova-border)] px-5 py-2.5 text-sm text-[var(--rova-ink)] focus:outline-none focus:border-[var(--rova-ink)]"
             />
             <input
               type="tel"
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
               placeholder={t('Téléphone de contact', 'Contact phone')}
-              className="w-full rounded-2xl border border-[var(--rova-border)] px-3.5 py-2.5 text-sm text-[var(--rova-ink)] focus:outline-none focus:border-[var(--rova-ink)]"
+              className="w-full rounded-full border border-[var(--rova-border)] px-5 py-2.5 text-sm text-[var(--rova-ink)] focus:outline-none focus:border-[var(--rova-ink)]"
             />
             <input
               type="text"
               value={form.landmark}
               onChange={(e) => setForm((p) => ({ ...p, landmark: e.target.value }))}
               placeholder={t('Repère (optionnel)', 'Landmark (optional)')}
-              className="w-full rounded-2xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+              className="w-full rounded-full border border-neutral-300 px-5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
             />
             <input
               type="text"
               value={form.instructions}
               onChange={(e) => setForm((p) => ({ ...p, instructions: e.target.value }))}
               placeholder={t('Instructions d’accès', 'Access instructions')}
-              className="w-full rounded-2xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+              className="w-full rounded-full border border-neutral-300 px-5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
             />
           </div>
         </form>

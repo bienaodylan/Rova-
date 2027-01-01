@@ -69,7 +69,7 @@ export function CollapsibleSheet({ open, onOpenChange, head, children }: Collaps
   return (
     <div
       style={{ height }}
-      className={`relative z-10 -mt-6 w-full shrink-0 rounded-t-[28px] bg-white shadow-[0_-8px_28px_rgba(6,59,67,0.10)] overflow-hidden flex flex-col ${
+      className={`relative z-10 -mt-6 w-full shrink-0 rounded-none bg-white shadow-[0_-8px_28px_rgba(6,59,67,0.10)] overflow-hidden flex flex-col ${
         dragHeight === null ? 'transition-[height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none' : ''
       }`}
     >

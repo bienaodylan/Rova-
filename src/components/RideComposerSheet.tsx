@@ -444,13 +444,13 @@ export function RideComposerSheet() {
   const payment: PaymentMethod = draft.paymentMethod === 'cash' ? 'cash' : 'mobile_money';
   const pay = payments.find((p) => p.id === payment) ?? payments[0];
   const PayIcon = pay.icon;
-  const option = 'min-h-[60px] rounded-[18px] bg-[var(--rova-surface)] px-4 flex items-center gap-3 text-left text-[15px] leading-tight cursor-pointer';
+  const option = 'min-h-[60px] rounded-full bg-[var(--rova-surface)] px-4 flex items-center gap-3 text-left text-[15px] leading-tight cursor-pointer';
 
   const addressInput = (target: Field) => (
-    <label className="flex items-center gap-3 rounded-2xl bg-white text-[var(--rova-ink)] px-4 min-h-[54px] focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-[var(--rova-accent)]">
+    <label className="flex items-center gap-3 rounded-full bg-white text-[var(--rova-ink)] px-4 min-h-[54px] focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-[var(--rova-accent)]">
       <span
         aria-hidden="true"
-        className={target === 'pickup' ? 'w-3 h-3 rounded-full bg-[var(--rova-accent)]' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)]'}
+        className={target === 'pickup' ? 'w-3 h-3 rounded-full bg-[var(--rova-accent)]' : 'w-3 h-3 rounded-none bg-[var(--rova-accent)]'}
       />
       <input
         ref={target === 'destination' ? destinationRef : pickupRef}
@@ -488,7 +488,7 @@ export function RideComposerSheet() {
   );
 
   const locationHelp = (
-    <div role="status" className="mt-3 shrink-0 rounded-[18px] bg-[var(--rova-accent-soft)] px-4 py-3.5">
+    <div role="status" className="mt-3 shrink-0 rounded-none bg-[var(--rova-accent-soft)] px-4 py-3.5">
       <p className="font-bold">{t('Votre position est bloquée', 'Your location is blocked')}</p>
       <p className="mt-0.5 text-sm">
         {/iPhone|iPad/.test(navigator.userAgent)
@@ -496,8 +496,8 @@ export function RideComposerSheet() {
           : t('Touchez le cadenas à côté de l’adresse du site, puis autorisez « Position ».', 'Tap the lock next to the site address, then allow “Location”.')}
       </p>
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={() => openSearch('pickup')} className="min-h-[46px] flex-1 rounded-2xl bg-[var(--rova-accent)] text-white font-bold cursor-pointer">{t('Écrire mon départ', 'Type my pickup')}</button>
-        <button type="button" onClick={locate} className="min-h-[46px] px-5 rounded-2xl bg-white font-bold cursor-pointer">{t('Réessayer', 'Try again')}</button>
+        <button type="button" onClick={() => openSearch('pickup')} className="min-h-[46px] flex-1 rounded-full bg-[var(--rova-accent)] text-white font-bold cursor-pointer">{t('Écrire mon départ', 'Type my pickup')}</button>
+        <button type="button" onClick={locate} className="min-h-[46px] px-5 rounded-full bg-white font-bold cursor-pointer">{t('Réessayer', 'Try again')}</button>
       </div>
     </div>
   );
@@ -522,7 +522,7 @@ export function RideComposerSheet() {
           />
         </div>
         <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[calc(50%-12px)] z-[500] -translate-x-1/2 -translate-y-full flex flex-col items-center">
-          <span className="w-11 h-11 rounded-[14px] bg-[var(--rova-accent)] border-2 border-white shadow-lg flex items-center justify-center">
+          <span className="w-11 h-11 rounded-none bg-[var(--rova-accent)] border-2 border-white shadow-lg flex items-center justify-center">
             <span className="w-3 h-3 rounded-full bg-white" />
           </span>
           <span className="w-[3px] h-4 bg-[var(--rova-accent)]" />
@@ -530,7 +530,7 @@ export function RideComposerSheet() {
         <button
           type="button"
           onClick={() => openSearch('pickup')}
-          className="absolute z-[1000] left-1/2 -translate-x-1/2 bottom-[calc(50%+88px)] max-w-[calc(100%-7rem)] rounded-2xl bg-white shadow-lg pl-4 pr-2.5 py-2 flex items-center gap-2 text-left cursor-pointer"
+          className="absolute z-[1000] left-1/2 -translate-x-1/2 bottom-[calc(50%+88px)] max-w-[calc(100%-7rem)] rounded-full bg-white shadow-lg pl-4 pr-2.5 py-2 flex items-center gap-2 text-left cursor-pointer"
         >
           <span className="min-w-0">
             <span className="block text-xs text-[var(--rova-muted)]">{t('Départ', 'Pickup')}</span>
@@ -555,7 +555,7 @@ export function RideComposerSheet() {
           <button
             type="button"
             onClick={() => openSearch('destination')}
-            className="w-full min-h-[62px] rounded-[20px] bg-[var(--rova-accent)] text-white px-5 flex items-center gap-3.5 font-display text-xl font-bold text-left cursor-pointer"
+            className="w-full min-h-[62px] rounded-full bg-[var(--rova-accent)] text-white px-5 flex items-center gap-3.5 font-display text-xl font-bold text-left cursor-pointer"
           >
             <Search className="w-6 h-6 shrink-0" />
             {t('Où allez-vous ?', 'Where to?')}
@@ -650,18 +650,18 @@ export function RideComposerSheet() {
                 <ArrowLeft className="w-5 h-5" />
               </button>
             </div>
-            <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[calc(var(--app-h)-var(--safe-top)-11rem)] overflow-y-auto">
+            <div className="relative z-10 -mt-6 rounded-none bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[calc(var(--app-h)-var(--safe-top)-11rem)] overflow-y-auto">
               <button type="button" onClick={() => openSearch('destination')} className="w-full text-left cursor-pointer space-y-2">
                 {[draft.pickup.address || t('On vous localise…', 'Locating you…'), stop.address].map((address, i) => (
                   <span key={i} className="flex items-center gap-3 text-[15px] font-semibold">
-                    <span aria-hidden="true" className={i === 0 ? 'w-3 h-3 rounded-full bg-[var(--rova-accent)] shrink-0' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)] shrink-0'} />
+                    <span aria-hidden="true" className={i === 0 ? 'w-3 h-3 rounded-full bg-[var(--rova-accent)] shrink-0' : 'w-3 h-3 rounded-none bg-[var(--rova-accent)] shrink-0'} />
                     <span className="truncate flex-1">{address}</span>
                     {i === 1 && <span className="text-xs text-[var(--rova-accent-text)] shrink-0">{t('Modifier', 'Edit')}</span>}
                   </span>
                 ))}
               </button>
 
-              <div aria-live="polite" className="rounded-[24px] bg-[var(--rova-surface)] text-[var(--rova-ink)] p-5">
+              <div aria-live="polite" className="rounded-none bg-[var(--rova-surface)] text-[var(--rova-ink)] p-5">
                 {quote ? (
                   <>
                     <div className="flex items-center justify-between gap-3">
@@ -714,7 +714,7 @@ export function RideComposerSheet() {
               {later && (
                 <label className="block text-sm font-semibold space-y-1.5">
                   <span>{draft.pickup.address === AIRPORT.address ? t('Heure d’arrivée du vol', 'Flight arrival time') : t('Jour et heure', 'Date and time')}</span>
-                  <input type="datetime-local" min={now} value={draft.scheduledFor} onChange={(e) => setDraft((p) => ({ ...p, scheduledFor: e.target.value }))} className="w-full min-h-[50px] rounded-2xl bg-[var(--rova-surface)] px-4 text-base" />
+                  <input type="datetime-local" min={now} value={draft.scheduledFor} onChange={(e) => setDraft((p) => ({ ...p, scheduledFor: e.target.value }))} className="w-full min-h-[50px] rounded-full bg-[var(--rova-surface)] px-4 text-base" />
                 </label>
               )}
 
@@ -722,7 +722,7 @@ export function RideComposerSheet() {
                 type="button"
                 onClick={confirm}
                 disabled={!quote || busy || (later && !draft.scheduledFor)}
-                className="w-full min-h-[64px] rounded-[20px] bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-[var(--rova-on-accent)] font-display text-xl font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-default"
+                className="w-full min-h-[64px] rounded-full bg-[var(--rova-accent)] hover:bg-[var(--rova-accent-hover)] text-[var(--rova-on-accent)] font-display text-xl font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-default"
               >
                 {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                 {later ? t('Réserver la course', 'Book this ride') : t('Commander', 'Order')}

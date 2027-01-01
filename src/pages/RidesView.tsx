@@ -54,7 +54,7 @@ export function RidesView() {
       {loadingData ? (
         <p role="status" className="py-16 text-center text-sm text-[var(--rova-muted)]">{t('Chargement…', 'Loading…')}</p>
       ) : rides.length === 0 ? (
-        <div className="rounded-[28px] bg-[var(--rova-surface)] px-6 pt-8 pb-7 text-center">
+        <div className="rounded-none bg-[var(--rova-surface)] px-6 pt-8 pb-7 text-center">
           <TaxiIllustration className="w-44 h-auto mx-auto" />
           <p className="mt-5 font-display text-lg font-bold">
             {tab === 'current' ? t('Aucune course en cours', 'No current ride') : t('Aucune course passée', 'No past rides')}
@@ -86,7 +86,7 @@ export function RidesView() {
                       <span className="truncate">{ride.pickupAddress}</span>
                     </span>
                     <span className="flex items-center gap-2.5">
-                      <span aria-hidden="true" className="w-2.5 h-2.5 rounded-[3px] bg-[var(--rova-accent)] shrink-0" />
+                      <span aria-hidden="true" className="w-2.5 h-2.5 rounded-none bg-[var(--rova-accent)] shrink-0" />
                       <span className="truncate">{ride.primaryDestinationLabel || t('Destination', 'Destination')}</span>
                     </span>
                   </span>

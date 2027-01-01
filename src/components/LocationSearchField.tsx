@@ -180,7 +180,7 @@ export function LocationSearchField({
   return (
     <>
       <div className="relative">
-        <div className="flex min-h-[46px] items-center rounded-2xl border border-[var(--rova-border)] bg-white transition focus-within:border-[var(--rova-ink)] focus-within:ring-1 focus-within:ring-[var(--rova-ink)]/10">
+        <div className="flex min-h-[46px] items-center rounded-full border border-[var(--rova-border)] bg-white transition focus-within:border-[var(--rova-ink)] focus-within:ring-1 focus-within:ring-[var(--rova-ink)]/10">
           <Search className="ml-3.5 h-4 w-4 shrink-0 text-[var(--rova-muted)]" />
           <input
             value={query}
@@ -206,7 +206,7 @@ export function LocationSearchField({
             disabled={gpsLoading}
             aria-label={t('Rechercher près de moi', 'Search near me')}
             title={t('Rechercher près de moi', 'Search near me')}
-            className="mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--rova-muted)] transition hover:bg-[var(--rova-surface)] hover:text-[var(--rova-ink)] disabled:opacity-50 cursor-pointer"
+            className="mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--rova-muted)] transition hover:bg-[var(--rova-surface)] hover:text-[var(--rova-ink)] disabled:opacity-50 cursor-pointer"
           >
             {gpsLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
           </button>
@@ -215,14 +215,14 @@ export function LocationSearchField({
             onClick={openPicker}
             aria-label={t('Choisir sur la carte', 'Choose location on map')}
             title={t('Choisir sur la carte', 'Choose on map')}
-            className="mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--rova-accent)] text-white transition hover:bg-[var(--rova-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--rova-accent)] focus:ring-offset-2 cursor-pointer"
+            className="mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--rova-accent)] text-white transition hover:bg-[var(--rova-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--rova-accent)] focus:ring-offset-2 cursor-pointer"
           >
             <MapIcon className="h-4 w-4" />
           </button>
         </div>
         {locationMessage && <p className="mt-1.5 px-1 text-xs text-[var(--rova-muted)]" role="status">{locationMessage}</p>}
         {results.length > 0 && (
-          <div className="absolute left-0 right-0 top-full z-[80] mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-[var(--rova-border)] bg-white shadow-xl">
+          <div className="absolute left-0 right-0 top-full z-[80] mt-1.5 max-h-60 overflow-y-auto rounded-none border border-[var(--rova-border)] bg-white shadow-xl">
             {results.map((place, index) => (
               <button key={`${place.lat}-${place.lng}-${index}`} type="button" onClick={() => chooseSearchResult(place)} className="flex w-full items-start gap-3 border-b border-[var(--rova-border)] px-3.5 py-3 text-left last:border-0 hover:bg-[var(--rova-surface)]/60 cursor-pointer">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--rova-accent-text)]" />
@@ -263,7 +263,7 @@ export function LocationSearchField({
             <button type="button" onClick={useGps} disabled={gpsLoading} className="absolute right-4 top-4 z-[500] flex h-11 w-11 items-center justify-center rounded-full border border-[var(--rova-border)] bg-white text-[var(--rova-ink)] shadow-lg disabled:opacity-60 cursor-pointer" aria-label={t('Ma position GPS', 'My GPS location')}>
               {gpsLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Crosshair className="h-5 w-5" />}
             </button>
-            <div className="pointer-events-none absolute left-4 right-16 top-4 z-[400] rounded-2xl border border-[var(--rova-border)] bg-white/95 px-4 py-2.5 shadow-md">
+            <div className="pointer-events-none absolute left-4 right-16 top-4 z-[400] rounded-none border border-[var(--rova-border)] bg-white/95 px-4 py-2.5 shadow-md">
               <div className="flex items-center gap-2">
                 {resolving ? <Loader2 className="h-4 w-4 animate-spin text-[var(--rova-accent-text)]" /> : <MapPin className="h-4 w-4 shrink-0 text-[var(--rova-accent-text)]" />}
                 <p className="line-clamp-2 text-xs font-medium text-[var(--rova-ink)]">{resolved?.shortName || t('Recherche de l’adresse...', 'Resolving address...')}</p>

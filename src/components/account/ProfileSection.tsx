@@ -241,7 +241,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
       {/* Main Editable Profile Form */}
       <form onSubmit={handleSavePersonal} className="space-y-6">
         {validationError && (
-          <div className="px-4 py-3 rounded-2xl border border-red-200 bg-red-50 text-xs text-red-700">
+          <div className="px-4 py-3 rounded-none border border-red-200 bg-red-50 text-xs text-red-700">
             {validationError}
           </div>
         )}
@@ -257,7 +257,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder={t('Votre prénom', 'Your first name')}
-              className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
+              className="w-full rounded-full bg-white border border-neutral-300 px-5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
             />
           </div>
 
@@ -270,7 +270,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder={t('Votre nom', 'Your last name')}
-              className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
+              className="w-full rounded-full bg-white border border-neutral-300 px-5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
             />
           </div>
 
@@ -282,7 +282,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
               type="email"
               value={firebaseUser.email || ''}
               disabled
-              className="w-full rounded-2xl bg-neutral-100/80 border border-neutral-200 px-3.5 py-2.5 text-sm text-neutral-500 cursor-not-allowed"
+              className="w-full rounded-full bg-neutral-100/80 border border-neutral-200 px-5 py-2.5 text-sm text-neutral-500 cursor-not-allowed"
             />
           </div>
 
@@ -295,7 +295,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+225 07 00 00 00 00"
-              className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
+              className="w-full rounded-full bg-white border border-neutral-300 px-5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
             />
           </div>
 
@@ -308,7 +308,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder={region.city}
-              className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
+              className="w-full rounded-full bg-white border border-neutral-300 px-5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
             />
           </div>
 
@@ -321,7 +321,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               placeholder={region.countryName}
-              className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
+              className="w-full rounded-full bg-white border border-neutral-300 px-5 py-2.5 text-sm text-neutral-950 focus:outline-none focus:border-neutral-950 transition-colors"
             />
           </div>
 
@@ -386,7 +386,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
 
           {driverDoc ? (
             <form onSubmit={handleSaveDriver} className="space-y-4">
-              <div className="flex items-center justify-between px-4 py-3.5 rounded-2xl border border-neutral-200/80 bg-white text-xs">
+              <div className="flex items-center justify-between px-4 py-3.5 rounded-none border border-neutral-200/80 bg-white text-xs">
                 <span className="text-neutral-500">{t('Statut d’agrément', 'Approval status')}</span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-neutral-950">
                   <span
@@ -414,7 +414,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
                     disabled={!canEditDriverDetails}
                     value={driverVehicle}
                     onChange={(e) => setDriverVehicle(e.target.value as VehicleCategory)}
-                    className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-950 disabled:bg-neutral-100 disabled:text-neutral-500 focus:outline-none focus:border-neutral-950"
+                    className="w-full rounded-full bg-white border border-neutral-300 px-5 py-2.5 text-sm text-neutral-950 disabled:bg-neutral-100 disabled:text-neutral-500 focus:outline-none focus:border-neutral-950"
                   >
                     {VEHICLE_CATALOG.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -432,7 +432,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
                     disabled={!canEditDriverDetails}
                     value={driverPlate}
                     onChange={(e) => setDriverPlate(e.target.value)}
-                    className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm font-mono text-neutral-950 disabled:bg-neutral-100 disabled:text-neutral-500 focus:outline-none focus:border-neutral-950"
+                    className="w-full rounded-full bg-white border border-neutral-300 px-5 py-2.5 text-sm font-mono text-neutral-950 disabled:bg-neutral-100 disabled:text-neutral-500 focus:outline-none focus:border-neutral-950"
                   />
                 </div>
                 <div>
@@ -444,7 +444,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
                     disabled={!canEditDriverDetails}
                     value={driverLicense}
                     onChange={(e) => setDriverLicense(e.target.value)}
-                    className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm font-mono text-neutral-950 disabled:bg-neutral-100 disabled:text-neutral-500 focus:outline-none focus:border-neutral-950"
+                    className="w-full rounded-full bg-white border border-neutral-300 px-5 py-2.5 text-sm font-mono text-neutral-950 disabled:bg-neutral-100 disabled:text-neutral-500 focus:outline-none focus:border-neutral-950"
                   />
                 </div>
                 <div>
@@ -456,7 +456,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
                     disabled={!canEditDriverDetails}
                     value={driverArea}
                     onChange={(e) => setDriverArea(e.target.value)}
-                    className="w-full rounded-2xl bg-white border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-950 disabled:bg-neutral-100 disabled:text-neutral-500 focus:outline-none focus:border-neutral-950"
+                    className="w-full rounded-full bg-white border border-neutral-300 px-5 py-2.5 text-sm text-neutral-950 disabled:bg-neutral-100 disabled:text-neutral-500 focus:outline-none focus:border-neutral-950"
                   />
                 </div>
               </div>
@@ -482,7 +482,7 @@ export function ProfileSection({ onOpenWorkspace }: ProfileSectionProps) {
               )}
             </form>
           ) : (
-            <div className="px-4 py-4 rounded-2xl border border-neutral-200/80 bg-white flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 py-4 rounded-none border border-neutral-200/80 bg-white flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-neutral-600">
                 {t(
                   'Complétez votre inscription véhicule dans l’Application Chauffeur pour recevoir des courses.',

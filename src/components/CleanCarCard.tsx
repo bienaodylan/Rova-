@@ -37,7 +37,7 @@ export function CleanCarCard() {
   };
 
   return (
-    <section aria-live="polite" className="rounded-[24px] bg-[var(--rova-accent-soft)] p-5">
+    <section aria-live="polite" className="rounded-none bg-[var(--rova-accent-soft)] p-5">
       {state === 'thanks' ? (
         <p className="font-display text-lg font-bold">{t('Merci !', 'Thank you!')}</p>
       ) : (
@@ -45,8 +45,8 @@ export function CleanCarCard() {
           <h2 className="font-display text-xl font-bold">{t('La voiture était propre ?', 'Was the car clean?')}</h2>
           {ride.destination && <p className="mt-0.5 text-sm text-[var(--rova-muted)] truncate">{ride.destination}</p>}
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <button type="button" disabled={state === 'sending'} onClick={() => void answer(true)} className="min-h-[52px] rounded-2xl bg-[var(--rova-accent)] text-white font-bold cursor-pointer disabled:opacity-50">{t('Oui', 'Yes')}</button>
-            <button type="button" disabled={state === 'sending'} onClick={() => void answer(false)} className="min-h-[52px] rounded-2xl bg-white font-bold cursor-pointer disabled:opacity-50">{t('Non', 'No')}</button>
+            <button type="button" disabled={state === 'sending'} onClick={() => void answer(true)} className="min-h-[52px] rounded-full bg-[var(--rova-accent)] text-white font-bold cursor-pointer disabled:opacity-50">{t('Oui', 'Yes')}</button>
+            <button type="button" disabled={state === 'sending'} onClick={() => void answer(false)} className="min-h-[52px] rounded-full bg-white font-bold cursor-pointer disabled:opacity-50">{t('Non', 'No')}</button>
           </div>
           {state === 'error' && <p role="alert" className="mt-3 text-sm">{t('Réponse non envoyée. Réessayez.', 'Not sent. Try again.')}</p>}
         </>

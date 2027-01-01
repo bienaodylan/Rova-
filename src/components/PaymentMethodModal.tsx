@@ -100,7 +100,7 @@ export function PaymentMethodModal({
       }
     >
       <div className="space-y-4">
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white overflow-hidden divide-y divide-[var(--rova-border)]">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white overflow-hidden divide-y divide-[var(--rova-border)]">
           {PAYMENT_METHODS_EN.map((pm) => {
             const Icon = METHOD_ICONS[pm.id] || CreditCard;
             const isSelected = selected === pm.id;
@@ -125,7 +125,7 @@ export function PaymentMethodModal({
               >
                 <div className="flex items-start gap-3.5 min-w-0">
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                    className={`w-10 h-10 rounded-none flex items-center justify-center shrink-0 transition-colors ${
                       isSelected
                         ? 'bg-[var(--rova-accent)] text-white'
                         : 'bg-[var(--rova-surface)] text-[var(--rova-ink)]'

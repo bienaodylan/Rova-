@@ -75,7 +75,7 @@
 }
 
 .rova-leaflet-map .leaflet-popup-content-wrapper {
-  border-radius: 12px !important;
+  border-radius: 0 !important;
   box-shadow: 0 10px 28px rgba(23, 23, 23, 0.14) !important;
   border: 1px solid #E5E5E5;
 }
@@ -228,8 +228,8 @@ body {
 }
 
 /*
- * Accueil : ce qui a une taille fixe (en-tête, barre de destination, bouton aéroport,
- * navigation) plus un minimum pour la voiture. Sert à choisir combien de lieux montrer.
+ * Accueil : tailles selon la hauteur du téléphone. `--fixed-parts` est la somme de tout ce
+ * qui ne bouge pas (en-tête, titre, destination, aéroport, navigation, marges).
  */
 @property --fixed-parts {
   syntax: '<length>';
@@ -237,5 +237,28 @@ body {
   initial-value: 0px;
 }
 .rova-home {
-  --fixed-parts: calc(var(--safe-top) + var(--nav-bottom) + 406px);
+  container-type: size;
+}
+.rova-home-fit {
+  --row-h: 48px;
+  --airport-h: 54px;
+  --fixed-parts: calc(var(--safe-top) + var(--nav-bottom) + 274px + var(--airport-h));
+}
+@container (min-height: 600px) {
+  .rova-home-fit {
+    --row-h: 54px;
+    --airport-h: 60px;
+  }
+}
+@container (min-height: 740px) {
+  .rova-home-fit {
+    --row-h: 58px;
+    --airport-h: 64px;
+  }
+}
+@container (min-height: 860px) {
+  .rova-home-fit {
+    --row-h: 64px;
+    --airport-h: 68px;
+  }
 }

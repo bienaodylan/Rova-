@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -24,7 +24,8 @@ import { BottomSheet } from '../components/BottomSheet';
 import { PrimaryTab } from '../components/InterfaceExplorerBar';
 import { getStatusLabel } from '../lib/logistics';
 
-const ROW_PX = 64;
+const MAX_ROWS = 4;
+const CAR_MIN_PX = 120;
 
 interface RovaHomeViewProps {
   onNavigateTab: (tab: PrimaryTab, accountSection?: string) => void;
@@ -68,27 +69,33 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
 
   const current = loadingData ? undefined : activeDeliveries[0];
 
-  // L'accueil tient sur un écran, quel que soit le téléphone : on montre les lieux qui
-  // rentrent, et la voiture prend toute la place qui reste.
+  // L'accueil tient sur un écran, quel que soit le téléphone. Les tailles fixes viennent du
+  // CSS (.rova-home-fit) ; ici on compte les lieux qui rentrent, et la voiture ne s'affiche
+  // que si elle a la place d'être grande.
   const pageRef = useRef<HTMLDivElement>(null);
+  const fitRef = useRef<HTMLDivElement>(null);
   const extrasRef = useRef<HTMLDivElement>(null);
-  const [rows, setRows] = useState(3);
-  useEffect(() => {
+  const [fit, setFit] = useState({ rows: MAX_ROWS, car: true });
+  useLayoutEffect(() => {
     const page = pageRef.current;
+    const inner = fitRef.current;
     const extras = extrasRef.current;
-    if (!page || !extras) return;
-    const fit = () => {
-      const height = page.clientHeight;
-      const style = getComputedStyle(page);
-      const room = height - extras.offsetHeight - parseFloat(style.getPropertyValue('--fixed-parts'));
-      setRows(Math.max(0, Math.min(height >= 900 ? 4 : 3, Math.floor(room / ROW_PX))));
+    if (!page || !inner || !extras) return;
+    const measure = () => {
+      const style = getComputedStyle(inner);
+      const row = parseFloat(style.getPropertyValue('--row-h'));
+      const room = page.clientHeight - extras.offsetHeight - parseFloat(style.getPropertyValue('--fixed-parts'));
+      const rows = Math.max(0, Math.min(MAX_ROWS, Math.floor(room / row)));
+      setFit({ rows, car: room - rows * row >= CAR_MIN_PX });
     };
-    const observer = new ResizeObserver(fit);
+    const observer = new ResizeObserver(measure);
     observer.observe(page);
     observer.observe(extras);
-    fit();
+    measure();
     return () => observer.disconnect();
   }, []);
+
+  const title = t('On va où ?', 'Where to?');
 
   const openNotifs = () => {
     setNotifsOpen(true);
@@ -96,7 +103,8 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
   };
 
   return (
-    <div ref={pageRef} className="rova-home h-[var(--app-h)] overflow-hidden flex flex-col">
+    <div ref={pageRef} className="rova-home h-[var(--app-h)] overflow-hidden">
+      <div ref={fitRef} className="rova-home-fit h-full flex flex-col">
       {/* Aplat vert : logo, question, destination */}
       <section aria-label={t('Commander une course', 'Book a ride')} className="flex-1 min-h-0 bg-[var(--rova-accent)] text-white overflow-hidden">
         <div className="h-full max-w-5xl mx-auto px-5 sm:px-8 pt-[calc(var(--safe-top)+0.5rem)] pb-5 flex flex-col">
@@ -123,33 +131,47 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
             )}
           </header>
 
-          <h1 className="sr-only">{t('Commander un taxi', 'Book a taxi')}</h1>
-
-          <div className="flex-1 min-h-0 py-3 flex items-center justify-center">
-            <img src={berline} alt="" width={720} height={342} className="w-auto h-auto max-w-full max-h-full sm:max-w-[460px] object-contain" />
-          </div>
+          {fit.car ? (
+            <>
+              <h1 className="shrink-0 pt-1 text-center font-display text-[36px] leading-[48px] font-bold">{title}</h1>
+              <div className="flex-1 min-h-0 py-1 flex items-center justify-center">
+                <motion.img
+                  initial={{ x: '70%', opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  src={berline}
+                  alt=""
+                  width={720}
+                  height={342}
+                  className="w-auto h-auto max-w-full max-h-full sm:max-w-[460px] object-contain"
+                />
+              </div>
+            </>
+          ) : (
+            <h1 className="flex-1 min-h-0 flex items-center justify-center text-center font-display text-[clamp(30px,11vw,46px)] leading-none font-bold">{title}</h1>
+          )}
 
           <motion.button
             type="button"
             whileTap={{ scale: 0.985 }}
             onClick={() => openComposer('single')}
-            className="shrink-0 w-full sm:max-w-xl sm:mx-auto min-h-[66px] pl-5 pr-3 rounded-[22px] bg-white text-[var(--rova-ink)] flex items-center gap-3.5 text-left cursor-pointer"
+            className="shrink-0 w-full sm:max-w-xl sm:mx-auto min-h-[66px] pl-6 pr-2.5 rounded-full bg-white text-[var(--rova-ink)] flex items-center gap-3.5 text-left cursor-pointer"
           >
             <Search className="w-6 h-6 shrink-0" />
             <span className="font-display text-lg font-bold flex-1 truncate">{t('Votre destination', 'Your destination')}</span>
-            <span className="w-12 h-12 rounded-2xl bg-[var(--rova-accent)] text-white flex items-center justify-center shrink-0">
+            <span className="w-12 h-12 rounded-full bg-[var(--rova-accent)] text-white flex items-center justify-center shrink-0">
               <ArrowRight className="w-5 h-5" />
             </span>
           </motion.button>
         </div>
       </section>
 
-      <div className="shrink-0 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-3 pb-[calc(4.75rem+var(--nav-bottom))]">
+      <div className="shrink-0 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-2 pb-[calc(4.5rem+var(--nav-bottom))]">
         <div ref={extrasRef} className="[&>*]:mb-2">
           <CleanCarCard />
 
         {current && (
-          <button type="button" onClick={() => openShipmentDetail(current.id)} className="shrink-0 w-full min-h-[68px] rounded-[20px] bg-[var(--rova-accent-soft)] pl-4 pr-3 flex items-center gap-3 text-left cursor-pointer">
+          <button type="button" onClick={() => openShipmentDetail(current.id)} className="shrink-0 w-full min-h-[68px] rounded-full bg-[var(--rova-accent-soft)] pl-6 pr-3 flex items-center gap-3 text-left cursor-pointer">
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-[var(--rova-muted)]">{getStatusLabel(current.status, lang)}</span>
               <span className="block font-bold truncate">{current.primaryDestinationLabel || t('Course en cours', 'Ride in progress')}</span>
@@ -161,7 +183,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
 
         <div className="mb-2">
           <SuggestionList
-            items={suggestions.slice(0, rows)}
+            items={suggestions.slice(0, fit.rows)}
             onSelect={(place) => openComposer('single', { id: place.id, ownerId: '', phone: '', name: place.title, address: place.address, lat: place.lat, lng: place.lng })}
           />
         </div>
@@ -170,15 +192,16 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
           type="button"
           whileTap={{ scale: 0.985 }}
           onClick={() => openComposer('scheduled', undefined, AIRPORT)}
-          className="shrink-0 w-full min-h-[68px] rounded-[20px] bg-[var(--rova-accent-soft)] px-4 flex items-center gap-3.5 text-left cursor-pointer"
+          className="shrink-0 w-full h-[var(--airport-h)] rounded-full bg-[var(--rova-accent-soft)] px-6 flex items-center gap-3.5 text-left cursor-pointer"
         >
           <PlaneLanding className="w-6 h-6 shrink-0 text-[var(--rova-accent-text)]" />
           <span className="flex-1 min-w-0">
             <span className="block font-display text-[17px] leading-tight font-bold">{t('Vous atterrissez ?', 'Landing soon?')}</span>
-            <span className="block mt-0.5 text-sm text-[var(--rova-muted)] truncate">{t('On vient vous chercher à l’aéroport', 'We pick you up at the airport')}</span>
+            <span className="block mt-0.5 text-sm text-[var(--rova-muted)] truncate">{t('On vient vous chercher', 'We pick you up at the airport')}</span>
           </span>
           <ChevronRight className="w-5 h-5 shrink-0" />
         </motion.button>
+      </div>
       </div>
 
       {/* Notifications Bottom Sheet */}
@@ -212,7 +235,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
                   }
                 }}
                 className={`py-3.5 space-y-0.5 ${
-                  n.deliveryId ? 'cursor-pointer hover:bg-[var(--rova-surface)]/60 -mx-2 px-3 rounded-2xl' : ''
+                  n.deliveryId ? 'cursor-pointer hover:bg-[var(--rova-surface)]/60 -mx-2 px-3 rounded-none' : ''
                 }`}
               >
                 <p className="text-sm font-semibold text-[var(--rova-ink)] flex items-center gap-2">

@@ -172,13 +172,13 @@ export function ShipmentDetailContent({
   return (
     <div className="space-y-6">
       {/* Map-First Operational View */}
-      <div className="overflow-hidden rounded-3xl border border-[var(--rova-border)]">
+      <div className="overflow-hidden rounded-none border border-[var(--rova-border)]">
         <RovaMap
           center={[delivery.pickupLat, delivery.pickupLng]}
           markers={markers}
           routeCoordinates={routeCoords}
           heightClass="h-[230px] sm:h-[260px]"
-          className="rounded-3xl border-0"
+          className="rounded-none border-0"
         />
       </div>
 
@@ -215,7 +215,7 @@ export function ShipmentDetailContent({
       {/* Courier & Vehicle Row */}
       <div className="flex items-center justify-between gap-3 py-1">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-10 rounded-xl bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
+          <div className="w-11 h-10 rounded-none bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
             <VehicleIllustration category={delivery.vehicleCategory} className="w-9 h-6 text-[var(--rova-ink)]" />
           </div>
           <div className="min-w-0">
@@ -284,7 +284,7 @@ export function ShipmentDetailContent({
           {t('Trajet', 'Trip')}
         </h3>
 
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white px-4 divide-y divide-[var(--rova-border)]">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white px-4 divide-y divide-[var(--rova-border)]">
           <div className="py-3.5 flex items-start gap-3">
             <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-[var(--rova-accent)] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
@@ -306,7 +306,7 @@ export function ShipmentDetailContent({
               <div key={stop.id} className="py-3.5 space-y-2.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <span className="mt-1.5 w-2.5 h-2.5 rounded-[2px] bg-[var(--rova-accent)] shrink-0" aria-hidden="true" />
+                    <span className="mt-1.5 w-2.5 h-2.5 rounded-none bg-[var(--rova-accent)] shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
                         {stops.length > 1 ? `#${stop.sequence} · ` : ''}
@@ -360,7 +360,7 @@ export function ShipmentDetailContent({
 
       {/* Post-pickup Policy Notice */}
       {isPostPickup && (
-        <div className="rounded-2xl border border-[var(--rova-border)] bg-[var(--rova-surface)]/70 px-4 py-3 text-xs text-[var(--rova-muted)] leading-relaxed">
+        <div className="rounded-none border border-[var(--rova-border)] bg-[var(--rova-surface)]/70 px-4 py-3 text-xs text-[var(--rova-muted)] leading-relaxed">
           {t(
             'La course a commencé. Pour un problème, contactez l’assistance.',
             'Parcel is in driver custody. Contact support to initiate a secure return to sender.'

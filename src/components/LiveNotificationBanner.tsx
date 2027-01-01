@@ -173,7 +173,7 @@ export function LiveNotificationBanner({ onOpenDelivery }: LiveNotificationBanne
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             role="status"
             aria-live="assertive"
-            className="pointer-events-auto rounded-3xl bg-[var(--rova-accent)] text-white border border-white/10 shadow-[0_18px_48px_rgba(0,0,0,0.28)] overflow-hidden"
+            className="pointer-events-auto rounded-none bg-[var(--rova-accent)] text-white border border-white/10 shadow-[0_18px_48px_rgba(0,0,0,0.28)] overflow-hidden"
           >
             <div className="flex items-start gap-3 p-3.5">
               <button
@@ -185,7 +185,7 @@ export function LiveNotificationBanner({ onOpenDelivery }: LiveNotificationBanne
                 }}
                 className="flex-1 min-w-0 flex items-start gap-3 text-left cursor-pointer focus:outline-none"
               >
-                <span className="relative mt-0.5 w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                <span className="relative mt-0.5 w-9 h-9 rounded-none bg-white/10 flex items-center justify-center shrink-0">
                   <Bell className="w-4 h-4 text-white" />
                   <span
                     className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-white ring-2 ring-neutral-950"

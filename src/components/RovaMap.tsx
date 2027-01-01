@@ -86,14 +86,14 @@ function RovaPinVisual({ marker }: { marker: MapMarkerItem }) {
   }
   if (marker.kind === 'pickup') {
     return (
-      <div className="w-7 h-7 bg-[var(--rova-accent)] text-white border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.3)] flex items-center justify-center font-mono text-[10px] font-bold rounded-[10px]">
+      <div className="w-7 h-7 bg-[var(--rova-accent)] text-white border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.3)] flex items-center justify-center font-mono text-[10px] font-bold rounded-none">
         P
       </div>
     );
   }
   if (marker.kind === 'stop') {
     return (
-      <div className="relative w-7 h-7 bg-white text-neutral-950 border-[2.5px] border-neutral-950 shadow-[0_2px_8px_rgba(0,0,0,0.25)] flex items-center justify-center font-mono text-[11px] font-bold rounded-[10px]">
+      <div className="relative w-7 h-7 bg-white text-neutral-950 border-[2.5px] border-neutral-950 shadow-[0_2px_8px_rgba(0,0,0,0.25)] flex items-center justify-center font-mono text-[11px] font-bold rounded-none">
         {marker.sequence ?? '•'}
       </div>
     );
@@ -630,11 +630,11 @@ function GoogleRovaMap({
 
   return (
     <div
-      className={`relative w-full rounded-3xl border border-neutral-200 bg-neutral-100 overflow-hidden ${className}`}
+      className={`relative w-full rounded-none border border-neutral-200 bg-neutral-100 overflow-hidden ${className}`}
     >
       {showSearchBar && (
         <div className="absolute top-3 left-3 right-3 z-[20] flex flex-col gap-1.5">
-          <div className="flex items-center rounded-2xl bg-white border border-neutral-200 shadow-sm overflow-hidden">
+          <div className="flex items-center rounded-full bg-white border border-neutral-200 shadow-sm overflow-hidden">
             <div className="pl-3.5 text-neutral-500">
               {searching || reversing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -683,7 +683,7 @@ function GoogleRovaMap({
           </div>
 
           {dropdownOpen && options.length > 0 && (
-            <div className="rounded-2xl bg-white border border-neutral-200 shadow-lg max-h-56 overflow-y-auto divide-y divide-neutral-100">
+            <div className="rounded-none bg-white border border-neutral-200 shadow-lg max-h-56 overflow-y-auto divide-y divide-neutral-100">
               {options.map((opt) => (
                 <button
                   key={opt.id}
@@ -782,7 +782,7 @@ function buildMarkerIcon(marker: MapMarkerItem): L.DivIcon {
   if (marker.kind === 'pickup') {
     return L.divIcon({
       className: 'rova-pickup-pin',
-      html: `<div style="width:28px;height:28px;background:#0a0a0a;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,monospace;font-size:10px;font-weight:700;border-radius:10px;">P</div>`,
+      html: `<div style="width:28px;height:28px;background:#0a0a0a;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,monospace;font-size:10px;font-weight:700;border-radius:0;">P</div>`,
       iconSize: [28, 28],
       iconAnchor: [14, 14],
     });
@@ -791,7 +791,7 @@ function buildMarkerIcon(marker: MapMarkerItem): L.DivIcon {
     const num = marker.sequence ?? '•';
     return L.divIcon({
       className: 'rova-stop-pin',
-      html: `<div style="width:28px;height:28px;background:#ffffff;color:#0a0a0a;border:2.5px solid #0a0a0a;box-shadow:0 2px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;border-radius:10px;">${num}</div>`,
+      html: `<div style="width:28px;height:28px;background:#ffffff;color:#0a0a0a;border:2.5px solid #0a0a0a;box-shadow:0 2px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;border-radius:0;">${num}</div>`,
       iconSize: [28, 28],
       iconAnchor: [14, 14],
     });
@@ -1152,11 +1152,11 @@ function LeafletRovaMap({
 
   return (
     <div
-      className={`relative w-full rounded-3xl border border-neutral-200 bg-neutral-100 overflow-hidden ${className}`}
+      className={`relative w-full rounded-none border border-neutral-200 bg-neutral-100 overflow-hidden ${className}`}
     >
       {showSearchBar && (
         <div className="absolute top-3 left-3 right-3 z-[400] flex flex-col gap-1.5">
-          <div className="flex items-center rounded-2xl bg-white border border-neutral-200 shadow-sm overflow-hidden">
+          <div className="flex items-center rounded-full bg-white border border-neutral-200 shadow-sm overflow-hidden">
             <div className="pl-3.5 text-neutral-500">
               {searching || reversing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -1205,7 +1205,7 @@ function LeafletRovaMap({
           </div>
 
           {dropdownOpen && results.length > 0 && (
-            <div className="rounded-2xl bg-white border border-neutral-200 shadow-lg max-h-56 overflow-y-auto divide-y divide-neutral-100">
+            <div className="rounded-none bg-white border border-neutral-200 shadow-lg max-h-56 overflow-y-auto divide-y divide-neutral-100">
               {results.map((r, i) => (
                 <button
                   key={`${r.lat}-${r.lng}-${i}`}

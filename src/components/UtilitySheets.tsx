@@ -49,7 +49,7 @@ export function SupportSheet() {
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as typeof category)}
-            className="w-full rounded-2xl border border-neutral-300 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+            className="w-full rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
           >
             <option value="delay">{t('Retard ou suivi en cours', 'Delay or active tracking')}</option>
             <option value="failed_delivery">{t('Course non effectuée', 'Failed ride')}</option>
@@ -70,7 +70,7 @@ export function SupportSheet() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('Décrivez votre besoin en quelques mots...', 'Describe how we can help...')}
-            className="w-full rounded-2xl border border-neutral-300 px-4 py-3 text-sm focus:outline-none focus:border-neutral-950"
+            className="w-full rounded-none border border-neutral-300 px-4 py-3 text-sm focus:outline-none focus:border-neutral-950"
           />
         </div>
 

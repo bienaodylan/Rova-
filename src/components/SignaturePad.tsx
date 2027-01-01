@@ -86,7 +86,7 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        className="w-full h-36 rounded-2xl border border-neutral-300 bg-white touch-none cursor-crosshair"
+        className="w-full h-36 rounded-none border border-neutral-300 bg-white touch-none cursor-crosshair"
       />
     </div>
   );

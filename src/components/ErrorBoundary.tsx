@@ -35,7 +35,7 @@ export class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-white text-neutral-950 flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-3xl border border-neutral-200 p-8 shadow-sm">
+          <div className="max-w-md w-full rounded-none border border-neutral-200 p-8 shadow-sm">
             <p className="text-xs font-mono tracking-wider uppercase text-neutral-500 mb-2">
               Rovia
             </p>

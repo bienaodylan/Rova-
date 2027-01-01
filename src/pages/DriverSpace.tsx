@@ -100,12 +100,12 @@ export function DriverSpace({ onBack, onSignIn }: { onBack: () => void; onSignIn
                 </li>
               ))}
             </ol>
-            <button type="button" onClick={onSignIn} className="w-full min-h-[64px] rounded-[20px] bg-[var(--rova-accent)] text-white font-display text-xl font-bold cursor-pointer">{t('Commencer', 'Start')}</button>
+            <button type="button" onClick={onSignIn} className="w-full min-h-[64px] rounded-full bg-[var(--rova-accent)] text-white font-display text-xl font-bold cursor-pointer">{t('Commencer', 'Start')}</button>
           </div>
         ) : failed ? (
           <div role="alert" className="space-y-4">
             <p>{t('Votre espace n’a pas pu s’ouvrir.', 'Your space could not be opened.')}</p>
-            <button type="button" onClick={() => void load()} className="min-h-[52px] px-6 rounded-2xl bg-[var(--rova-surface)] font-bold cursor-pointer">{t('Réessayer', 'Try again')}</button>
+            <button type="button" onClick={() => void load()} className="min-h-[52px] px-6 rounded-full bg-[var(--rova-surface)] font-bold cursor-pointer">{t('Réessayer', 'Try again')}</button>
           </div>
         ) : !status ? (
           <p role="status" className="flex items-center gap-2"><Loader2 className="w-5 h-5 animate-spin" />{t('Chargement…', 'Loading…')}</p>
@@ -123,7 +123,7 @@ export function DriverSpace({ onBack, onSignIn }: { onBack: () => void; onSignIn
                 <dt className="mt-1.5 text-sm text-[var(--rova-muted)]">{t('clients ont trouvé la voiture propre', 'riders found the car clean')}</dt>
               </div>
             </dl>
-            <button type="button" onClick={() => setRenew(true)} className="w-full min-h-[60px] rounded-[20px] bg-[var(--rova-accent)] text-white font-display text-lg font-bold inline-flex items-center justify-center gap-2.5 cursor-pointer">
+            <button type="button" onClick={() => setRenew(true)} className="w-full min-h-[60px] rounded-full bg-[var(--rova-accent)] text-white font-display text-lg font-bold inline-flex items-center justify-center gap-2.5 cursor-pointer">
               <Camera className="w-5 h-5" />{t('Envoyer mes photos du mois', 'Send my monthly photos')}
             </button>
             {due && <p className="text-sm text-[var(--rova-muted)]">{t('À faire avant le', 'Due by')} {due.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long' })}.</p>}
@@ -190,7 +190,7 @@ function CheckForm({ full, driver, note, onSent }: { full: boolean; driver: Driv
   const field = (name: keyof typeof form, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="block">
       <span className="text-sm font-semibold">{label}</span>
-      <input required value={form[name]} onChange={(e) => setForm((p) => ({ ...p, [name]: e.target.value }))} {...extra} className="mt-1.5 w-full min-h-[54px] rounded-2xl bg-[var(--rova-surface)] px-4 text-base" />
+      <input required value={form[name]} onChange={(e) => setForm((p) => ({ ...p, [name]: e.target.value }))} {...extra} className="mt-1.5 w-full min-h-[54px] rounded-full bg-[var(--rova-surface)] px-4 text-base" />
     </label>
   );
 
@@ -200,7 +200,7 @@ function CheckForm({ full, driver, note, onSent }: { full: boolean; driver: Driv
         const photo = photos[key];
         const label = PHOTO_LABEL[key][lang === 'fr' ? 0 : 1];
         return (
-          <label key={key} className="relative aspect-[4/3] rounded-[20px] overflow-hidden bg-[var(--rova-accent-soft)] flex flex-col items-center justify-center gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-[var(--rova-ink)]">
+          <label key={key} className="relative aspect-[4/3] rounded-none overflow-hidden bg-[var(--rova-accent-soft)] flex flex-col items-center justify-center gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-[var(--rova-ink)]">
             <input type="file" accept="image/*" aria-label={label} onChange={(e) => void pick(key, e.target.files?.[0])} className="sr-only" />
             {photo ? (
               <>
@@ -221,7 +221,7 @@ function CheckForm({ full, driver, note, onSent }: { full: boolean; driver: Driv
 
   return (
     <form onSubmit={send} className="space-y-8">
-      {note && <p role="status" className="rounded-2xl bg-[var(--rova-accent-soft)] px-4 py-3.5"><strong>{t('À corriger : ', 'To fix: ')}</strong>{note}</p>}
+      {note && <p role="status" className="rounded-none bg-[var(--rova-accent-soft)] px-4 py-3.5"><strong>{t('À corriger : ', 'To fix: ')}</strong>{note}</p>}
       {full && (
         <section className="space-y-4">
           <h2 className="font-display text-2xl font-extrabold">{t('Vous', 'You')}</h2>
@@ -243,7 +243,7 @@ function CheckForm({ full, driver, note, onSent }: { full: boolean; driver: Driv
         </section>
       )}
       {error && <p role="alert" className="text-[var(--rova-error)] font-semibold">{error}</p>}
-      <button type="submit" disabled={!ready || sent !== null} className="w-full min-h-[64px] rounded-[20px] bg-[var(--rova-accent)] text-white font-display text-xl font-bold inline-flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-45 disabled:cursor-default">
+      <button type="submit" disabled={!ready || sent !== null} className="w-full min-h-[64px] rounded-full bg-[var(--rova-accent)] text-white font-display text-xl font-bold inline-flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-45 disabled:cursor-default">
         {sent !== null && <Loader2 className="w-5 h-5 animate-spin" />}
         {sent !== null ? t(`Envoi ${sent} sur ${keys.length}`, `Sending ${sent} of ${keys.length}`) : count < keys.length ? t(`Photos : ${count} sur ${keys.length}`, `Photos: ${count} of ${keys.length}`) : t('Envoyer', 'Send')}
       </button>

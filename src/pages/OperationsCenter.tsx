@@ -1047,7 +1047,7 @@ export function OperationsCenter({
                 key={item.id}
                 type="button"
                 onClick={() => setSection(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition-colors ${
                   active ? 'bg-[var(--rova-accent)] text-white font-medium' : 'text-neutral-700 hover:bg-neutral-100'
                 }`}
               >
@@ -1183,7 +1183,7 @@ export function OperationsCenter({
                     sub: `15%: ${formatLocalMoney(kpis.platformCommission, 'GHS')}`,
                   },
                 ].map((kpi) => (
-                  <div key={kpi.label} className="rounded-2xl border border-neutral-200 p-4 bg-white space-y-1">
+                  <div key={kpi.label} className="rounded-none border border-neutral-200 p-4 bg-white space-y-1">
                     <p className="text-xs text-neutral-500">{kpi.label}</p>
                     <p className="font-mono text-xl font-bold tabular-nums text-neutral-950 truncate">
                       {kpi.value}
@@ -1194,7 +1194,7 @@ export function OperationsCenter({
               </div>
 
               {/* Isolated City Network & Operational Reconciliation Bar */}
-              <div className="rounded-2xl border border-neutral-200 bg-white p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="rounded-none border border-neutral-200 bg-white p-4 flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-neutral-950">
                     {t('Zones urbaines isolées & réconciliation moteur', 'Isolated urban zones & engine reconciliation')}
@@ -1223,7 +1223,7 @@ export function OperationsCenter({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 rounded-3xl border border-neutral-200 bg-white overflow-hidden">
+                <div className="lg:col-span-2 rounded-none border border-neutral-200 bg-white overflow-hidden">
                   <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between">
                     <div>
                       <h2 className="font-display text-sm font-bold">
@@ -1246,7 +1246,7 @@ export function OperationsCenter({
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-neutral-200 bg-white flex flex-col overflow-hidden">
+                <div className="rounded-none border border-neutral-200 bg-white flex flex-col overflow-hidden">
                   <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between">
                     <h2 className="font-display text-sm font-bold">
                       {t('Livreurs en ligne', 'Online Drivers')}
@@ -1317,7 +1317,7 @@ export function OperationsCenter({
               {dispatchTab === 'deliveries' && (
                 <div className="space-y-3">
                   {deliveries.length === 0 ? (
-                    <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center space-y-2">
+                    <div className="rounded-none border border-neutral-200 bg-white p-12 text-center space-y-2">
                       <Package className="w-6 h-6 mx-auto text-neutral-400" />
                       <p className="text-sm font-semibold">
                         {t('Aucune livraison enregistrée (Départ à zéro)', 'No deliveries yet (Starting fresh)')}
@@ -1331,7 +1331,7 @@ export function OperationsCenter({
                     </div>
                   ) : (
                     deliveries.map((del) => (
-                      <div key={del.id} className="rounded-3xl border border-neutral-200 bg-white p-5 space-y-4">
+                      <div key={del.id} className="rounded-none border border-neutral-200 bg-white p-5 space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -1363,7 +1363,7 @@ export function OperationsCenter({
                             <select
                               value={assignSelect[del.id] ?? del.driverUid ?? ''}
                               onChange={(e) => setAssignSelect((p) => ({ ...p, [del.id]: e.target.value }))}
-                              className="rounded-xl border border-neutral-300 px-3 py-1.5 text-xs bg-white"
+                              className="rounded-full border border-neutral-300 px-3 py-1.5 text-xs bg-white"
                             >
                               <option value="">{t('Choisir un livreur validé...', 'Select approved driver...')}</option>
                               {kpis.approvedDrivers.map((d) => (
@@ -1458,7 +1458,7 @@ export function OperationsCenter({
                         <select
                           value={resCityFilter}
                           onChange={(e) => setResCityFilter(e.target.value)}
-                          className="rounded-xl border border-neutral-300 px-3 py-1.5 text-xs bg-white"
+                          className="rounded-full border border-neutral-300 px-3 py-1.5 text-xs bg-white"
                         >
                           <option value="all">{t('Toutes les villes', 'All cities')}</option>
                           {activeCities.map((c) => (
@@ -1471,7 +1471,7 @@ export function OperationsCenter({
                     </div>
 
                     {filteredOpsReservations.length === 0 ? (
-                      <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center space-y-2">
+                      <div className="rounded-none border border-neutral-200 bg-white p-12 text-center space-y-2">
                         <Calendar className="w-6 h-6 mx-auto text-neutral-400" />
                         <p className="text-sm font-semibold">
                           {t('Aucune réservation dans cette vue (0)', 'No reservations in this view (0)')}
@@ -1479,7 +1479,7 @@ export function OperationsCenter({
                       </div>
                     ) : (
                       filteredOpsReservations.map((res) => (
-                        <div key={res.id} className="rounded-3xl border border-neutral-200 bg-white p-5 space-y-3">
+                        <div key={res.id} className="rounded-none border border-neutral-200 bg-white p-5 space-y-3">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -1497,20 +1497,20 @@ export function OperationsCenter({
                                 {res.reservationDate} ({res.startTime}–{res.endTime}) · {res.pickupAddress}
                               </p>
                               <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                                <span className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-800 font-medium">
+                                <span className="px-2 py-0.5 rounded-none bg-neutral-100 text-neutral-800 font-medium">
                                   {t('Statut :', 'Status:')} {res.reservationStatus || res.status}
                                 </span>
                                 {res.paymentStatus && (
-                                  <span className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 font-medium">
+                                  <span className="px-2 py-0.5 rounded-none bg-neutral-100 text-neutral-700 font-medium">
                                     {t('Paiement :', 'Payment:')} {res.paymentStatus}
                                   </span>
                                 )}
-                                <span className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 font-medium">
+                                <span className="px-2 py-0.5 rounded-none bg-neutral-100 text-neutral-700 font-medium">
                                   {t('Chauffeur :', 'Driver:')}{' '}
                                   {res.assignedDriverName || (res.driverUid ? res.driverUid.slice(0, 8) : t('Non assigné', 'Unassigned'))}
                                 </span>
                                 {res.escalationReason && (
-                                  <span className="px-2 py-0.5 rounded-md bg-red-50 text-red-700 font-semibold">
+                                  <span className="px-2 py-0.5 rounded-none bg-red-50 text-red-700 font-semibold">
                                     {res.escalationReason}
                                   </span>
                                 )}
@@ -1525,7 +1525,7 @@ export function OperationsCenter({
                               <select
                                 value={resAssignDriver[res.id] ?? res.driverUid ?? ''}
                                 onChange={(e) => setResAssignDriver((p) => ({ ...p, [res.id]: e.target.value }))}
-                                className="rounded-xl border border-neutral-300 px-3 py-1.5 text-xs bg-white"
+                                className="rounded-full border border-neutral-300 px-3 py-1.5 text-xs bg-white"
                               >
                                 <option value="">{t('Affecter un chauffeur validé...', 'Assign approved driver...')}</option>
                                 {kpis.approvedDrivers.map((d) => (
@@ -1612,7 +1612,7 @@ export function OperationsCenter({
               </div>
 
               {filteredDrivers.length === 0 ? (
-                <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center space-y-2">
+                <div className="rounded-none border border-neutral-200 bg-white p-12 text-center space-y-2">
                   <UserCheck className="w-6 h-6 mx-auto text-neutral-400" />
                   <p className="text-sm font-semibold">
                     {t('Aucun dossier chauffeur (0)', 'No driver profiles (0)')}
@@ -1627,7 +1627,7 @@ export function OperationsCenter({
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {filteredDrivers.map((drv) => (
-                    <div key={drv.id} className="rounded-3xl border border-neutral-200 bg-white p-5 space-y-4">
+                    <div key={drv.id} className="rounded-none border border-neutral-200 bg-white p-5 space-y-4">
                       <div className="flex items-start justify-between">
                         <div>
                           <p className="font-semibold text-sm">{drv.fullName}</p>
@@ -1637,7 +1637,7 @@ export function OperationsCenter({
                         </div>
                         <span className="font-mono text-xs uppercase text-neutral-600">{drv.approvalStatus}</span>
                       </div>
-                      <div className="rounded-2xl bg-neutral-50 p-3 text-xs grid grid-cols-2 gap-2">
+                      <div className="rounded-none bg-neutral-50 p-3 text-xs grid grid-cols-2 gap-2">
                         <span>{getVehicleLabel(drv.vehicleCategory, lang)}</span>
                         <span className="font-mono">{drv.vehiclePlate}</span>
                         <span className="font-mono text-neutral-500">{drv.licenseNumber}</span>
@@ -1693,7 +1693,7 @@ export function OperationsCenter({
               {showVehicleForm && (
                 <form
                   onSubmit={handleCreateVehicle}
-                  className="rounded-3xl border border-neutral-950 bg-white p-6 space-y-4"
+                  className="rounded-none border border-neutral-950 bg-white p-6 space-y-4"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <input
@@ -1702,7 +1702,7 @@ export function OperationsCenter({
                       placeholder={t('N° Flotte (ex. RV-001)', 'Fleet # (RV-001)')}
                       value={vehicleForm.fleetNumber}
                       onChange={(e) => setVehicleForm((p) => ({ ...p, fleetNumber: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                     <input
                       type="text"
@@ -1710,12 +1710,12 @@ export function OperationsCenter({
                       placeholder={t('Immatriculation', 'Registration plate')}
                       value={vehicleForm.registration}
                       onChange={(e) => setVehicleForm((p) => ({ ...p, registration: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                     <select
                       value={vehicleForm.category}
                       onChange={(e) => setVehicleForm((p) => ({ ...p, category: e.target.value as VehicleCategory }))}
-                      className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 bg-white px-3 py-2 text-xs"
                     >
                       {VEHICLE_CATALOG.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -1728,7 +1728,7 @@ export function OperationsCenter({
                       placeholder={t('Zone de service', 'Service area')}
                       value={vehicleForm.serviceArea}
                       onChange={(e) => setVehicleForm((p) => ({ ...p, serviceArea: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                   </div>
                   <div className="flex justify-end gap-2">
@@ -1750,14 +1750,14 @@ export function OperationsCenter({
               )}
 
               {vehicles.length === 0 ? (
-                <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center space-y-2">
+                <div className="rounded-none border border-neutral-200 bg-white p-12 text-center space-y-2">
                   <Truck className="w-6 h-6 mx-auto text-neutral-400" />
                   <p className="text-sm font-semibold">
                     {t('Aucun véhicule dans le parc (0)', 'No vehicles registered (0)')}
                   </p>
                 </div>
               ) : (
-                <div className="rounded-3xl border border-neutral-200 bg-white overflow-x-auto">
+                <div className="rounded-none border border-neutral-200 bg-white overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500">
                       <tr>
@@ -1779,7 +1779,7 @@ export function OperationsCenter({
                             <select
                               value={v.status}
                               onChange={(e) => handleUpdateVehicleStatus(v, e.target.value as VehicleRecord['status'])}
-                              className="rounded-xl border border-neutral-300 bg-white px-2.5 py-1 text-xs"
+                              className="rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-xs"
                             >
                               {(['available', 'assigned', 'in_operation', 'reserved', 'maintenance', 'inactive', 'suspended'] as const).map(
                                 (st) => (
@@ -1824,7 +1824,7 @@ export function OperationsCenter({
               {showEquipForm && (
                 <form
                   onSubmit={handleCreateEquipment}
-                  className="rounded-3xl border border-neutral-950 bg-white p-5 space-y-3"
+                  className="rounded-none border border-neutral-950 bg-white p-5 space-y-3"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <input
@@ -1833,14 +1833,14 @@ export function OperationsCenter({
                       placeholder={t('Nom (ex. Caisson Rovia 45L)', 'Item name')}
                       value={equipForm.name}
                       onChange={(e) => setEquipForm((p) => ({ ...p, name: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                     <select
                       value={equipForm.category}
                       onChange={(e) =>
                         setEquipForm((p) => ({ ...p, category: e.target.value as EquipmentRecord['category'] }))
                       }
-                      className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 bg-white px-3 py-2 text-xs"
                     >
                       {EQUIPMENT_CATEGORIES.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -1853,14 +1853,14 @@ export function OperationsCenter({
                       placeholder={t('Taille / Format', 'Size')}
                       value={equipForm.size}
                       onChange={(e) => setEquipForm((p) => ({ ...p, size: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                     <input
                       type="number"
                       min={0}
                       value={equipForm.totalStock}
                       onChange={(e) => setEquipForm((p) => ({ ...p, totalStock: Number(e.target.value) }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                   </div>
                   <div className="flex justify-end">
@@ -1872,7 +1872,7 @@ export function OperationsCenter({
               )}
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 rounded-3xl border border-neutral-200 bg-white overflow-hidden">
+                <div className="lg:col-span-2 rounded-none border border-neutral-200 bg-white overflow-hidden">
                   {equipment.length === 0 ? (
                     <div className="p-12 text-center space-y-2">
                       <Boxes className="w-6 h-6 mx-auto text-neutral-400" />
@@ -1897,7 +1897,7 @@ export function OperationsCenter({
 
                 <form
                   onSubmit={handleAssignEquipment}
-                  className="rounded-3xl border border-neutral-200 bg-white p-5 space-y-3 h-fit"
+                  className="rounded-none border border-neutral-200 bg-white p-5 space-y-3 h-fit"
                 >
                   <h3 className="font-display text-sm font-bold">
                     {t('Attribuer à un livreur', 'Issue to driver')}
@@ -1906,7 +1906,7 @@ export function OperationsCenter({
                     required
                     value={assignEquipForm.equipmentId}
                     onChange={(e) => setAssignEquipForm((p) => ({ ...p, equipmentId: e.target.value }))}
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs"
+                    className="w-full rounded-full border border-neutral-300 bg-white px-3 py-2 text-xs"
                   >
                     <option value="">{t('Choisir un article...', 'Select item...')}</option>
                     {equipment.filter((e) => e.availableStock > 0).map((eq) => (
@@ -1919,7 +1919,7 @@ export function OperationsCenter({
                     required
                     value={assignEquipForm.driverId}
                     onChange={(e) => setAssignEquipForm((p) => ({ ...p, driverId: e.target.value }))}
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs"
+                    className="w-full rounded-full border border-neutral-300 bg-white px-3 py-2 text-xs"
                   >
                     <option value="">{t('Choisir un livreur...', 'Select driver...')}</option>
                     {drivers.map((d) => (
@@ -1934,7 +1934,7 @@ export function OperationsCenter({
                     max={100}
                     value={assignEquipForm.quantity}
                     onChange={(e) => setAssignEquipForm((p) => ({ ...p, quantity: Number(e.target.value) }))}
-                    className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                    className="w-full rounded-full border border-neutral-300 px-3 py-2 text-xs"
                   />
                   <button
                     type="submit"
@@ -1946,7 +1946,7 @@ export function OperationsCenter({
               </div>
 
               {equipmentAssignments.length > 0 && (
-                <div className="rounded-3xl border border-neutral-200 bg-white divide-y divide-neutral-100">
+                <div className="rounded-none border border-neutral-200 bg-white divide-y divide-neutral-100">
                   {equipmentAssignments.map((a) => (
                     <div key={a.id} className="p-4 flex items-center justify-between text-xs">
                       <span>
@@ -1990,7 +1990,7 @@ export function OperationsCenter({
               {showPartnerForm && (
                 <form
                   onSubmit={handleCreatePartner}
-                  className="rounded-3xl border border-neutral-950 bg-white p-5 space-y-3"
+                  className="rounded-none border border-neutral-950 bg-white p-5 space-y-3"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <input
@@ -1999,7 +1999,7 @@ export function OperationsCenter({
                       placeholder={t('Raison sociale', 'Company name')}
                       value={partnerForm.companyName}
                       onChange={(e) => setPartnerForm((p) => ({ ...p, companyName: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                     <input
                       type="text"
@@ -2007,7 +2007,7 @@ export function OperationsCenter({
                       placeholder={t('Nom du contact', 'Contact name')}
                       value={partnerForm.contactName}
                       onChange={(e) => setPartnerForm((p) => ({ ...p, contactName: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                     <input
                       type="email"
@@ -2015,7 +2015,7 @@ export function OperationsCenter({
                       placeholder={t('E-mail', 'Email')}
                       value={partnerForm.contactEmail}
                       onChange={(e) => setPartnerForm((p) => ({ ...p, contactEmail: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                     <input
                       type="tel"
@@ -2023,14 +2023,14 @@ export function OperationsCenter({
                       placeholder={t('Téléphone', 'Phone')}
                       value={partnerForm.contactPhone}
                       onChange={(e) => setPartnerForm((p) => ({ ...p, contactPhone: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                     <select
                       value={partnerForm.partnerType}
                       onChange={(e) =>
                         setPartnerForm((p) => ({ ...p, partnerType: e.target.value as PartnerRecord['partnerType'] }))
                       }
-                      className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 bg-white px-3 py-2 text-xs"
                     >
                       {PARTNER_TYPES.map((pt) => (
                         <option key={pt.id} value={pt.id}>
@@ -2043,7 +2043,7 @@ export function OperationsCenter({
                       placeholder={t('Zone de service', 'Service area')}
                       value={partnerForm.serviceArea}
                       onChange={(e) => setPartnerForm((p) => ({ ...p, serviceArea: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                   </div>
                   <div className="flex justify-end">
@@ -2055,14 +2055,14 @@ export function OperationsCenter({
               )}
 
               {partners.length === 0 ? (
-                <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center space-y-2">
+                <div className="rounded-none border border-neutral-200 bg-white p-12 text-center space-y-2">
                   <Handshake className="w-6 h-6 mx-auto text-neutral-400" />
                   <p className="text-sm font-semibold">{t('Aucun partenaire enregistré (0)', 'No partners yet (0)')}</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {partners.map((pt) => (
-                    <div key={pt.id} className="rounded-3xl border border-neutral-200 bg-white p-5 space-y-3 text-xs">
+                    <div key={pt.id} className="rounded-none border border-neutral-200 bg-white p-5 space-y-3 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-sm">{pt.companyName}</span>
                         <span className="font-mono uppercase">{pt.status}</span>
@@ -2133,7 +2133,7 @@ export function OperationsCenter({
               {showPricingForm && (
                 <form
                   onSubmit={handleSavePricingRule}
-                  className="rounded-3xl border border-neutral-950 bg-white p-5 space-y-3"
+                  className="rounded-none border border-neutral-950 bg-white p-5 space-y-3"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <input
@@ -2141,14 +2141,14 @@ export function OperationsCenter({
                       required
                       value={pricingForm.zoneName}
                       onChange={(e) => setPricingForm((p) => ({ ...p, zoneName: e.target.value }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                     />
                     <select
                       value={pricingForm.vehicleCategory}
                       onChange={(e) =>
                         setPricingForm((p) => ({ ...p, vehicleCategory: e.target.value as VehicleCategory }))
                       }
-                      className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 bg-white px-3 py-2 text-xs"
                     >
                       {VEHICLE_CATALOG.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -2161,7 +2161,7 @@ export function OperationsCenter({
                       step="0.5"
                       value={pricingForm.baseFee}
                       onChange={(e) => setPricingForm((p) => ({ ...p, baseFee: Number(e.target.value) }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                       placeholder="Base"
                     />
                     <input
@@ -2169,7 +2169,7 @@ export function OperationsCenter({
                       step="0.5"
                       value={pricingForm.perKmRate}
                       onChange={(e) => setPricingForm((p) => ({ ...p, perKmRate: Number(e.target.value) }))}
-                      className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                      className="rounded-full border border-neutral-300 px-3 py-2 text-xs"
                       placeholder="/km"
                     />
                   </div>
@@ -2182,14 +2182,14 @@ export function OperationsCenter({
               )}
 
               {pricingRules.length === 0 ? (
-                <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center space-y-2">
+                <div className="rounded-none border border-neutral-200 bg-white p-12 text-center space-y-2">
                   <Sliders className="w-6 h-6 mx-auto text-neutral-400" />
                   <p className="text-sm font-semibold">
                     {t('Aucune règle tarifaire personnalisée (0)', 'No custom pricing rules (0)')}
                   </p>
                 </div>
               ) : (
-                <div className="rounded-3xl border border-neutral-200 bg-white overflow-x-auto">
+                <div className="rounded-none border border-neutral-200 bg-white overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500">
                       <tr>
@@ -2256,19 +2256,19 @@ export function OperationsCenter({
               {govTab === 'finance' && (
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="rounded-3xl border border-neutral-200 bg-white p-5">
+                    <div className="rounded-none border border-neutral-200 bg-white p-5">
                       <p className="text-xs text-neutral-500">{t('Volume brut', 'Gross Volume')}</p>
                       <p className="font-mono text-2xl font-bold tabular-nums mt-1">
                         {formatLocalMoney(kpis.grossRevenue, 'GHS')}
                       </p>
                     </div>
-                    <div className="rounded-3xl border border-neutral-200 bg-white p-5">
+                    <div className="rounded-none border border-neutral-200 bg-white p-5">
                       <p className="text-xs text-neutral-500">{t('Commission Rovia (15%)', 'Platform Fee (15%)')}</p>
                       <p className="font-mono text-2xl font-bold tabular-nums mt-1">
                         {formatLocalMoney(kpis.platformCommission, 'GHS')}
                       </p>
                     </div>
-                    <div className="rounded-3xl border border-neutral-200 bg-white p-5">
+                    <div className="rounded-none border border-neutral-200 bg-white p-5">
                       <p className="text-xs text-neutral-500">{t('Reversements livreurs (85%)', 'Driver Payouts (85%)')}</p>
                       <p className="font-mono text-2xl font-bold tabular-nums mt-1">
                         {formatLocalMoney(kpis.driverPayouts, 'GHS')}
@@ -2277,7 +2277,7 @@ export function OperationsCenter({
                   </div>
 
                   {/* Payment Methods kept strictly in English */}
-                  <div className="rounded-3xl border border-neutral-200 bg-white overflow-hidden">
+                  <div className="rounded-none border border-neutral-200 bg-white overflow-hidden">
                     <div className="px-5 py-4 border-b border-neutral-100 font-display text-sm font-bold">
                       {t('Écritures financières · Payment Methods', 'Settlement Entries · Payment Methods')}
                     </div>
@@ -2320,13 +2320,13 @@ export function OperationsCenter({
               {govTab === 'incidents' && (
                 <div className="space-y-3">
                   {incidents.length === 0 ? (
-                    <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center space-y-2">
+                    <div className="rounded-none border border-neutral-200 bg-white p-12 text-center space-y-2">
                       <ShieldCheck className="w-6 h-6 mx-auto text-neutral-400" />
                       <p className="text-sm font-semibold">{t('Aucun incident signalé (0)', 'No incidents (0)')}</p>
                     </div>
                   ) : (
                     incidents.map((inc) => (
-                      <div key={inc.id} className="rounded-3xl border border-neutral-200 bg-white p-5 space-y-3">
+                      <div key={inc.id} className="rounded-none border border-neutral-200 bg-white p-5 space-y-3">
                         <p className="text-sm">{inc.description}</p>
                         <div className="flex flex-wrap gap-2">
                           <input
@@ -2334,7 +2334,7 @@ export function OperationsCenter({
                             placeholder={t('Notes de résolution...', 'Resolution notes...')}
                             value={resolutionDraft[inc.id] ?? inc.resolutionNotes ?? ''}
                             onChange={(e) => setResolutionDraft((p) => ({ ...p, [inc.id]: e.target.value }))}
-                            className="flex-1 rounded-xl border border-neutral-300 px-3 py-1.5 text-xs"
+                            className="flex-1 rounded-full border border-neutral-300 px-3 py-1.5 text-xs"
                           />
                           {inc.status !== 'resolved' && (
                             <button
@@ -2355,13 +2355,13 @@ export function OperationsCenter({
               {govTab === 'waitlist' && (
                 <div className="space-y-3">
                   {waitlist.length === 0 ? (
-                    <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center space-y-2">
+                    <div className="rounded-none border border-neutral-200 bg-white p-12 text-center space-y-2">
                       <Inbox className="w-6 h-6 mx-auto text-neutral-400" />
                       <p className="text-sm font-semibold">{t('Aucune demande en attente (0)', 'No waitlist entries (0)')}</p>
                     </div>
                   ) : (
                     waitlist.map((w) => (
-                      <div key={w.id} className="rounded-3xl border border-neutral-200 bg-white p-4 flex items-center justify-between text-xs">
+                      <div key={w.id} className="rounded-none border border-neutral-200 bg-white p-4 flex items-center justify-between text-xs">
                         <div>
                           <p className="font-semibold">{w.name} ({w.email})</p>
                           <p className="text-neutral-500">{w.platform} · {w.company || w.city || ''}</p>
@@ -2380,7 +2380,7 @@ export function OperationsCenter({
               )}
 
               {govTab === 'audit' && (
-                <div className="rounded-3xl border border-neutral-200 bg-white divide-y divide-neutral-100">
+                <div className="rounded-none border border-neutral-200 bg-white divide-y divide-neutral-100">
                   {auditLogs.length === 0 ? (
                     <div className="p-12 text-center space-y-2">
                       <ClipboardList className="w-6 h-6 mx-auto text-neutral-400" />

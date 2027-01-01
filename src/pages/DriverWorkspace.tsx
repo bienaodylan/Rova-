@@ -869,7 +869,7 @@ export function DriverWorkspace({
 
           {/* Inline Live Status / GPS Toast Strip */}
           {(banner || gpsNotice) && (
-            <div className="rounded-2xl bg-[var(--rova-accent)] text-white px-4 py-3 text-xs flex items-center justify-between gap-3">
+            <div className="rounded-none bg-[var(--rova-accent)] text-white px-4 py-3 text-xs flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 min-w-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" aria-hidden="true" />
                 <span className="truncate">{banner || gpsNotice}</span>
@@ -930,7 +930,7 @@ export function DriverWorkspace({
                     </section>
 
                     {/* Dominant Primary Hero Card (Black / White / Red matching RovaHomeView) */}
-                    <section className="rounded-3xl bg-[var(--rova-accent)] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden">
+                    <section className="rounded-none bg-[var(--rova-accent)] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden">
                       <div className="space-y-2 relative z-10 max-w-xl">
                         <p className="text-xs font-medium text-neutral-400 flex items-center gap-2">
                           <span
@@ -1001,7 +1001,7 @@ export function DriverWorkspace({
 
                     {/* Clean 3-Column KPI Strip (Matches RovaActivityView) */}
                     <section className="grid grid-cols-3 gap-3">
-                      <div className="rounded-2xl bg-white border border-neutral-200/80 p-4">
+                      <div className="rounded-none bg-white border border-neutral-200/80 p-4">
                         <p className="text-xs text-neutral-500 flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" aria-hidden="true" />
                           <span>{t('Disponibles', 'Available')}</span>
@@ -1010,13 +1010,13 @@ export function DriverWorkspace({
                           {pendingJobs.length}
                         </p>
                       </div>
-                      <div className="rounded-2xl bg-white border border-neutral-200/80 p-4">
+                      <div className="rounded-none bg-white border border-neutral-200/80 p-4">
                         <p className="text-xs text-neutral-500">{t('Terminées', 'Delivered')}</p>
                         <p className="font-mono text-xl font-bold text-neutral-950 mt-1 tabular-nums">
                           {driver?.completedDeliveries || 0}
                         </p>
                       </div>
-                      <div className="rounded-2xl bg-white border border-neutral-200/80 p-4">
+                      <div className="rounded-none bg-white border border-neutral-200/80 p-4">
                         <p className="text-xs text-neutral-500">{t('Revenus', 'Earnings')}</p>
                         <p className="font-mono text-base sm:text-xl font-bold text-neutral-950 mt-1 tabular-nums truncate">
                           {formatLocalMoney(driver?.earningsTotal || 0, region.currency)}
@@ -1025,7 +1025,7 @@ export function DriverWorkspace({
                     </section>
 
                     {driver && driver.approvalStatus !== 'approved' && (
-                      <div className="rounded-2xl border border-neutral-300 bg-white p-4 text-xs text-neutral-700 space-y-1">
+                      <div className="rounded-none border border-neutral-300 bg-white p-4 text-xs text-neutral-700 space-y-1">
                         <p className="font-semibold text-neutral-950 flex items-center gap-2">
                           <span className="w-2 h-2 rounded-full bg-red-600" aria-hidden="true" />
                           {t('Validation en attente par les Opérations', 'Operations verification pending')}
@@ -1051,7 +1051,7 @@ export function DriverWorkspace({
                       </div>
 
                       {pendingJobs.length === 0 ? (
-                        <div className="rounded-3xl bg-white border border-neutral-200/80 p-8 sm:p-10 text-center space-y-3">
+                        <div className="rounded-none bg-white border border-neutral-200/80 p-8 sm:p-10 text-center space-y-3">
                           <div className="flex justify-center">
                             <TrackingParcelIllustration className="w-28 h-20" />
                           </div>
@@ -1070,12 +1070,12 @@ export function DriverWorkspace({
                           {pendingJobs.map((job) => (
                             <div
                               key={job.id}
-                              className="rounded-3xl bg-white border border-neutral-200/80 p-5 flex flex-col justify-between gap-4 hover:border-neutral-950 transition-colors"
+                              className="rounded-none bg-white border border-neutral-200/80 p-5 flex flex-col justify-between gap-4 hover:border-neutral-950 transition-colors"
                             >
                               <div className="space-y-3">
                                 <div className="flex items-center justify-between gap-3">
                                   <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="w-10 h-10 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-center shrink-0">
+                                    <div className="w-10 h-10 rounded-none bg-neutral-50 border border-neutral-200 flex items-center justify-center shrink-0">
                                       <VehicleIllustration
                                         category={job.vehicleCategory}
                                         className="w-8 h-5 text-neutral-900"
@@ -1155,8 +1155,8 @@ export function DriverWorkspace({
                     </div>
 
                     {!activeDelivery ? (
-                      <div className="rounded-3xl bg-white border border-neutral-200/80 p-10 text-center space-y-3">
-                        <div className="w-12 h-12 rounded-2xl bg-neutral-100 mx-auto flex items-center justify-center">
+                      <div className="rounded-none bg-white border border-neutral-200/80 p-10 text-center space-y-3">
+                        <div className="w-12 h-12 rounded-none bg-neutral-100 mx-auto flex items-center justify-center">
                           <Navigation className="w-5 h-5 text-neutral-700" />
                         </div>
                         <p className="font-display text-base font-bold text-neutral-950">
@@ -1182,7 +1182,7 @@ export function DriverWorkspace({
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         {/* Left column: Map & Live Status */}
                         <div className="lg:col-span-7 space-y-4">
-                          <div className="rounded-3xl bg-white border border-neutral-200/80 p-5 space-y-4">
+                          <div className="rounded-none bg-white border border-neutral-200/80 p-5 space-y-4">
                             <div className="flex items-start justify-between gap-3">
                               <div>
                                 <p className="font-mono text-xs text-neutral-500">
@@ -1258,7 +1258,7 @@ export function DriverWorkspace({
                           <h2 className="font-display text-sm font-bold text-neutral-950">
                             {t('Arrêts & notifications destinataires', 'Stops & recipient alerts')}
                           </h2>
-                          <div className="rounded-3xl bg-white border border-neutral-200/80 divide-y divide-neutral-100 overflow-hidden">
+                          <div className="rounded-none bg-white border border-neutral-200/80 divide-y divide-neutral-100 overflow-hidden">
                             <div className="p-4 bg-neutral-50/70 flex items-start gap-3">
                               <div className="w-6 h-6 rounded-full bg-[var(--rova-accent)] text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                                 P
@@ -1342,7 +1342,7 @@ export function DriverWorkspace({
                       </p>
                     </div>
 
-                    <div className="rounded-3xl bg-[var(--rova-accent)] text-white p-6 sm:p-7 space-y-2">
+                    <div className="rounded-none bg-[var(--rova-accent)] text-white p-6 sm:p-7 space-y-2">
                       <p className="text-xs text-neutral-400 flex items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-red-600" aria-hidden="true" />
                         <span>{t('Gains cumulés (85% net)', 'Total net earnings (85%)')}</span>
@@ -1370,7 +1370,7 @@ export function DriverWorkspace({
                         {t('Historique des courses terminées', 'Completed rides')}
                       </h2>
                       {completedDeliveries.length === 0 ? (
-                        <div className="rounded-3xl bg-white border border-neutral-200/80 p-10 text-center space-y-3">
+                        <div className="rounded-none bg-white border border-neutral-200/80 p-10 text-center space-y-3">
                           <div className="flex justify-center">
                             <ActivityLedgerIllustration className="w-32 h-24" />
                           </div>
@@ -1385,7 +1385,7 @@ export function DriverWorkspace({
                           </p>
                         </div>
                       ) : (
-                        <div className="rounded-3xl bg-white border border-neutral-200/80 divide-y divide-neutral-100 overflow-hidden">
+                        <div className="rounded-none bg-white border border-neutral-200/80 divide-y divide-neutral-100 overflow-hidden">
                           {completedDeliveries.map((d) => (
                             <div
                               key={d.id}
@@ -1436,7 +1436,7 @@ export function DriverWorkspace({
                     {!driver ? (
                       <form
                         onSubmit={handleSubmitRegistration}
-                        className="rounded-3xl bg-white border border-neutral-200/80 p-6 space-y-4"
+                        className="rounded-none bg-white border border-neutral-200/80 p-6 space-y-4"
                       >
                         <div className="space-y-1">
                           <h2 className="font-display text-base font-bold text-neutral-950">
@@ -1456,7 +1456,7 @@ export function DriverWorkspace({
                             placeholder={t('Nom complet', 'Full name')}
                             value={regForm.fullName}
                             onChange={(e) => setRegForm((p) => ({ ...p, fullName: e.target.value }))}
-                            className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+                            className="w-full rounded-full border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
                           />
                           <input
                             type="tel"
@@ -1464,7 +1464,7 @@ export function DriverWorkspace({
                             placeholder={t('Téléphone', 'Phone number')}
                             value={regForm.phone}
                             onChange={(e) => setRegForm((p) => ({ ...p, phone: e.target.value }))}
-                            className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+                            className="w-full rounded-full border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
                           />
                           <select
                             value={regForm.vehicleCategory}
@@ -1474,7 +1474,7 @@ export function DriverWorkspace({
                                 vehicleCategory: e.target.value as VehicleCategory,
                               }))
                             }
-                            className="sm:col-span-2 w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+                            className="sm:col-span-2 w-full rounded-full border border-neutral-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
                           >
                             {VEHICLE_CATALOG.map((v) => (
                               <option key={v.id} value={v.id}>
@@ -1490,7 +1490,7 @@ export function DriverWorkspace({
                             onChange={(e) =>
                               setRegForm((p) => ({ ...p, vehiclePlate: e.target.value }))
                             }
-                            className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+                            className="w-full rounded-full border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
                           />
                           <input
                             type="text"
@@ -1500,7 +1500,7 @@ export function DriverWorkspace({
                             onChange={(e) =>
                               setRegForm((p) => ({ ...p, licenseNumber: e.target.value }))
                             }
-                            className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+                            className="w-full rounded-full border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
                           />
                           <input
                             type="text"
@@ -1509,7 +1509,7 @@ export function DriverWorkspace({
                             onChange={(e) =>
                               setRegForm((p) => ({ ...p, serviceArea: e.target.value }))
                             }
-                            className="sm:col-span-2 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+                            className="sm:col-span-2 w-full rounded-full border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
                           />
                         </div>
                         <button
@@ -1523,7 +1523,7 @@ export function DriverWorkspace({
                         </button>
                       </form>
                     ) : (
-                      <div className="rounded-3xl bg-white border border-neutral-200/80 p-6 space-y-4">
+                      <div className="rounded-none bg-white border border-neutral-200/80 p-6 space-y-4">
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3.5 min-w-0">
                             <div className="w-12 h-12 rounded-full bg-[var(--rova-accent)] text-white font-display text-base font-bold flex items-center justify-center shrink-0">
@@ -1562,11 +1562,11 @@ export function DriverWorkspace({
                         {t('Équipements Rovia attribués', 'Assigned Rovia equipment')}
                       </h2>
                       {equipmentList.length === 0 ? (
-                        <div className="rounded-2xl bg-white border border-neutral-200/80 p-5 text-xs text-neutral-500">
+                        <div className="rounded-none bg-white border border-neutral-200/80 p-5 text-xs text-neutral-500">
                           {t('Aucun équipement attribué pour le moment.', 'No equipment issued yet.')}
                         </div>
                       ) : (
-                        <div className="rounded-2xl bg-white border border-neutral-200/80 divide-y divide-neutral-100 overflow-hidden">
+                        <div className="rounded-none bg-white border border-neutral-200/80 divide-y divide-neutral-100 overflow-hidden">
                           {equipmentList.map((eq) => (
                             <div
                               key={eq.id}
@@ -1734,7 +1734,7 @@ export function DriverWorkspace({
                   value={podOtp}
                   onChange={(e) => setPodOtp(e.target.value)}
                   placeholder="4 chiffres"
-                  className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm font-mono tracking-widest focus:outline-none focus:border-neutral-950"
+                  className="w-full rounded-full border border-neutral-300 px-3.5 py-2.5 text-sm font-mono tracking-widest focus:outline-none focus:border-neutral-950"
                 />
               </div>
             )}
@@ -1744,7 +1744,7 @@ export function DriverWorkspace({
             )}
 
             {activeDelivery.proofRequired === 'photo' && (
-              <label className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 p-5 cursor-pointer hover:bg-neutral-50 text-xs text-neutral-600 gap-2">
+              <label className="flex flex-col items-center justify-center rounded-none border border-dashed border-neutral-300 p-5 cursor-pointer hover:bg-neutral-50 text-xs text-neutral-600 gap-2">
                 <Camera className="w-5 h-5" />
                 <span>
                   {podPhoto
@@ -1766,7 +1766,7 @@ export function DriverWorkspace({
               placeholder={t('Notes de remise (optionnel)', 'Handover notes (optional)')}
               value={podNotes}
               onChange={(e) => setPodNotes(e.target.value)}
-              className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+              className="w-full rounded-full border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
             />
 
             <button
@@ -1795,7 +1795,7 @@ export function DriverWorkspace({
           <select
             value={incidentCategory}
             onChange={(e) => setIncidentCategory(e.target.value as typeof incidentCategory)}
-            className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+            className="w-full rounded-full border border-neutral-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
           >
             <option value="delay">{t('Retard / Trafic', 'Traffic delay')}</option>
             <option value="failed_delivery">{t('Passager absent', 'Passenger unavailable')}</option>
@@ -1809,7 +1809,7 @@ export function DriverWorkspace({
             placeholder={t('Décrivez brièvement la situation...', 'Briefly describe the issue...')}
             value={incidentDesc}
             onChange={(e) => setIncidentDesc(e.target.value)}
-            className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
+            className="w-full rounded-none border border-neutral-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-neutral-950"
           />
           <button
             type="submit"

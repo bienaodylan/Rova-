@@ -102,7 +102,7 @@ export function SecuritySection() {
       </div>
 
       {!firebaseUser ? (
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white p-6 space-y-3">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white p-6 space-y-3">
           <p className="text-sm text-neutral-600">
             {t('Connectez-vous pour gérer la sécurité de votre compte.', 'Sign in to manage account security.')}
           </p>
@@ -115,7 +115,7 @@ export function SecuritySection() {
           </button>
         </div>
       ) : (
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5">
           {/* Authentication Method & Verification */}
           <div className="py-5 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-0.5">
@@ -262,7 +262,7 @@ export function SecuritySection() {
         }
       >
         <div className="space-y-4">
-          <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800">
+          <div className="flex items-start gap-2.5 p-3.5 rounded-none bg-red-50 border border-red-200 text-xs text-red-800">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               {t(
@@ -280,7 +280,7 @@ export function SecuritySection() {
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               placeholder="SUPPRIMER"
-              className="w-full rounded-2xl border border-neutral-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-red-600"
+              className="w-full rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-mono focus:outline-none focus:border-red-600"
             />
           </div>
         </div>
@@ -337,7 +337,7 @@ export function SupportSection() {
       </div>
 
       {/* Direct Support Actions */}
-      <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 overflow-hidden">
+      <div className="rounded-none border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 overflow-hidden">
         <button
           type="button"
           onClick={() => openSupportSheet()}
@@ -382,7 +382,7 @@ export function SupportSection() {
         <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
           {t('Questions fréquentes', 'Frequently asked questions')}
         </h3>
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 px-5">
           {faqs.map((item, idx) => {
             const expanded = openFaq === idx;
             return (
@@ -439,7 +439,7 @@ export function LegalSection({
       </div>
 
       {/* Legal Documents */}
-      <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 overflow-hidden">
+      <div className="rounded-none border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 overflow-hidden">
         {[
           {
             id: 'terms' as const,
@@ -477,7 +477,7 @@ export function LegalSection({
         <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
           {t('Autres espaces Rovia', 'Other Rovia workspaces')}
         </h3>
-        <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 overflow-hidden">
+        <div className="rounded-none border border-[var(--rova-border)] bg-white divide-y divide-neutral-200/70 overflow-hidden">
           {[
             {
               id: 'driver' as const,

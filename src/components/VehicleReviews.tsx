@@ -59,7 +59,7 @@ export function VehicleReviews() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {check.photos.map(({ key, url }) => (
               <a key={key} href={url} target="_blank" rel="noreferrer" className="block">
-                <img src={url} alt={PHOTO_LABEL[key][lang === 'fr' ? 0 : 1]} loading="lazy" className="w-full aspect-[4/3] object-cover rounded-2xl bg-[var(--rova-surface)]" />
+                <img src={url} alt={PHOTO_LABEL[key][lang === 'fr' ? 0 : 1]} loading="lazy" className="w-full aspect-[4/3] object-cover rounded-none bg-[var(--rova-surface)]" />
                 <span className="block mt-1 text-sm">{PHOTO_LABEL[key][lang === 'fr' ? 0 : 1]}</span>
               </a>
             ))}
@@ -67,17 +67,17 @@ export function VehicleReviews() {
           {refusing === check.id ? (
             <form onSubmit={(e) => { e.preventDefault(); void decide(check.id, false); }} className="space-y-3">
               <label className="block font-semibold">{t('Que doit-il corriger ?', 'What must be fixed?')}
-                <input autoFocus required maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} className="mt-1.5 w-full min-h-[52px] rounded-2xl bg-[var(--rova-surface)] px-4 text-base font-normal" />
+                <input autoFocus required maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} className="mt-1.5 w-full min-h-[52px] rounded-full bg-[var(--rova-surface)] px-4 text-base font-normal" />
               </label>
               <div className="flex gap-2">
-                <button type="submit" disabled={busy} className="min-h-[48px] px-6 rounded-2xl bg-[var(--rova-accent)] text-white font-bold cursor-pointer disabled:opacity-50">{t('Envoyer le refus', 'Send refusal')}</button>
-                <button type="button" onClick={() => setRefusing(null)} className="min-h-[48px] px-6 rounded-2xl font-bold cursor-pointer">{t('Annuler', 'Cancel')}</button>
+                <button type="submit" disabled={busy} className="min-h-[48px] px-6 rounded-full bg-[var(--rova-accent)] text-white font-bold cursor-pointer disabled:opacity-50">{t('Envoyer le refus', 'Send refusal')}</button>
+                <button type="button" onClick={() => setRefusing(null)} className="min-h-[48px] px-6 rounded-full font-bold cursor-pointer">{t('Annuler', 'Cancel')}</button>
               </div>
             </form>
           ) : (
             <div className="flex gap-2">
-              <button type="button" disabled={busy} onClick={() => void decide(check.id, true)} className="min-h-[48px] px-6 rounded-2xl bg-[var(--rova-accent)] text-white font-bold cursor-pointer disabled:opacity-50">{t('Valider', 'Approve')}</button>
-              <button type="button" disabled={busy} onClick={() => { setNote(''); setRefusing(check.id); }} className="min-h-[48px] px-6 rounded-2xl bg-[var(--rova-surface)] font-bold cursor-pointer">{t('Refuser', 'Refuse')}</button>
+              <button type="button" disabled={busy} onClick={() => void decide(check.id, true)} className="min-h-[48px] px-6 rounded-full bg-[var(--rova-accent)] text-white font-bold cursor-pointer disabled:opacity-50">{t('Valider', 'Approve')}</button>
+              <button type="button" disabled={busy} onClick={() => { setNote(''); setRefusing(check.id); }} className="min-h-[48px] px-6 rounded-full bg-[var(--rova-surface)] font-bold cursor-pointer">{t('Refuser', 'Refuse')}</button>
             </div>
           )}
         </article>

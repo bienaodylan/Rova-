@@ -26,7 +26,7 @@ export function ToastBanner({ toast, onDismiss }: ToastBannerProps) {
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             role="status"
             aria-live="polite"
-            className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium ${
+            className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-none shadow-lg border text-xs sm:text-sm font-medium ${
               toast.kind === 'error'
                 ? 'bg-red-950 text-white border-red-800'
                 : 'bg-[var(--rova-accent)] text-white border-neutral-800'

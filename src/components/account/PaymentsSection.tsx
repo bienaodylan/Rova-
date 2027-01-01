@@ -149,10 +149,10 @@ export function PaymentsSection() {
         <button
           type="button"
           onClick={() => setPaymentModalOpen(true)}
-          className="w-full min-h-[68px] px-5 py-3.5 rounded-3xl border border-[var(--rova-border)] hover:border-[var(--rova-ink)] bg-white flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
+          className="w-full min-h-[68px] px-5 py-3.5 rounded-full border border-[var(--rova-border)] hover:border-[var(--rova-ink)] bg-white flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[var(--rova-surface)] text-[var(--rova-ink)] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-none bg-[var(--rova-surface)] text-[var(--rova-ink)] flex items-center justify-center shrink-0">
               <CreditCard className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -184,7 +184,7 @@ export function PaymentsSection() {
         </div>
 
         {ledger.length === 0 ? (
-          <div className="rounded-3xl border border-[var(--rova-border)] bg-white py-10 px-6 text-center space-y-1.5">
+          <div className="rounded-none border border-[var(--rova-border)] bg-white py-10 px-6 text-center space-y-1.5">
             <Receipt className="w-5 h-5 text-[var(--rova-muted)] mx-auto" />
             <p className="text-sm font-semibold text-[var(--rova-ink)]">
               {t('Aucune transaction enregistrée', 'No transactions yet')}
@@ -197,7 +197,7 @@ export function PaymentsSection() {
             </p>
           </div>
         ) : (
-          <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-[var(--rova-border)] overflow-hidden">
+          <div className="rounded-none border border-[var(--rova-border)] bg-white divide-y divide-[var(--rova-border)] overflow-hidden">
             {ledger.slice(0, 20).map((item) => {
               const showConverted = item.currency.toUpperCase() !== currency.toUpperCase();
               const statusInfo = paymentStatusMeta(item.paymentStatus);
@@ -286,7 +286,7 @@ export function PaymentsSection() {
         }
       >
         {activeReceipt && (
-          <div className="rounded-3xl border border-[var(--rova-border)] bg-white divide-y divide-[var(--rova-border)] px-4 text-xs">
+          <div className="rounded-none border border-[var(--rova-border)] bg-white divide-y divide-[var(--rova-border)] px-4 text-xs">
             <div className="py-3 flex justify-between gap-4">
               <span className="text-[var(--rova-muted)]">{t('Référence', 'Reference')}</span>
               <span className="font-mono font-semibold text-[var(--rova-ink)]">{activeReceipt.reference}</span>
