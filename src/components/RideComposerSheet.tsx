@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { APIProvider, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { ArrowLeft, Banknote, CalendarClock, Crosshair, Loader2, MapPin, Smartphone, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { GOOGLE_MAPS_LIBRARIES, useMapsRuntime } from '../context/MapsContext';
+import { markGoogleMapsAuthFailed } from '../lib/mapsConfig';
 import { useRovaApp } from '../context/RovaAppContext';
 import { GeoPlace, PaymentMethod } from '../types/rova';
 import { RovaMap, MapMarkerItem } from './RovaMap';
@@ -17,6 +20,26 @@ interface RideQuote {
 
 type Field = 'pickup' | 'destination';
 
+/** Un lieu proposé : adresse complète, ou suggestion Google dont la position se lit au choix. */
+interface PlaceOption {
+  id: string;
+  title: string;
+  detail: string;
+  lat?: number;
+  lng?: number;
+  prediction?: google.maps.places.PlacePrediction;
+}
+
+const ABIDJAN = { lat: 5.348, lng: -4.017 };
+
+function GooglePlacesBridge({ onReady }: { onReady: (lib: google.maps.PlacesLibrary) => void }) {
+  const places = useMapsLibrary('places');
+  useEffect(() => {
+    if (places) onReady(places);
+  }, [places, onReady]);
+  return null;
+}
+
 /** Le tarif taxi est toujours payé, donc affiché, en francs CFA. */
 const formatFare = (amount: number) =>
   `${Math.round(amount).toString().replace(/\B(?=(\d{3})+$)/g, '\u202f')}\u00a0F`;
@@ -29,7 +52,10 @@ export function RideComposerSheet() {
   const [field, setField] = useState<Field>('destination');
   const [editing, setEditing] = useState(true);
   const [query, setQuery] = useState<Record<Field, string>>({ pickup: '', destination: '' });
-  const [results, setResults] = useState<GeoPlace[]>([]);
+  const [results, setResults] = useState<PlaceOption[]>([]);
+  const { googleMapsAvailable, browserApiKey } = useMapsRuntime();
+  const [places, setPlaces] = useState<google.maps.PlacesLibrary | null>(null);
+  const sessionToken = useRef<google.maps.places.AutocompleteSessionToken | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -124,11 +150,47 @@ export function RideComposerSheet() {
     setSearching(true);
     const timer = window.setTimeout(async () => {
       try {
+        if (places && googleMapsAvailable) {
+          try {
+            sessionToken.current ||= new places.AutocompleteSessionToken();
+            const { suggestions } = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+              input: text,
+              sessionToken: sessionToken.current,
+              includedRegionCodes: ['ci'],
+              locationBias: { center: ABIDJAN, radius: 35000 },
+              origin: { lat: draft.pickup.lat, lng: draft.pickup.lng },
+              language: lang,
+            });
+            const found = suggestions.flatMap(({ placePrediction: p }) =>
+              p
+                ? [{ id: p.placeId, title: p.mainText?.text || p.text.text, detail: p.secondaryText?.text || '', prediction: p }]
+                : []
+            );
+            if (found.length > 0) {
+              if (!cancelled) setResults(found.slice(0, 6));
+              return;
+            }
+          } catch (err) {
+            // Google Places indisponible : la recherche du serveur prend le relais.
+            console.warn('Google Places:', err instanceof Error ? err.message : err);
+          }
+        }
         const params = new URLSearchParams({ q: text, lat: String(draft.pickup.lat), lng: String(draft.pickup.lng) });
         const res = await fetch(`/api/geo/search?${params}`);
         if (!res.ok) throw new Error('search');
         const data = await res.json();
-        if (!cancelled) setResults(Array.isArray(data.results) ? data.results.slice(0, 6) : []);
+        if (!cancelled) {
+          const list: GeoPlace[] = Array.isArray(data.results) ? data.results : [];
+          setResults(
+            list.slice(0, 6).map((p) => ({
+              id: `${p.lat},${p.lng}`,
+              title: p.shortName || p.displayName,
+              detail: p.displayName === p.shortName ? '' : p.displayName,
+              lat: p.lat,
+              lng: p.lng,
+            }))
+          );
+        }
       } catch {
         if (!cancelled) setSearchFailed(true);
       } finally {
@@ -139,7 +201,7 @@ export function RideComposerSheet() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [composerOpen, editing, text, chosen, draft.pickup.lat, draft.pickup.lng]);
+  }, [composerOpen, editing, text, chosen, draft.pickup.lat, draft.pickup.lng, places, googleMapsAvailable, lang]);
 
   // Prix calculé par le serveur, jamais par le téléphone
   useEffect(() => {
@@ -219,6 +281,27 @@ export function RideComposerSheet() {
     else setField(field === 'pickup' ? 'destination' : 'pickup');
   };
 
+  const chooseOption = async (option: PlaceOption) => {
+    let { lat, lng } = option;
+    if (option.prediction) {
+      try {
+        const place = option.prediction.toPlace();
+        await place.fetchFields({ fields: ['location'] });
+        lat = place.location?.lat();
+        lng = place.location?.lng();
+      } catch {
+        // Traité juste en dessous
+      }
+      sessionToken.current = null;
+    }
+    if (typeof lat !== 'number' || typeof lng !== 'number') {
+      setNote(t('Ce lieu ne s’ouvre pas. Choisissez-en un autre.', 'This place could not be opened. Pick another.'));
+      return;
+    }
+    setNote('');
+    choose({ address: option.title, lat, lng });
+  };
+
   const confirm = () => {
     if (!quote || (later && !draft.scheduledFor)) return;
     void submitDelivery(quote.distanceKm, quote.durationMin, quote.total);
@@ -277,6 +360,18 @@ export function RideComposerSheet() {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t('Commander une course', 'Book a ride')} className="fixed inset-0 z-[55] bg-white flex flex-col sm:items-center">
+      {googleMapsAvailable && browserApiKey && (
+        <APIProvider
+          apiKey={browserApiKey}
+          language={lang}
+          region="CI"
+          libraries={GOOGLE_MAPS_LIBRARIES}
+          authReferrerPolicy="origin"
+          onError={(err) => markGoogleMapsAuthFailed(String(err || 'script_load_failed'))}
+        >
+          <GooglePlacesBridge onReady={setPlaces} />
+        </APIProvider>
+      )}
       <div className="w-full sm:max-w-xl flex-1 min-h-0 flex flex-col">
         {editing ? (
           <>
@@ -299,19 +394,18 @@ export function RideComposerSheet() {
                 </button>
               )}
               {results.map((place) => {
-                const title = place.shortName || place.displayName;
                 return (
                   <button
-                    key={`${place.lat},${place.lng},${title}`}
+                    key={place.id}
                     type="button"
-                    onClick={() => choose({ address: title, lat: place.lat, lng: place.lng })}
+                    onClick={() => void chooseOption(place)}
                     className="w-full min-h-[64px] py-2.5 flex items-center gap-3 text-left border-b border-[var(--rova-border)] cursor-pointer"
                   >
                     <MapPin className="w-5 h-5 shrink-0 text-[var(--rova-muted)]" />
                     <span className="min-w-0">
-                      <span className="block text-[15px] font-semibold truncate">{title}</span>
-                      {place.displayName !== title && (
-                        <span className="block text-xs text-[var(--rova-muted)] truncate">{place.displayName}</span>
+                      <span className="block text-[15px] font-semibold truncate">{place.title}</span>
+                      {place.detail && (
+                        <span className="block text-xs text-[var(--rova-muted)] truncate">{place.detail}</span>
                       )}
                     </span>
                   </button>
@@ -370,7 +464,7 @@ export function RideComposerSheet() {
                     </p>
                     <p className="mt-3 pt-3 border-t border-white/20 text-sm leading-snug">
                       {t('Gros embouteillage : ', 'Heavy traffic: ')}
-                      <strong className="text-[var(--rova-accent)]">{formatFare(quote.maximum)} {t('maximum', 'maximum')}</strong>
+                      <strong className="text-white">{formatFare(quote.maximum)} {t('maximum', 'maximum')}</strong>
                       {t('. Péage en plus s’il y en a un.', '. Any toll is extra.')}
                     </p>
                   </>

@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  /* Palette Rovia taxi : Lagune & Mangue */
-  --rova-ink: #063B43;
-  --rova-ink-hover: #0B4F59;
-  --rova-accent: #FFB224;
-  --rova-accent-hover: #F5A30A;
-  --rova-accent-soft: #FFF3DC;
-  --rova-accent-text: #955200;
-  --rova-on-accent: #063B43;
+  /* Palette Rovia : noir, blanc, rouge */
+  --rova-ink: #171717;
+  --rova-ink-hover: #262626;
+  --rova-accent: #E52B32;
+  --rova-accent-hover: #CC2229;
+  --rova-accent-soft: #FEF2F2;
+  --rova-accent-text: #D9232A;
+  --rova-on-accent: #FFFFFF;
   --rova-white: #FFFFFF;
-  --rova-surface: #EDF4F3;
-  --rova-surface-2: #E1ECEA;
-  --rova-muted: #4F6B6C;
-  --rova-border: #D3E1DF;
+  --rova-surface: #F3F3F3;
+  --rova-surface-2: #EAEAEA;
+  --rova-muted: #6B6B6B;
+  --rova-border: #E5E5E5;
   --rova-success: #15803D;
   --rova-warning: #B45309;
   --rova-error: #B91C1C;
