@@ -1,0 +1,17 @@
+{
+  "name": "Rovia",
+  "short_name": "Rovia",
+  "description": "Le taxi à prix fixe à Abidjan",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#063B43",
+  "theme_color": "#063B43",
+  "icons": [
+    { "src": "/rovia-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/rovia-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/rovia-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

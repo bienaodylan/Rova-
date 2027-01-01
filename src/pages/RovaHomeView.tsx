@@ -95,10 +95,10 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
   };
 
   return (
-    <div className="h-[100dvh] overflow-hidden flex flex-col">
+    <div className="rova-screen overflow-hidden flex flex-col">
       {/* Aplat vert : logo, question, destination */}
       <section aria-label={t('Commander une course', 'Book a ride')} className="shrink-0 bg-[var(--rova-accent)] text-white overflow-hidden">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 pt-[calc(var(--safe-top)+0.75rem)]">
           <header className="flex items-center justify-between gap-3 min-h-[48px]">
             <RovaWordmark size="lg" inverse />
             {firebaseUser ? (
@@ -140,13 +140,13 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
           </motion.button>
 
           {/* La voiture prend la place qui reste, et s'efface sur les petits écrans. */}
-          <div className="mt-2 h-5 [@media(min-height:720px)]:h-[clamp(90px,calc(100dvh-640px),138px)] flex justify-end">
+          <div className="mt-2 h-5 [@media(min-height:720px)]:h-[clamp(90px,calc(100dvh-640px-var(--safe-top)-var(--safe-bottom)),138px)] flex justify-end">
             <img src={berline} alt="" width={720} height={342} className="hidden [@media(min-height:720px)]:block h-full w-auto max-w-none -mr-6 object-contain object-bottom" />
           </div>
         </div>
       </section>
 
-      <div className="flex-1 min-h-0 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] flex flex-col gap-2">
+      <div className="flex-1 min-h-0 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-3 pb-[calc(4.75rem+var(--nav-bottom))] flex flex-col gap-2">
         <div className="shrink-0 empty:hidden">
           <CleanCarCard />
         </div>

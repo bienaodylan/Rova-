@@ -368,7 +368,7 @@ export function RovaAccountView({
       <div className="lg:hidden">
         {mobileSection === null ? (
           <div className="space-y-7">
-            <header className="bg-[var(--rova-accent)] text-white -mx-4 sm:-mx-6 sm:-mt-8 px-5 sm:px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-6">
+            <header className="bg-[var(--rova-accent)] text-white -mx-4 sm:-mx-6 sm:-mt-8 px-5 sm:px-6 pt-[calc(var(--safe-top)+1.5rem)] pb-6">
               <h1 className="font-display text-[40px] leading-none font-extrabold tracking-[-0.03em] truncate pb-1">
                 {firebaseUser ? fullName : t('Votre compte', 'Your account')}
               </h1>
@@ -468,19 +468,19 @@ export function RovaAccountView({
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="sticky top-0 z-30 -mx-4 px-4 py-3 bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)] flex items-center justify-between gap-3">
+            <div className="sticky top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-[calc(var(--safe-top)+0.5rem)] pb-2.5 bg-[var(--rova-accent)] text-white flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => {
                   setMobileSection(null);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--rova-ink)] hover:text-[var(--rova-accent-text)] transition-colors cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 text-[15px] font-bold cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>{t('Mon compte', 'My account')}</span>
               </button>
-              <span className="text-xs font-medium text-[var(--rova-muted)] truncate">
+              <span className="text-sm text-white/80 truncate">
                 {activeNavMeta?.label}
               </span>
             </div>

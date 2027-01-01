@@ -447,7 +447,7 @@ export function RideComposerSheet() {
   const option = 'min-h-[60px] rounded-[18px] bg-[var(--rova-surface)] px-4 flex items-center gap-3 text-left text-[15px] leading-tight cursor-pointer';
 
   const addressInput = (target: Field) => (
-    <label className="flex items-center gap-3 rounded-2xl bg-[var(--rova-surface)] px-4 min-h-[54px] focus-within:ring-2 focus-within:ring-[var(--rova-ink)]">
+    <label className="flex items-center gap-3 rounded-2xl bg-white text-[var(--rova-ink)] px-4 min-h-[54px] focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-[var(--rova-accent)]">
       <span
         aria-hidden="true"
         className={target === 'pickup' ? 'w-3 h-3 rounded-full bg-[var(--rova-accent)]' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)]'}
@@ -510,6 +510,7 @@ export function RideComposerSheet() {
           mapTouched.current = true;
         }}
       >
+        <div aria-hidden="true" className="rova-status-veil" />
         <div className="absolute inset-x-0 top-0 bottom-6">
           <RovaMap
             center={[draft.pickup.lat, draft.pickup.lng]}
@@ -539,7 +540,7 @@ export function RideComposerSheet() {
           </span>
           <ChevronRight className="w-4 h-4 shrink-0" />
         </button>
-        <button type="button" onClick={closeComposer} aria-label={t('Fermer', 'Close')} className="absolute top-3 left-3 z-[1000] w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
+        <button type="button" onClick={closeComposer} aria-label={t('Fermer', 'Close')} className="absolute top-[calc(var(--safe-top)+0.5rem)] left-3 z-[1000] w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
           <X className="w-5 h-5" />
         </button>
         <button type="button" onClick={locate} aria-label={t('Utiliser ma position', 'Use my location')} className="absolute bottom-14 left-3 z-[1000] w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
@@ -585,7 +586,7 @@ export function RideComposerSheet() {
       <div className="w-full sm:max-w-xl flex-1 min-h-0 flex flex-col">
         {phase === 'map' ? mapScreen : editing ? (
           <>
-            <div className="px-4 pt-3 pb-4 space-y-3">
+            <div className="bg-[var(--rova-accent)] text-white px-4 pt-[calc(var(--safe-top)+0.5rem)] pb-5 mb-2 space-y-2.5">
               <div className="flex items-center gap-2 min-h-[44px]">
                 <button type="button" onClick={() => setPhase('map')} aria-label={t('Retour', 'Back')} className="w-11 h-11 -ml-2 rounded-full flex items-center justify-center cursor-pointer">
                   <ArrowLeft className="w-5 h-5" />
@@ -641,14 +642,15 @@ export function RideComposerSheet() {
         ) : (
           <>
             <div className="relative isolate flex-1 min-h-[180px] overflow-hidden bg-[var(--rova-surface)]">
+              <div aria-hidden="true" className="rova-status-veil" />
               <div className="absolute inset-x-0 top-0 bottom-6">
               <RovaMap center={[draft.pickup.lat, draft.pickup.lng]} markers={markers} me={me} routeCoordinates={route} heightClass="h-full" className="h-full !rounded-none !border-0" />
               </div>
-              <button type="button" onClick={() => setPhase('map')} aria-label={t('Retour', 'Back')} className="absolute top-3 left-3 z-[1000] w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
+              <button type="button" onClick={() => setPhase('map')} aria-label={t('Retour', 'Back')} className="absolute top-[calc(var(--safe-top)+0.5rem)] left-3 z-[1000] w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
                 <ArrowLeft className="w-5 h-5" />
               </button>
             </div>
-            <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[76dvh] overflow-y-auto">
+            <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[calc(100dvh-var(--safe-top)-11rem)] overflow-y-auto">
               <button type="button" onClick={() => openSearch('destination')} className="w-full text-left cursor-pointer space-y-2">
                 {[draft.pickup.address || t('On vous localise…', 'Locating you…'), stop.address].map((address, i) => (
                   <span key={i} className="flex items-center gap-3 text-[15px] font-semibold">

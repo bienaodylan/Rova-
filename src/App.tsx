@@ -198,10 +198,11 @@ function RovaApplicationShell({
   if (workspace !== 'none') {
     return (
       <div className="min-h-screen bg-white text-[var(--rova-ink)] flex flex-col">
+        <div aria-hidden="true" className="rova-status-strip" />
         <RovaSplashScreen ready={!loading} />
 
         {workspace === 'operations' && (
-          <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)] px-4 py-2.5 flex items-center justify-between">
+          <div className="sticky top-[var(--safe-top)] mt-[var(--safe-top)] z-40 bg-white/95 backdrop-blur-md border-b border-[var(--rova-border)] px-4 py-2.5 flex items-center justify-between">
             <button
               type="button"
               onClick={returnToMainApp}
@@ -259,6 +260,7 @@ function RovaApplicationShell({
     <div className="min-h-screen bg-white text-[var(--rova-ink)] flex flex-col">
       {/* Branded Splash Screen with current Rovia. logo */}
       <RovaSplashScreen ready={!loading} />
+      <div aria-hidden="true" className="rova-status-strip" />
 
       {/* Interactive Live Notification Banner — tapping opens the fixed tracking window */}
       <LiveNotificationBanner
@@ -275,7 +277,7 @@ function RovaApplicationShell({
       )}
 
       {/* Continuous Animated Main Content Area */}
-      <main className={activeTab === 'home' ? 'flex-1' : 'flex-1 pb-28'}>
+      <main className={activeTab === 'home' ? 'flex-1' : 'flex-1 pb-[calc(6.5rem+var(--safe-bottom))]'}>
         <Suspense
           fallback={
             <div className="min-h-[50vh] flex items-center justify-center text-xs text-neutral-500">

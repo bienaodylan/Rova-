@@ -25,7 +25,7 @@ export function CollapsibleSheet({ open, onOpenChange, head, children }: Collaps
     const measure = () => {
       const safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom')) || 0;
       const closed = (topRef.current?.offsetHeight ?? 94) + 16 + safe;
-      setSizes({ closed, open: Math.max(closed + 120, Math.round(window.innerHeight * 0.54)) });
+      setSizes({ closed, open: Math.max(closed + 120, Math.round(window.innerHeight * 0.5)) });
     };
     measure();
     window.addEventListener('resize', measure);

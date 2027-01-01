@@ -162,7 +162,7 @@ export function LiveNotificationBanner({ onOpenDelivery }: LiveNotificationBanne
   }, []);
 
   return (
-    <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[85] w-full max-w-md px-4 pointer-events-none">
+    <div className="fixed top-[calc(var(--safe-top)+0.5rem)] left-1/2 -translate-x-1/2 z-[85] w-full max-w-md px-4 pointer-events-none">
       <AnimatePresence>
         {activeAlert && (
           <motion.div

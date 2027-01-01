@@ -36,7 +36,7 @@ export function FloatingBottomNav({
   ];
 
   return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[min(368px,calc(100vw-1.5rem))] sm:w-auto pointer-events-none pb-[env(safe-area-inset-bottom,0px)]">
+    <div className="fixed bottom-[var(--nav-bottom)] left-1/2 -translate-x-1/2 z-50 w-[min(368px,calc(100vw-1.5rem))] sm:w-auto pointer-events-none">
       <nav
         aria-label={t('Navigation principale', 'Primary navigation')}
         className="pointer-events-auto relative grid grid-cols-3 sm:flex items-center gap-1 p-1.5 rounded-full bg-white/95 backdrop-blur-xl border border-[var(--rova-border)] shadow-[0_12px_32px_rgba(23,23,23,0.10)]"

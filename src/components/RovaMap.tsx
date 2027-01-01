@@ -37,6 +37,8 @@ export interface MyPosition {
   accuracy: number;
 }
 const MY_BLUE = '#1A73E8';
+/** Hauteur de la barre de l'heure, où un repère serait caché. */
+const safeTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0;
 
 interface RovaMapProps {
   me?: MyPosition | null;
@@ -271,7 +273,7 @@ function GoogleMapCameraAndRoute({
       for (const pt of boundsPoints) {
         bounds.extend(pt);
       }
-      map.fitBounds(bounds, 48);
+      map.fitBounds(bounds, { top: 48 + safeTop(), right: 48, bottom: 48, left: 48 });
     } else if (boundsPoints.length === 1) {
       map.panTo(boundsPoints[0]);
       const currentZoom = map.getZoom() ?? 13;
@@ -1069,7 +1071,8 @@ function LeafletRovaMap({
       lastBoundsKeyRef.current = nextKey;
       if (boundsPoints.length >= 2) {
         map.fitBounds(L.latLngBounds(boundsPoints), {
-          padding: [44, 44],
+          paddingTopLeft: [44, 44 + safeTop()],
+          paddingBottomRight: [44, 44],
           maxZoom: 15,
           animate: true,
         });

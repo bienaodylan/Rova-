@@ -72,7 +72,7 @@ export function DriverSpace({ onBack, onSignIn }: { onBack: () => void; onSignIn
   return (
     <div className="min-h-screen bg-white text-[var(--rova-ink)]">
       <header className="bg-[var(--rova-accent)] text-white">
-        <div className="max-w-xl mx-auto px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-8">
+        <div className="max-w-xl mx-auto px-5 pt-[calc(var(--safe-top)+0.5rem)] pb-8">
           <div className="flex items-center justify-between min-h-[48px]">
             <button type="button" onClick={onBack} aria-label={t('Retour', 'Back')} className="w-11 h-11 -ml-2 rounded-full flex items-center justify-center cursor-pointer">
               <ArrowLeft className="w-6 h-6" />

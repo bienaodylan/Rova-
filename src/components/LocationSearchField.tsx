@@ -238,16 +238,16 @@ export function LocationSearchField({
 
       {pickerOpen && (
         <div className="fixed inset-0 z-[1000] flex h-[100dvh] min-h-0 w-screen max-w-[100vw] flex-col overflow-hidden overscroll-none bg-white" role="dialog" aria-modal="true" aria-label={t('Choisir un emplacement', 'Choose a location')}>
-          <header className="relative z-[20] flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-[var(--rova-border)] bg-white px-4 pt-[env(safe-area-inset-top)]">
-            <button type="button" onClick={() => setPickerOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[var(--rova-surface)] cursor-pointer" aria-label={t('Retour', 'Back')}>
-              <ArrowLeft className="h-5 w-5 text-[var(--rova-ink)]" />
+          <header className="relative z-[20] flex h-[calc(3.5rem+var(--safe-top))] shrink-0 items-center justify-between bg-[var(--rova-accent)] text-white px-4 pt-[var(--safe-top)]">
+            <button type="button" onClick={() => setPickerOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full  cursor-pointer" aria-label={t('Retour', 'Back')}>
+              <ArrowLeft className="h-5 w-5" />
             </button>
             <div className="text-center">
-              <p className="text-sm font-semibold text-[var(--rova-ink)]">{t('Positionner le point', 'Pin your location')}</p>
-              <p className="text-[11px] text-[var(--rova-muted)]">{t('Déplacez la carte sous le repère', 'Move the map under the marker')}</p>
+              <p className="text-sm font-semibold">{t('Positionner le point', 'Pin your location')}</p>
+              <p className="text-[11px] text-white/80">{t('Déplacez la carte sous le repère', 'Move the map under the marker')}</p>
             </div>
-            <button type="button" onClick={() => setPickerOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[var(--rova-surface)] cursor-pointer" aria-label={t('Fermer', 'Close')}>
-              <X className="h-5 w-5 text-[var(--rova-ink)]" />
+            <button type="button" onClick={() => setPickerOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full  cursor-pointer" aria-label={t('Fermer', 'Close')}>
+              <X className="h-5 w-5" />
             </button>
           </header>
           <div className="relative min-h-0 flex-1 overflow-hidden rova-map-gesture-surface">

@@ -39,7 +39,7 @@ export function RoleOnboarding({ email, initialName, canSelectAdmin, onComplete,
   return (
     <div className="min-h-screen bg-white text-[var(--rova-ink)]">
       <header className="bg-[var(--rova-accent)] text-white">
-        <div className="max-w-xl mx-auto px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8">
+        <div className="max-w-xl mx-auto px-5 pt-[calc(var(--safe-top)+1rem)] pb-8">
           <RovaWordmark size="lg" inverse />
           <h1 className="mt-9 font-display text-[38px] leading-[1.03] font-extrabold tracking-[-0.03em]">{t('Votre numéro, et c’est tout.', 'Your number, and that is all.')}</h1>
           <p className="mt-3 text-white/85">{t('Le chauffeur pourra vous appeler.', 'So your driver can call you.')}</p>

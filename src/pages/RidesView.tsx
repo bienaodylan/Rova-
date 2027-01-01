@@ -28,7 +28,7 @@ export function RidesView() {
   return (
     <div className="pb-10">
       <header className="bg-[var(--rova-accent)] text-white">
-        <div className="max-w-2xl mx-auto px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-5">
+        <div className="max-w-2xl mx-auto px-5 pt-[calc(var(--safe-top)+1.5rem)] pb-5">
       <h1 className="font-display text-[40px] leading-none font-extrabold tracking-[-0.03em]">{t('Vos courses', 'Your rides')}</h1>
 
       <div role="tablist" className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-white/12 p-1">

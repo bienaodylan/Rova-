@@ -23,7 +23,8 @@
 @layer base {
   html {
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: var(--rova-white);
+    /* Le vert remonte derrière l'heure et la caméra, même quand on tire la page. */
+    background-color: var(--rova-accent);
     color: var(--rova-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -177,5 +178,38 @@ a,
 }
 
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* La barre flottante se pose juste au-dessus du trait d'accueil de l'iPhone. */
+  --nav-bottom: max(0.75rem, calc(var(--safe-bottom) - 0.75rem));
+}
+
+/* Hauteur d'un écran entier. Installée sur iPhone, l'application occupe tout l'écran. */
+.rova-screen {
+  height: 100dvh;
+}
+@media (display-mode: standalone) {
+  .rova-screen {
+    height: 100vh;
+  }
+}
+
+/* Bande verte sous l'heure : elle reste lisible quand la page défile. */
+.rova-status-strip {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--safe-top);
+  background: var(--rova-accent);
+  z-index: 54;
+  pointer-events: none;
+}
+
+/* Sur la carte : elle passe sous l'heure, avec un voile vert pour la lire. */
+.rova-status-veil {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--safe-top) * 1.7);
+  background: linear-gradient(rgba(6, 59, 67, 0.92), rgba(6, 59, 67, 0.72) 45%, rgba(6, 59, 67, 0));
+  z-index: 900;
+  pointer-events: none;
 }
