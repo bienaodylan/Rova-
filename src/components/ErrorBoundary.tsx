@@ -37,10 +37,10 @@ export class ErrorBoundary extends React.Component<
         <div className="min-h-screen bg-white text-neutral-950 flex items-center justify-center p-6">
           <div className="max-w-md w-full rounded-3xl border border-neutral-200 p-8 shadow-sm">
             <p className="text-xs font-mono tracking-wider uppercase text-neutral-500 mb-2">
-              Notification ROVA
+              Rovia
             </p>
             <h1 className="text-xl font-bold tracking-tight mb-3">
-              Impossible de terminer cette opération
+              Un problème est survenu
             </h1>
             <p className="text-sm text-neutral-600 leading-relaxed mb-6 break-words">
               {this.state.message}
@@ -52,7 +52,7 @@ export class ErrorBoundary extends React.Component<
               }}
               className="px-5 py-2.5 rounded-full bg-neutral-950 text-white text-sm font-medium hover:bg-[var(--rova-ink-hover)] transition-colors"
             >
-              Recharger l’espace
+              Recharger
             </button>
           </div>
         </div>
