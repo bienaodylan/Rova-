@@ -3,8 +3,6 @@ import { motion } from 'motion/react';
 import {
   ArrowRight,
   Bell,
-  ChevronRight,
-  PlaneLanding,
   Search,
   User,
 } from 'lucide-react';
@@ -18,7 +16,6 @@ import { loadLastPickup } from '../lib/recentPlaces';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { SuggestionList } from '../components/SuggestionList';
 import { CleanCarCard } from '../components/CleanCarCard';
-import { AIRPORT } from '../lib/airport';
 import { RovaWordmark } from '../components/RovaSplashScreen';
 import { BottomSheet } from '../components/BottomSheet';
 import { PrimaryTab } from '../components/InterfaceExplorerBar';
@@ -181,26 +178,12 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
         )}
         </div>
 
-        <div className="mb-2">
+        <div className="mb-3">
           <SuggestionList
             items={suggestions.slice(0, fit.rows)}
             onSelect={(place) => openComposer('single', { id: place.id, ownerId: '', phone: '', name: place.title, address: place.address, lat: place.lat, lng: place.lng })}
           />
         </div>
-
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.985 }}
-          onClick={() => openComposer('scheduled', undefined, AIRPORT)}
-          className="shrink-0 w-full h-[var(--airport-h)] rounded-full bg-[var(--rova-accent-soft)] px-6 flex items-center gap-3.5 text-left cursor-pointer"
-        >
-          <PlaneLanding className="w-6 h-6 shrink-0 text-[var(--rova-accent-text)]" />
-          <span className="flex-1 min-w-0">
-            <span className="block font-display text-[17px] leading-tight font-bold">{t('Vous atterrissez ?', 'Landing soon?')}</span>
-            <span className="block mt-0.5 text-sm text-[var(--rova-muted)] truncate">{t('On vient vous chercher', 'We pick you up at the airport')}</span>
-          </span>
-          <ChevronRight className="w-5 h-5 shrink-0" />
-        </motion.button>
       </div>
       </div>
 

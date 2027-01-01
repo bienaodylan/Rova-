@@ -9,7 +9,6 @@ import { GeoPlace, PaymentMethod } from '../types/rova';
 import { loadVisits, rememberVisit, saveLastPickup } from '../lib/recentPlaces';
 import { distanceKm, matchKnown, Suggestion } from '../lib/suggestions';
 import { Fix, followPosition, locationState, recentFix, trackPosition } from '../lib/geolocation';
-import { AIRPORT } from '../lib/airport';
 import { CollapsibleSheet } from './CollapsibleSheet';
 import { namePoint, tidyName } from '../lib/placeNames';
 import { useSuggestions } from '../hooks/useSuggestions';
@@ -713,7 +712,7 @@ export function RideComposerSheet() {
               </div>
               {later && (
                 <label className="block text-sm font-semibold space-y-1.5">
-                  <span>{draft.pickup.address === AIRPORT.address ? t('Heure d’arrivée du vol', 'Flight arrival time') : t('Jour et heure', 'Date and time')}</span>
+                  <span>{t('Jour et heure', 'Date and time')}</span>
                   <input type="datetime-local" min={now} value={draft.scheduledFor} onChange={(e) => setDraft((p) => ({ ...p, scheduledFor: e.target.value }))} className="w-full min-h-[50px] rounded-full bg-[var(--rova-surface)] px-4 text-base" />
                 </label>
               )}
