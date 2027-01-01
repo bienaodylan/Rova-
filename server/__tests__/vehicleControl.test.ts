@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nextPhotosDue, requiredPhotos, tooManyComplaints } from '../engines/vehicleControl.ts';
-import { tidyName } from '../../src/lib/placeNames.ts';
+import { bestLandmark, tidyName } from '../../src/lib/placeNames.ts';
 import { matchKnown, rankSuggestions, Visit } from '../../src/lib/suggestions.ts';
 
 const answers = (text: string) => [...text].map((c, i) => ({ clean: c === 'o', at: 1000 - i }));
@@ -67,4 +67,16 @@ test('lieux : noms lisibles et recherche sans accents', () => {
   assert.equal(matchKnown('aero', {})[0].title, 'Aéroport Félix Houphouët-Boigny');
   assert.equal(matchKnown('marche treich', {})[0].title, 'Marché de Treichville');
   assert.deepEqual(matchKnown('xyz', {}), []);
+});
+
+test('repère : la pharmacie connue plutôt que la petite enseigne collée', () => {
+  const here = { lat: 5.36, lng: -3.99 };
+  const list = [
+    { name: 'Super U Vallon', type: 'supermarket', lat: 5.3617, lng: -3.99 },
+    { name: 'Pharmacie Vallon', type: 'pharmacy', lat: 5.3606, lng: -3.99 },
+    { name: '蓝宝石shapphire', type: 'restaurant', lat: 5.3601, lng: -3.99 },
+    { name: 'Chez Awa', type: 'restaurant', lat: 5.3601, lng: -3.99 },
+  ];
+  assert.equal(bestLandmark(here, list)!.name, 'Pharmacie Vallon');
+  assert.equal(bestLandmark(here, [list[2]]), null);
 });

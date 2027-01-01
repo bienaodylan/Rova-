@@ -1,10 +1,11 @@
 import { distanceKm, Point } from './suggestions.ts';
 
-/** Ce que l'on cite pour se situer à Abidjan, plutôt qu'un numéro de rue. */
-const LANDMARKS = [
-  'pharmacy', 'school', 'university', 'hospital', 'church', 'mosque', 'supermarket', 'market', 'shopping_mall',
-  'gas_station', 'bank', 'hotel', 'police', 'bus_station', 'stadium', 'city_hall', 'embassy', 'airport', 'restaurant', 'bakery',
-];
+/** Ce que l'on cite pour se situer à Abidjan, du plus parlant au moins parlant. */
+const LANDMARKS: Record<string, number> = {
+  pharmacy: 1, hospital: 1, university: 1, airport: 1, stadium: 1, shopping_mall: 1, market: 0.95, supermarket: 0.95,
+  church: 0.9, mosque: 0.9, embassy: 0.9, city_hall: 0.9, police: 0.9, gas_station: 0.9, hotel: 0.8, school: 0.8,
+  bus_station: 0.8, bank: 0.75, bakery: 0.6, restaurant: 0.4,
+};
 const NEAR_M = 35;
 const cache = new Map<string, Promise<string>>();
 
@@ -23,21 +24,45 @@ export function tidyName(name: string): string {
     .join(' ');
 }
 
+export interface Landmark extends Point { name: string; type: string }
+
+/**
+ * Le meilleur repère autour d'un point. `list` arrive du plus connu au moins connu :
+ * un lieu célèbre à 100 m aide plus un chauffeur qu'une petite enseigne à 20 m.
+ */
+export function bestLandmark(point: Point, list: Landmark[]): (Landmark & { metres: number }) | null {
+  let best: (Landmark & { metres: number }) | null = null;
+  let top = 0;
+  list.forEach((place, rank) => {
+    // Un nom que le chauffeur ne peut pas lire ne sert à rien.
+    if (!/^[\p{Script=Latin}\p{N}\p{P}\p{Zs}\p{S}]+$/u.test(place.name) || !/\p{L}/u.test(place.name)) return;
+    const metres = distanceKm(point, place) * 1000;
+    const score = (LANDMARKS[place.type] ?? 0.4) * (1 - rank / 30) * Math.exp(-metres / 130);
+    if (score > top) {
+      top = score;
+      best = { ...place, metres };
+    }
+  });
+  return best;
+}
+
 async function fromGoogle(point: Point, lib: google.maps.PlacesLibrary): Promise<string | null> {
   const { places } = await lib.Place.searchNearby({
-    fields: ['displayName', 'location'],
-    locationRestriction: { center: point, radius: 180 },
-    includedPrimaryTypes: LANDMARKS,
-    maxResultCount: 5,
-    rankPreference: lib.SearchNearbyRankPreference.DISTANCE,
+    fields: ['displayName', 'location', 'primaryType'],
+    locationRestriction: { center: point, radius: 220 },
+    includedPrimaryTypes: Object.keys(LANDMARKS),
+    maxResultCount: 20,
+    rankPreference: lib.SearchNearbyRankPreference.POPULARITY,
     language: 'fr',
     region: 'ci',
   });
-  const first = places.find((p) => p.displayName && p.location);
-  if (!first) return null;
-  const metres = distanceKm(point, { lat: first.location!.lat(), lng: first.location!.lng() }) * 1000;
-  const name = tidyName(first.displayName!);
-  return metres <= NEAR_M ? name : `Près de ${name}`;
+  const best = bestLandmark(
+    point,
+    places.flatMap((p) => (p.displayName && p.location ? [{ name: p.displayName, type: p.primaryType || '', lat: p.location.lat(), lng: p.location.lng() }] : []))
+  );
+  if (!best) return null;
+  const name = tidyName(best.name);
+  return best.metres <= NEAR_M ? name : `Près de ${name}`;
 }
 
 async function fromServer(point: Point): Promise<string> {
