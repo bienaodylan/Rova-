@@ -73,7 +73,7 @@ describe('1. Geospatial City Isolation & Server-Side Pricing Engine', () => {
     assert.equal(res.quote.currency, 'XOF');
     assert.equal(res.quote.distanceSource, 'google_routes');
     assert.equal(res.quote.isFallbackEstimate, false);
-    assert.ok(res.quote.customerTotal >= 1500, 'respects Abidjan motorcycle minimum fare');
+    assert.ok(res.quote.customerTotal >= 1000, 'respects Abidjan motorcycle minimum fare');
     assert.equal(
       res.quote.courierEarnings + res.quote.platformCommission,
       res.quote.customerTotal,
@@ -99,7 +99,7 @@ describe('1. Geospatial City Isolation & Server-Side Pricing Engine', () => {
     });
     assert.equal(shortRes.ok, true);
     if (shortRes.ok) {
-      assert.equal(shortRes.quote.customerTotal, 1500);
+      assert.equal(shortRes.quote.customerTotal, 1000);
     }
 
     const richRes = generateAuthoritativeQuote({

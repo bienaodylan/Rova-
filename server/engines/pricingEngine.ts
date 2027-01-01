@@ -146,21 +146,15 @@ export function computeTaxiMaximum(total: number): number {
   return total + Math.max(500, Math.ceil((total * 0.25) / 500) * 500);
 }
 
+// Livraison : même règle que le taxi. Prix fixe, aucune commission, aucun supplément
+// pour planifier. Chaque adresse en plus coûte moins cher qu'une nouvelle course.
+function deliveryTariff(baseFee: number, perKmRate: number, minimumFare: number, multiStopFee: number, fullDayRate: number): VehicleBaseTariff {
+  return { baseFee, perKmRate, minimumFare, multiStopFee, fullDayRate, perMinRate: 0, cargoSurcharge: 0, fragileSurcharge: 0, scheduledFee: 0, waitingFeePerMin: 0, commissionRate: 0 };
+}
+
 const XOF_CITY_TARIFFS: Record<string, VehicleBaseTariff> = {
   car: TAXI_XOF_TARIFF,
-  motorcycle: {
-    baseFee: 1000,
-    perKmRate: 250,
-    perMinRate: 25,
-    minimumFare: 1500,
-    cargoSurcharge: 500,
-    fragileSurcharge: 500,
-    multiStopFee: 600,
-    scheduledFee: 500,
-    waitingFeePerMin: 50,
-    fullDayRate: 25000,
-    commissionRate: 0.2,
-  },
+  motorcycle: deliveryTariff(500, 100, 1000, 300, 25000),
   cargo_motorcycle: {
     baseFee: 1500,
     perKmRate: 300,
@@ -187,19 +181,7 @@ const XOF_CITY_TARIFFS: Record<string, VehicleBaseTariff> = {
     fullDayRate: 45000,
     commissionRate: 0.2,
   },
-  cargo_van: {
-    baseFee: 5000,
-    perKmRate: 700,
-    perMinRate: 60,
-    minimumFare: 7000,
-    cargoSurcharge: 2500,
-    fragileSurcharge: 1200,
-    multiStopFee: 1500,
-    scheduledFee: 1000,
-    waitingFeePerMin: 100,
-    fullDayRate: 75000,
-    commissionRate: 0.18,
-  },
+  cargo_van: deliveryTariff(4000, 300, 5000, 1000, 75000),
   commercial_van: {
     baseFee: 8000,
     perKmRate: 950,
@@ -213,19 +195,7 @@ const XOF_CITY_TARIFFS: Record<string, VehicleBaseTariff> = {
     fullDayRate: 110000,
     commissionRate: 0.18,
   },
-  truck: {
-    baseFee: 18000,
-    perKmRate: 1600,
-    perMinRate: 120,
-    minimumFare: 25000,
-    cargoSurcharge: 6000,
-    fragileSurcharge: 2500,
-    multiStopFee: 3500,
-    scheduledFee: 2500,
-    waitingFeePerMin: 250,
-    fullDayRate: 210000,
-    commissionRate: 0.15,
-  },
+  truck: deliveryTariff(12000, 600, 15000, 2000, 210000),
 };
 
 const GHS_CITY_TARIFFS: Record<string, VehicleBaseTariff> = {

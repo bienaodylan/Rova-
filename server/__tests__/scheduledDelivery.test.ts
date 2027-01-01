@@ -207,7 +207,7 @@ test('Pricing: generates HMAC-signed server quote with itemized breakdown and re
   const abidjan = getCityById('abidjan', DEFAULT_CITIES)!;
   const res = generateScheduledQuote({
     city: abidjan,
-    vehicleCategory: 'cargo_van',
+    vehicleCategory: 'commercial_van',
     durationType: 'window',
     reservationDate: TOMORROW_STR,
     startTime: '08:00', // Peak hour in Abidjan

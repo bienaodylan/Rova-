@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { CarFront, Home, User } from 'lucide-react';
+import { ClipboardList, Home, User } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export type PrimaryTab = 'home' | 'rides' | 'account';
@@ -28,8 +28,8 @@ export function FloatingBottomNav({
     { id: 'home', label: t('Accueil', 'Home'), icon: Home },
     {
       id: 'rides',
-      label: t('Courses', 'Rides'),
-      icon: CarFront,
+      label: t('Activité', 'Activity'),
+      icon: ClipboardList,
       badge: activeShipmentsBadge,
     },
     { id: 'account', label: t('Compte', 'Account'), icon: User },

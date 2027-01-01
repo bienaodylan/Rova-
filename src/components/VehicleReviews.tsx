@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PHOTO_LABEL, PhotoKey } from '../lib/photos';
+import { photoLabel, PhotoKey } from '../lib/photos';
+import { VehicleCategory } from '../types/rova';
 import { supabaseApiFetch } from '../lib/supabase';
 
 interface PendingCheck {
   id: string;
   kind: 'signup' | 'refresh';
   createdAt: string;
-  driver: { full_name: string; phone: string; vehicle_plate: string; vehicle_model: string | null } | null;
+  driver: { full_name: string; phone: string; vehicle_plate: string; vehicle_model: string | null; vehicle_category: VehicleCategory } | null;
   photos: Array<{ key: PhotoKey; url: string }>;
 }
 
@@ -47,9 +48,9 @@ export function VehicleReviews() {
 
   return (
     <section className="space-y-5">
-      <h2 className="font-display text-2xl font-extrabold">{t('Voitures à vérifier', 'Cars to check')}</h2>
+      <h2 className="font-display text-2xl font-extrabold">{t('Véhicules à vérifier', 'Vehicles to check')}</h2>
       {error && <p role="alert" className="text-[var(--rova-error)] font-semibold">{error}</p>}
-      {checks?.length === 0 && <p className="text-[var(--rova-muted)]">{t('Aucune voiture à vérifier.', 'No car to check.')}</p>}
+      {checks?.length === 0 && <p className="text-[var(--rova-muted)]">{t('Aucun véhicule à vérifier.', 'No vehicle to check.')}</p>}
       {checks?.map((check) => (
         <article key={check.id} className="border-t-2 border-[var(--rova-accent)] pt-4 space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -59,8 +60,8 @@ export function VehicleReviews() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {check.photos.map(({ key, url }) => (
               <a key={key} href={url} target="_blank" rel="noreferrer" className="block">
-                <img src={url} alt={PHOTO_LABEL[key][lang === 'fr' ? 0 : 1]} loading="lazy" className="w-full aspect-[4/3] object-cover rounded-none bg-[var(--rova-surface)]" />
-                <span className="block mt-1 text-sm">{PHOTO_LABEL[key][lang === 'fr' ? 0 : 1]}</span>
+                <img src={url} alt={photoLabel(key, check.driver?.vehicle_category)[lang === 'fr' ? 0 : 1]} loading="lazy" className="w-full aspect-[4/3] object-cover rounded-none bg-[var(--rova-surface)]" />
+                <span className="block mt-1 text-sm">{photoLabel(key, check.driver?.vehicle_category)[lang === 'fr' ? 0 : 1]}</span>
               </a>
             ))}
           </div>

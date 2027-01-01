@@ -33,11 +33,11 @@ export const VEHICLE_CATALOG: Array<{
   {
     id: 'motorcycle',
     label: 'Motorcycle',
-    labelFr: 'Moto rapide',
-    maxWeightKg: 15,
+    labelFr: 'Moto',
+    maxWeightKg: 20,
     sizes: ['small', 'medium'],
-    summary: 'Documents, retail parcels, urgent city drop-offs up to 15 kg',
-    summaryFr: 'Plis urgents, colis boutique et livraisons express urbaines jusqu’à 15 kg',
+    summary: 'Documents, retail parcels, urgent city drop-offs up to 20 kg',
+    summaryFr: 'Plis urgents, colis boutique et livraisons express urbaines jusqu’à 20 kg',
     baseFallback: 18,
     perKmFallback: 4.5,
     fullDayFallback: 240,
@@ -158,7 +158,18 @@ export const STATUS_META: Record<
   cancelled: { label: 'Cancelled', labelFr: 'Annulée', dot: 'bg-neutral-400', text: 'text-neutral-500' },
 };
 
-export function getStatusLabel(status: DeliveryStatus, lang: AppLanguage = 'fr'): string {
+/** Pour un colis, on parle de livreur et de colis, pas de chauffeur et de client. */
+const PARCEL_STATUS_FR: Partial<Record<DeliveryStatus, string>> = {
+  pending: 'Recherche d’un livreur',
+  driver_assigned: 'Livreur trouvé',
+  driver_approaching_pickup: 'Livreur en route',
+  at_pickup: 'Livreur arrivé',
+  package_collected: 'Colis récupéré',
+  delivered: 'Livré',
+};
+
+export function getStatusLabel(status: DeliveryStatus, lang: AppLanguage = 'fr', parcel = false): string {
+  if (parcel && lang === 'fr' && PARCEL_STATUS_FR[status]) return PARCEL_STATUS_FR[status]!;
   const meta = STATUS_META[status];
   if (!meta) return status;
   return lang === 'fr' ? meta.labelFr : meta.label;

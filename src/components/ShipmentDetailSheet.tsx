@@ -20,8 +20,9 @@ import {
   getVehicleLabel,
   STATUS_META,
 } from '../lib/logistics';
+import { deliveryVehicle, isDelivery } from '../lib/delivery';
+import berline from '../assets/cars/berline.webp';
 import { MapMarkerItem, RovaMap } from './RovaMap';
-import { VehicleIllustration } from './VehicleIllustration';
 import { BottomSheet } from './BottomSheet';
 import { useRovaApp } from '../context/RovaAppContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -38,6 +39,7 @@ export function ShipmentDetailContent({
   const { lang, t, formatLocalMoney } = useLanguage();
   const { busy, cancelDelivery, openSupportSheet } = useRovaApp();
 
+  const parcel = isDelivery(delivery.vehicleCategory);
   const [stops, setStops] = useState<DeliveryStopRecord[]>([]);
   const [loadingStops, setLoadingStops] = useState(true);
   const [routeCoords, setRouteCoords] = useState<[number, number][]>([]);
@@ -142,13 +144,13 @@ export function ShipmentDetailContent({
   }, [delivery, stops, t]);
 
   const timelineSteps: Array<{ key: DeliveryStatus; label: string }> = [
-    { key: 'pending', label: t('Course confirmée', 'Ride confirmed') },
-    { key: 'driver_assigned', label: t('Chauffeur assigné', 'Driver assigned') },
-    { key: 'driver_approaching_pickup', label: t('Chauffeur en route', 'Heading to pickup') },
-    { key: 'package_collected', label: t('Client à bord', 'On board') },
-    { key: 'in_transit', label: t('Course en cours', 'In transit') },
+    { key: 'pending', label: parcel ? t('Livraison confirmée', 'Delivery confirmed') : t('Course confirmée', 'Ride confirmed') },
+    { key: 'driver_assigned', label: parcel ? t('Livreur trouvé', 'Courier found') : t('Chauffeur trouvé', 'Driver found') },
+    { key: 'driver_approaching_pickup', label: parcel ? t('Livreur en route', 'Courier on the way') : t('Chauffeur en route', 'Heading to pickup') },
+    { key: 'package_collected', label: parcel ? t('Colis récupéré', 'Parcel collected') : t('Client à bord', 'On board') },
+    { key: 'in_transit', label: parcel ? t('En livraison', 'In transit') : t('Course en cours', 'In transit') },
     { key: 'arrived', label: t('Arrivé à destination', 'Arrived at destination') },
-    { key: 'delivered', label: t('Terminée', 'Delivered') },
+    { key: 'delivered', label: parcel ? t('Livré', 'Delivered') : t('Terminée', 'Completed') },
   ];
 
   const currentRank = DELIVERY_STATUS_ORDER.indexOf(delivery.status);
@@ -187,7 +189,7 @@ export function ShipmentDetailContent({
         <div className="space-y-0.5">
           <p className="font-mono text-xs text-[var(--rova-muted)]">{delivery.reference}</p>
           <p className={`font-display text-base font-bold ${STATUS_META[delivery.status]?.text || 'text-[var(--rova-ink)]'}`}>
-            {getStatusLabel(delivery.status, lang)}
+            {getStatusLabel(delivery.status, lang, parcel)}
           </p>
           <p className="text-xs text-[var(--rova-muted)]">
             {getVehicleLabel(delivery.vehicleCategory, lang)}
@@ -216,14 +218,14 @@ export function ShipmentDetailContent({
       <div className="flex items-center justify-between gap-3 py-1">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-11 h-10 rounded-none bg-[var(--rova-surface)] flex items-center justify-center shrink-0">
-            <VehicleIllustration category={delivery.vehicleCategory} className="w-9 h-6 text-[var(--rova-ink)]" />
+            <img src={deliveryVehicle(delivery.vehicleCategory)?.image || berline} alt="" className="w-9 h-8 object-contain" />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[var(--rova-ink)] truncate">
-              {delivery.driverName || t('Recherche d’un chauffeur', 'Awaiting driver assignment')}
+              {delivery.driverName || parcel ? t('Recherche d’un livreur', 'Finding a courier') : t('Recherche d’un chauffeur', 'Finding a driver')}
             </p>
             <p className="text-xs text-[var(--rova-muted)] truncate">
-              {delivery.quantity}× {delivery.packageType} ({delivery.weightKg} kg)
+              {parcel ? delivery.packageType : getVehicleLabel(delivery.vehicleCategory, lang)}
             </p>
           </div>
         </div>
@@ -314,7 +316,7 @@ export function ShipmentDetailContent({
                       </p>
                       <p className="text-xs text-[var(--rova-muted)]">{stop.address}</p>
                       <p className="text-[11px] text-[var(--rova-muted)] mt-0.5">
-                        {stop.recipientPhone} · {getStatusLabel(stop.status, lang)}
+                        {stop.recipientPhone} · {getStatusLabel(stop.status, lang, parcel)}
                       </p>
                     </div>
                   </div>

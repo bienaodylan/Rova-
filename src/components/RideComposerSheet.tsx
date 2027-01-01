@@ -1,17 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { APIProvider, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { ArrowLeft, Banknote, CalendarClock, ChevronRight, ChevronsUpDown, Crosshair, Loader2, MapPin, Search, Smartphone, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { GOOGLE_MAPS_LIBRARIES, useMapsRuntime } from '../context/MapsContext';
-import { markGoogleMapsAuthFailed } from '../lib/mapsConfig';
 import { useRovaApp } from '../context/RovaAppContext';
-import { GeoPlace, PaymentMethod } from '../types/rova';
-import { loadVisits, rememberVisit, saveLastPickup } from '../lib/recentPlaces';
-import { distanceKm, matchKnown, Suggestion } from '../lib/suggestions';
+import { PaymentMethod } from '../types/rova';
+import { rememberVisit, saveLastPickup } from '../lib/recentPlaces';
+import { distanceKm, Suggestion } from '../lib/suggestions';
 import { Fix, followPosition, locationState, recentFix, trackPosition } from '../lib/geolocation';
-import { AIRPORT } from '../lib/airport';
 import { CollapsibleSheet } from './CollapsibleSheet';
-import { namePoint, tidyName } from '../lib/placeNames';
+import { namePoint } from '../lib/placeNames';
+import { PlaceOption, usePlaceSearch } from '../hooks/usePlaceSearch';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { formatFare, haversineDistanceKm } from '../lib/logistics';
 import { useAuth } from '../context/AuthContext';
@@ -30,32 +27,15 @@ interface RideQuote {
 
 type Field = 'pickup' | 'destination';
 
-/** Un lieu proposé : adresse complète, ou suggestion Google dont la position se lit au choix. */
-interface PlaceOption {
-  id: string;
-  title: string;
-  detail: string;
-  km?: number;
-  lat?: number;
-  lng?: number;
-  prediction?: google.maps.places.PlacePrediction;
-}
-
 const ABIDJAN = { lat: 5.348, lng: -4.017 };
 const FAR_KM = 45;
-
-function GooglePlacesBridge({ onReady }: { onReady: (lib: google.maps.PlacesLibrary) => void }) {
-  const places = useMapsLibrary('places');
-  useEffect(() => {
-    if (places) onReady(places);
-  }, [places, onReady]);
-  return null;
-}
 
 /** Commande d'une course : adresses, puis prix fixe et maximum, puis confirmation. */
 export function RideComposerSheet() {
   const { lang, t } = useLanguage();
-  const { composerOpen, openComposer, closeComposer, draft, setDraft, submitDelivery, recipients, busy } = useRovaApp();
+  const { composerOpen: anyOpen, openComposer, closeComposer, draft, setDraft, submitDelivery, busy } = useRovaApp();
+  // Les livraisons ont leur propre écran.
+  const composerOpen = anyOpen && draft.vehicleCategory === 'car';
 
   const { firebaseUser, profile } = useAuth();
 
@@ -78,19 +58,12 @@ export function RideComposerSheet() {
   const pickupPoint = useRef(draft.pickup);
   pickupPoint.current = draft.pickup;
   const [query, setQuery] = useState<Record<Field, string>>({ pickup: '', destination: '' });
-  const [results, setResults] = useState<PlaceOption[]>([]);
-  const { googleMapsAvailable, browserApiKey } = useMapsRuntime();
-  const [places, setPlaces] = useState<google.maps.PlacesLibrary | null>(null);
-  const sessionToken = useRef<google.maps.places.AutocompleteSessionToken | null>(null);
-  const [searching, setSearching] = useState(false);
-  const [searchFailed, setSearchFailed] = useState(false);
   const [locating, setLocating] = useState(false);
   const [refused, setRefused] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(true);
   const [me, setMe] = useState<Fix | null>(null);
   const stopTracking = useRef<() => void>(() => {});
-  const placesRef = useRef(places);
-  placesRef.current = places;
+  const placesRef = useRef<google.maps.PlacesLibrary | null>(null);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const hasDestination = useRef(false);
@@ -237,70 +210,8 @@ export function RideComposerSheet() {
   // Recherche d'adresse
   const text = query[field].trim();
   const chosen = field === 'pickup' ? draft.pickup.address : stop?.address || '';
-  useEffect(() => {
-    setSearchFailed(false);
-    if (!composerOpen || !editing || text.length < 2 || text === chosen) {
-      setResults([]);
-      setSearching(false);
-      return;
-    }
-    let cancelled = false;
-    setSearching(true);
-    const timer = window.setTimeout(async () => {
-      try {
-        if (places && googleMapsAvailable) {
-          try {
-            sessionToken.current ||= new places.AutocompleteSessionToken();
-            const { suggestions } = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
-              input: text,
-              sessionToken: sessionToken.current,
-              includedRegionCodes: ['ci'],
-              locationBias: { center: { lat: draft.pickup.lat, lng: draft.pickup.lng }, radius: 20000 },
-              origin: { lat: draft.pickup.lat, lng: draft.pickup.lng },
-              language: lang,
-            });
-            const found = suggestions.flatMap(({ placePrediction: p }) =>
-              p
-                ? [{ id: p.placeId, title: tidyName(p.mainText?.text || p.text.text), detail: (p.secondaryText?.text || '').replace(/,? ?Côte d['’]Ivoire$/, ''), km: p.distanceMeters ? p.distanceMeters / 1000 : undefined, prediction: p }]
-                : []
-            );
-            if (found.length > 0) {
-              if (!cancelled) setResults(found.slice(0, 6));
-              return;
-            }
-          } catch (err) {
-            // Google Places indisponible : la recherche du serveur prend le relais.
-            console.warn('Google Places:', err instanceof Error ? err.message : err);
-          }
-        }
-        const params = new URLSearchParams({ q: text, countrycodes: 'ci', lat: String(draft.pickup.lat), lng: String(draft.pickup.lng) });
-        const res = await fetch(`/api/geo/search?${params}`);
-        if (!res.ok) throw new Error('search');
-        const data = await res.json();
-        if (!cancelled) {
-          const list: GeoPlace[] = Array.isArray(data.results) ? data.results : [];
-          setResults(
-            list.slice(0, 6).map((p) => ({
-              id: `${p.lat},${p.lng}`,
-              title: tidyName(p.landmark || p.shortName || p.displayName),
-              detail: p.displayName.replace(/, Abidjan.*$/, ''),
-              km: distanceKm(draft.pickup, p),
-              lat: p.lat,
-              lng: p.lng,
-            }))
-          );
-        }
-      } catch {
-        if (!cancelled) setSearchFailed(true);
-      } finally {
-        if (!cancelled) setSearching(false);
-      }
-    }, 280);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [composerOpen, editing, text, chosen, draft.pickup.lat, draft.pickup.lng, places, googleMapsAvailable, lang]);
+  const { options, searching, searchFailed, resolve, places, mapsLoader } = usePlaceSearch({ active: composerOpen && editing, text, chosen, near: draft.pickup });
+  placesRef.current = places;
 
   // Prix calculé par le serveur, jamais par le téléphone
   useEffect(() => {
@@ -367,13 +278,6 @@ export function RideComposerSheet() {
 
   if (!composerOpen) return null;
 
-  // Les lieux déjà connus répondent tout de suite, Google complète dessous.
-  const instant: PlaceOption[] = editing && text.length >= 2 && text !== chosen
-    ? matchKnown(text, { visits: loadVisits(), saved: recipients }).map((p) => ({ id: `k:${p.lat},${p.lng}`, ...p, km: distanceKm(draft.pickup, p) }))
-    : [];
-  const sameName = (a: string, b: string) => a.localeCompare(b, 'fr', { sensitivity: 'base' }) === 0;
-  const options = [...instant, ...results.filter((place) => !instant.some((known) => sameName(known.title, place.title)))].slice(0, 7);
-
   const choose = (place: { address: string; detail?: string; lat: number; lng: number }) => {
     if (field === 'pickup') {
       cancelLocate();
@@ -381,31 +285,19 @@ export function RideComposerSheet() {
       setNote('');
     }
     setPlace(field, place.address, place.lat, place.lng);
-    setResults([]);
     const other = field === 'pickup' ? stop?.address : draft.pickup.address;
     if (other) setPhase('fare');
     else setField(field === 'pickup' ? 'destination' : 'pickup');
   };
 
   const chooseOption = async (option: PlaceOption) => {
-    let { lat, lng } = option;
-    if (option.prediction) {
-      try {
-        const place = option.prediction.toPlace();
-        await place.fetchFields({ fields: ['location'] });
-        lat = place.location?.lat();
-        lng = place.location?.lng();
-      } catch {
-        // Traité juste en dessous
-      }
-      sessionToken.current = null;
-    }
-    if (typeof lat !== 'number' || typeof lng !== 'number') {
+    const point = await resolve(option);
+    if (!point) {
       setNote(t('Ce lieu ne s’ouvre pas. Choisissez-en un autre.', 'This place could not be opened. Pick another.'));
       return;
     }
     setNote('');
-    choose({ address: option.title, detail: option.detail, lat, lng });
+    choose({ address: option.title, detail: option.detail, ...point });
   };
 
   const openSearch = (target: Field) => {
@@ -571,18 +463,7 @@ export function RideComposerSheet() {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t('Commander une course', 'Book a ride')} className="fixed inset-0 z-[55] bg-white flex flex-col sm:items-center">
-      {googleMapsAvailable && browserApiKey && (
-        <APIProvider
-          apiKey={browserApiKey}
-          language={lang}
-          region="CI"
-          libraries={GOOGLE_MAPS_LIBRARIES}
-          authReferrerPolicy="origin"
-          onError={(err) => markGoogleMapsAuthFailed(String(err || 'script_load_failed'))}
-        >
-          <GooglePlacesBridge onReady={setPlaces} />
-        </APIProvider>
-      )}
+      {mapsLoader}
       <div className="w-full sm:max-w-xl flex-1 min-h-0 flex flex-col">
         {phase === 'map' ? mapScreen : editing ? (
           <>
@@ -713,7 +594,7 @@ export function RideComposerSheet() {
               </div>
               {later && (
                 <label className="block text-sm font-semibold space-y-1.5">
-                  <span>{draft.pickup.address === AIRPORT.address ? t('Heure d’arrivée du vol', 'Flight arrival time') : t('Jour et heure', 'Date and time')}</span>
+                  <span>{t('Jour et heure', 'Date and time')}</span>
                   <input type="datetime-local" min={now} value={draft.scheduledFor} onChange={(e) => setDraft((p) => ({ ...p, scheduledFor: e.target.value }))} className="w-full min-h-[50px] rounded-full bg-[var(--rova-surface)] px-4 text-base" />
                 </label>
               )}

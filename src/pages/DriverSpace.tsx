@@ -4,12 +4,15 @@ import { RovaWordmark } from '../components/RovaSplashScreen';
 import { scrollAppToTop } from '../lib/shell';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { CAR_PHOTOS, DRIVER_PAPERS, PHOTO_LABEL, PhotoKey, shrinkPhoto } from '../lib/photos';
+import { CAR_PHOTOS, DRIVER_PAPERS, photoLabel, PhotoKey, shrinkPhoto } from '../lib/photos';
+import { DELIVERY_VEHICLES } from '../lib/delivery';
+import { VehicleCategory } from '../types/rova';
+import berline from '../assets/cars/berline.webp';
 import { getSupabaseClient, supabaseApiFetch } from '../lib/supabase';
 
 interface DriverStatus {
   driver: {
-    full_name: string; phone: string; vehicle_plate: string; vehicle_model: string | null;
+    full_name: string; phone: string; vehicle_plate: string; vehicle_model: string | null; vehicle_category: VehicleCategory;
     approval_status: 'pending' | 'under_review' | 'approved' | 'suspended';
     suspension_reason: 'photos_due' | 'complaints' | 'manual' | null;
     photos_due_at: string | null; completed_deliveries: number;
@@ -51,10 +54,10 @@ export function DriverSpace({ onBack, onSignIn }: { onBack: () => void; onSignIn
   let title = t('Conduisez avec Rovia', 'Drive with Rovia');
   let lead = t('1 000 F par jour. Le reste est à vous.', '1,000 F a day. The rest is yours.');
   if (waiting) {
-    title = t('On vérifie votre voiture', 'We are checking your car');
+    title = t('On vérifie votre véhicule', 'We are checking your vehicle');
     lead = t('Vous recevrez la réponse ici.', 'You will get the answer here.');
   } else if (driver?.approval_status === 'approved') {
-    title = renew ? t('Nouvelles photos', 'New photos') : t('Votre voiture est validée', 'Your car is approved');
+    title = renew ? t('Nouvelles photos', 'New photos') : t('Votre véhicule est validé', 'Your vehicle is approved');
     lead = `${driver.vehicle_model || ''} · ${driver.vehicle_plate}`;
   } else if (driver?.approval_status === 'suspended') {
     title = t('Compte suspendu', 'Account suspended');
@@ -90,9 +93,9 @@ export function DriverSpace({ onBack, onSignIn }: { onBack: () => void; onSignIn
           <div className="space-y-7">
             <ol className="space-y-5">
               {[
-                [t('Votre voiture en 4 photos', 'Your car in 4 photos'), t('Avant, arrière, intérieur, coffre', 'Front, back, inside, boot')],
-                [t('Vos papiers en 4 photos', 'Your papers in 4 photos'), t('Permis, carte grise, assurance, visite technique', 'Licence, registration, insurance, inspection')],
-                [t('On vérifie, vous roulez', 'We check, you drive'), t('Puis 4 photos de la voiture chaque mois', 'Then 4 car photos every month')],
+                [t('Votre véhicule en 4 photos', 'Your vehicle in 4 photos'), t('Voiture, moto, camionnette ou camion', 'Car, motorbike, van or truck')],
+                [t('Vos papiers en 4 photos', 'Your papers in 4 photos'), t('Permis, carte grise, assurance…', 'Licence, registration, insurance…')],
+                [t('On vérifie, vous roulez', 'We check, you drive'), t('Puis 4 photos chaque mois', 'Then 4 photos every month')],
               ].map(([head, text], i) => (
                 <li key={head} className="flex gap-4">
                   <span aria-hidden="true" className="font-display text-[30px] leading-none font-extrabold text-[var(--rova-accent-text)] w-7">{i + 1}</span>
@@ -142,6 +145,7 @@ function CheckForm({ full, driver, note, onSent }: { full: boolean; driver: Driv
     fullName: driver?.full_name || profile?.displayName || '', phone: driver?.phone || profile?.phone || '',
     model: driver?.vehicle_model || '', plate: driver?.vehicle_plate || '',
   });
+  const [category, setCategory] = useState<VehicleCategory>(driver?.vehicle_category || 'car');
   const [photos, setPhotos] = useState<Photos>({});
   const [sent, setSent] = useState<number | null>(null);
   const [error, setError] = useState('');
@@ -177,7 +181,7 @@ function CheckForm({ full, driver, note, onSent }: { full: boolean; driver: Driv
         if (failed) throw new Error(t('Une photo n’est pas partie. Vérifiez votre connexion et réessayez.', 'A photo was not sent. Check your connection and try again.'));
         setSent((n) => (n ?? 0) + 1);
       }
-      await supabaseApiFetch('/api/v1/driver/checks', { method: 'POST', body: JSON.stringify({ checkId, ...form }) });
+      await supabaseApiFetch('/api/v1/driver/checks', { method: 'POST', body: JSON.stringify({ checkId, category, ...form }) });
       scrollAppToTop();
       await onSent();
     } catch (err) {
@@ -198,7 +202,7 @@ function CheckForm({ full, driver, note, onSent }: { full: boolean; driver: Driv
     <div className="grid grid-cols-2 gap-2.5">
       {list.map((key) => {
         const photo = photos[key];
-        const label = PHOTO_LABEL[key][lang === 'fr' ? 0 : 1];
+        const label = photoLabel(key, category)[lang === 'fr' ? 0 : 1];
         return (
           <label key={key} className="relative aspect-[4/3] rounded-none overflow-hidden bg-[var(--rova-accent-soft)] flex flex-col items-center justify-center gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-[var(--rova-ink)]">
             <input type="file" accept="image/*" aria-label={label} onChange={(e) => void pick(key, e.target.files?.[0])} className="sr-only" />
@@ -225,14 +229,29 @@ function CheckForm({ full, driver, note, onSent }: { full: boolean; driver: Driv
       {full && (
         <section className="space-y-4">
           <h2 className="font-display text-2xl font-extrabold">{t('Vous', 'You')}</h2>
+          <div role="radiogroup" aria-label={t('Votre véhicule', 'Your vehicle')} className="grid grid-cols-4 gap-2">
+            {[{ id: 'car' as VehicleCategory, name: ['Voiture', 'Car'], image: berline }, ...DELIVERY_VEHICLES].map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="radio"
+                aria-checked={category === v.id}
+                onClick={() => setCategory(v.id)}
+                className={`aspect-square rounded-none p-1 flex flex-col items-center justify-center gap-1.5 cursor-pointer ${category === v.id ? 'bg-[var(--rova-accent)] text-white' : 'bg-[var(--rova-accent-soft)]'}`}
+              >
+                <img src={v.image} alt="" className="h-9 w-full object-contain" />
+                <span className="text-xs font-semibold truncate max-w-full">{v.name[lang === 'fr' ? 0 : 1]}</span>
+              </button>
+            ))}
+          </div>
           {field('fullName', t('Nom et prénom', 'Full name'), { autoComplete: 'name', maxLength: 120 })}
           {field('phone', t('Téléphone', 'Phone'), { type: 'tel', autoComplete: 'tel', placeholder: '07 00 00 00 00', maxLength: 40 })}
-          {field('model', t('Voiture', 'Car'), { placeholder: 'Toyota Corolla 2018', maxLength: 80 })}
+          {field('model', t('Marque et modèle', 'Make and model'), { placeholder: category === 'motorcycle' ? 'Yamaha Crux 2021' : category === 'car' ? 'Toyota Corolla 2018' : 'Kia K2700 2016', maxLength: 80 })}
           {field('plate', t('Plaque', 'Plate'), { autoCapitalize: 'characters', maxLength: 20 })}
         </section>
       )}
       <section className="space-y-3">
-        <h2 className="font-display text-2xl font-extrabold">{t('La voiture', 'The car')}</h2>
+        <h2 className="font-display text-2xl font-extrabold">{t('Le véhicule', 'The vehicle')}</h2>
         {tiles(CAR_PHOTOS)}
       </section>
       {full && (

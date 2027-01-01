@@ -81,8 +81,7 @@ export function AuthSheet({ open, onClose }: AuthSheetProps) {
       size="sm"
       title={t('Connexion à Rovia', 'Sign in to Rovia')}
       subtitle={t(
-        'Pour que le chauffeur sache qui il prend',
-        'So your driver knows who to pick up.'
+        'Pour suivre votre commande', 'To follow your order'
       )}
     >
       <div className="space-y-4">

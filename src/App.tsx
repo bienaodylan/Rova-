@@ -13,6 +13,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { RoleOnboarding } from './components/RoleOnboardingModal';
 import { FloatingBottomNav } from './components/InterfaceExplorerBar';
 import type { PrimaryTab } from './components/InterfaceExplorerBar';
+import { DeliveryComposerSheet } from './components/DeliveryComposerSheet';
 import { RideComposerSheet } from './components/RideComposerSheet';
 import { LiveTrackingWindow } from './components/LiveTrackingWindow';
 import { LiveNotificationBanner } from './components/LiveNotificationBanner';
@@ -317,6 +318,7 @@ function RovaApplicationShell({
 
       {/* Contextual Bottom Sheets & Unified Fixed Live Tracking Window */}
       <RideComposerSheet />
+      <DeliveryComposerSheet />
       <LiveTrackingWindow
         delivery={selectedDelivery}
         trackingToken={trackingToken}

@@ -682,6 +682,11 @@ export function createSupabaseRouter(): express.Router {
         return res.status(400).json({ error: 'Provide at least one stop with valid address and coordinates.' });
       }
 
+      // Une livraison sans numéro à appeler échoue : on la refuse tout de suite.
+      if (vehicleCategory !== 'car' && rawStops.some((s: Record<string, unknown>) => cleanStr(s.recipientPhone, 40).replace(/\D/g, '').length < 8)) {
+        return res.status(422).json({ error: 'Il manque le téléphone d’un destinataire.', errorEn: 'A recipient phone number is missing.', code: 'RECIPIENT_PHONE_REQUIRED' });
+      }
+
       // 1. Strict City-Based Geospatial Isolation Check (rejects Abidjan -> Bouaké, Accra -> Abidjan, etc.)
       const stopCoords = preparedStops.map((s) => ({ lat: s.lat, lng: s.lng }));
       const geoCheck = validateDeliveryGeospatial({
@@ -796,7 +801,7 @@ export function createSupabaseRouter(): express.Router {
           currency: authoritativeQuote.currency,
           payment_method: cleanStr(body.paymentMethod, 30) || 'mobile_money',
           payment_status:
-            body.paymentMethod === 'invoice' ? 'invoiced' : vehicleCategory === 'car' ? 'pending' : 'authorized',
+            body.paymentMethod === 'invoice' ? 'invoiced' : 'pending',
           search_started_at: status === 'searching_courier' ? nowIso : null,
           dispatch_wave: status === 'searching_courier' ? 1 : 0,
         })

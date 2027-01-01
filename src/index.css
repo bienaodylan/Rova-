@@ -229,7 +229,7 @@ body {
 
 /*
  * Accueil : tailles selon la hauteur du téléphone. `--fixed-parts` est la somme de tout ce
- * qui ne bouge pas (en-tête, titre, destination, aéroport, navigation, marges).
+ * qui ne bouge pas (en-tête, titre, destination, livraison, navigation, marges).
  */
 @property --fixed-parts {
   syntax: '<length>';
@@ -241,24 +241,24 @@ body {
 }
 .rova-home-fit {
   --row-h: 48px;
-  --airport-h: 54px;
-  --fixed-parts: calc(var(--safe-top) + var(--nav-bottom) + 274px + var(--airport-h));
+  --second-h: 54px;
+  --fixed-parts: calc(var(--safe-top) + var(--nav-bottom) + 274px + var(--second-h));
 }
 @container (min-height: 600px) {
   .rova-home-fit {
     --row-h: 54px;
-    --airport-h: 60px;
+    --second-h: 60px;
   }
 }
 @container (min-height: 740px) {
   .rova-home-fit {
     --row-h: 58px;
-    --airport-h: 64px;
+    --second-h: 64px;
   }
 }
 @container (min-height: 860px) {
   .rova-home-fit {
     --row-h: 64px;
-    --airport-h: 68px;
+    --second-h: 68px;
   }
 }

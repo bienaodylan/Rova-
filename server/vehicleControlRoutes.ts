@@ -5,6 +5,7 @@ import { getSupabaseAdmin, requireSupabaseAuth, SupabaseAuthRequest } from './su
 import { CheckKind, COMPLAINT_WINDOW, nextPhotosDue, requiredPhotos, tooManyComplaints } from './engines/vehicleControl.ts';
 
 const BUCKET = 'driver-files';
+const VEHICLES = ['car', 'motorcycle', 'cargo_van', 'truck'];
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 function adminOnly(req: SupabaseAuthRequest, res: express.Response, next: express.NextFunction) {
@@ -68,7 +69,7 @@ export function createVehicleControlRouter() {
     const uid = req.supabaseUser!.id;
     await suspendOverdueDrivers(admin);
     const [driver, check, answers] = await Promise.all([
-      must(admin.from('drivers').select('full_name, phone, vehicle_plate, vehicle_model, approval_status, suspension_reason, photos_due_at, completed_deliveries').eq('uid', uid).maybeSingle()),
+      must(admin.from('drivers').select('full_name, phone, vehicle_plate, vehicle_model, vehicle_category, approval_status, suspension_reason, photos_due_at, completed_deliveries').eq('uid', uid).maybeSingle()),
       must(admin.from('driver_checks').select('kind, status, note, created_at').eq('driver_uid', uid).order('created_at', { ascending: false }).limit(1).maybeSingle()),
       must(admin.from('ride_cleanliness').select('clean').eq('driver_uid', uid).order('created_at', { ascending: false }).limit(COMPLAINT_WINDOW)),
     ]);
@@ -116,13 +117,14 @@ export function createVehicleControlRouter() {
       const phone = str(req.body?.phone, 40);
       const plate = str(req.body?.plate, 20).toUpperCase();
       const model = str(req.body?.model, 80);
+      const category = VEHICLES.includes(req.body?.category) ? String(req.body.category) : 'car';
       if (!fullName || phone.replace(/\D/g, '').length < 8 || !plate || !model) {
-        return res.status(422).json({ error: 'Nom, téléphone, voiture et plaque sont obligatoires.' });
+        return res.status(422).json({ error: 'Nom, téléphone, véhicule et plaque sont obligatoires.' });
       }
       await must(
         admin.from('users').upsert({ uid, email: req.supabaseUser!.email || '', display_name: fullName, phone }, { onConflict: 'uid', ignoreDuplicates: true })
       );
-      const row = { full_name: fullName, phone, vehicle_plate: plate, vehicle_model: model, vehicle_category: 'car', service_area: 'Abidjan', approval_status: 'under_review', is_online: false, updated_at: now };
+      const row = { full_name: fullName, phone, vehicle_plate: plate, vehicle_model: model, vehicle_category: category, service_area: 'Abidjan', approval_status: 'under_review', is_online: false, updated_at: now };
       await must(
         existing
           ? admin.from('drivers').update(row).eq('uid', uid)
@@ -138,7 +140,7 @@ export function createVehicleControlRouter() {
   // --- Validation par l'équipe Rovia ----------------------------------------
   router.get('/ops/driver-checks', requireSupabaseAuth, adminOnly, handle(async (_req, res, admin) => {
     const { data } = await must(
-      admin.from('driver_checks').select('id, kind, created_at, driver_uid, drivers(full_name, phone, vehicle_plate, vehicle_model, suspension_reason)').eq('status', 'pending').order('created_at').limit(50)
+      admin.from('driver_checks').select('id, kind, created_at, driver_uid, drivers(full_name, phone, vehicle_plate, vehicle_model, vehicle_category, suspension_reason)').eq('status', 'pending').order('created_at').limit(50)
     );
     const checks = await Promise.all(
       (data || []).map(async (c) => {
@@ -169,7 +171,7 @@ export function createVehicleControlRouter() {
       );
       await must(
         admin.from('driver_dispatch').upsert({
-          uid, first_name: String(d.full_name).split(' ')[0], partner_type: d.partner_type, vehicle_category: 'car', service_area: d.service_area,
+          uid, first_name: String(d.full_name).split(' ')[0], partner_type: d.partner_type, vehicle_category: d.vehicle_category, service_area: d.service_area,
           approval_status: 'approved', is_online: Boolean(d.is_online), current_lat: d.current_lat ?? 5.348, current_lng: d.current_lng ?? -4.017, updated_at: now,
         }, { onConflict: 'uid' })
       );
@@ -179,8 +181,8 @@ export function createVehicleControlRouter() {
     }
     await admin.from('notifications').insert({
       user_id: uid,
-      title: approve ? 'Voiture validée' : 'Photos à refaire',
-      message: approve ? 'Votre voiture est validée. Prochaines photos dans 30 jours.' : note,
+      title: approve ? 'Véhicule validé' : 'Photos à refaire',
+      message: approve ? 'Votre véhicule est validé. Prochaines photos dans 30 jours.' : note,
       event_type: approve ? 'driver_approved' : 'driver_rejected',
       read: false,
     });
@@ -191,7 +193,7 @@ export function createVehicleControlRouter() {
   router.get('/rides/to-rate', requireSupabaseAuth, handle(async (req, res, admin) => {
     const week = new Date(Date.now() - 7 * 86_400_000).toISOString();
     const { data } = await must(
-      admin.from('deliveries').select('id, driver_name, primary_destination_label').eq('merchant_uid', req.supabaseUser!.id).eq('status', 'delivered').neq('driver_uid', '').gt('updated_at', week).order('updated_at', { ascending: false }).limit(5)
+      admin.from('deliveries').select('id, driver_name, primary_destination_label').eq('merchant_uid', req.supabaseUser!.id).eq('status', 'delivered').eq('vehicle_category', 'car').neq('driver_uid', '').gt('updated_at', week).order('updated_at', { ascending: false }).limit(5)
     );
     const ids = (data || []).map((d) => d.id);
     const { data: done } = ids.length ? await must(admin.from('ride_cleanliness').select('delivery_id').in('delivery_id', ids)) : { data: [] };

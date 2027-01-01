@@ -794,7 +794,7 @@ export function RovaAppProvider({
               pickupInstructions: draft.pickup.instructions.trim() || undefined,
               pickupLat: draft.pickup.lat,
               pickupLng: draft.pickup.lng,
-              packageType: draft.packageType.trim() || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis commercial', 'Commercial ride')),
+              packageType: draft.packageType.trim() || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis', 'Parcel')),
               packageSize: draft.packageSize,
               weightKg: Math.max(0.5, Number(draft.weightKg) || 1),
               quantity: Math.max(1, Math.floor(Number(draft.quantity) || 1)),
@@ -816,7 +816,11 @@ export function RovaAppProvider({
             setSelectedDeliveryId(res.delivery.id);
           }
           showToast(
-            t('Course commandée. On cherche votre chauffeur.', 'Ride booked. Finding your driver.'),
+            draft.timingType === 'scheduled'
+              ? t('C’est réservé.', 'It’s booked.')
+              : draft.vehicleCategory === 'car'
+              ? t('Course commandée. On cherche votre chauffeur.', 'Ride booked. Finding your driver.')
+              : t('Livraison commandée. On cherche votre livreur.', 'Delivery booked. Finding your courier.'),
             'success'
           );
           return res.delivery;
@@ -868,7 +872,7 @@ export function RovaAppProvider({
           pickupLng: draft.pickup.lng,
           primaryDestinationLabel: preparedStops[0].data.address.trim().slice(0, 240),
           stopIds: preparedStops.map((p) => p.stopId),
-          packageType: draft.packageType.trim().slice(0, 80) || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis commercial', 'Commercial ride')),
+          packageType: draft.packageType.trim().slice(0, 80) || (draft.vehicleCategory === 'car' ? t('Course taxi', 'Taxi ride') : t('Colis', 'Parcel')),
           packageSize: draft.packageSize,
           weightKg: Math.max(0.5, Number(draft.weightKg) || 1),
           quantity: Math.max(1, Math.floor(Number(draft.quantity) || 1)),
@@ -884,7 +888,7 @@ export function RovaAppProvider({
           quotedPrice: Math.max(0, Number(quotedTotal) || rule.minimumFare),
           currency: rule.currency || 'GHS',
           paymentMethod: draft.paymentMethod,
-          paymentStatus: draft.paymentMethod === 'invoice' ? 'invoiced' : draft.vehicleCategory === 'car' ? 'pending' : 'authorized',
+          paymentStatus: draft.paymentMethod === 'invoice' ? 'invoiced' : 'pending',
           ...(matched ? { driverLat: matched.currentLat, driverLng: matched.currentLng } : {}),
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
@@ -964,7 +968,11 @@ export function RovaAppProvider({
           setSelectedDeliveryId(deliveryRef.id);
         }
         showToast(
-          t('Course commandée. On cherche votre chauffeur.', 'Ride booked. Finding your driver.'),
+          draft.timingType === 'scheduled'
+              ? t('C’est réservé.', 'It’s booked.')
+              : draft.vehicleCategory === 'car'
+              ? t('Course commandée. On cherche votre chauffeur.', 'Ride booked. Finding your driver.')
+              : t('Livraison commandée. On cherche votre livreur.', 'Delivery booked. Finding your courier.'),
           'success'
         );
         return createdRecord;

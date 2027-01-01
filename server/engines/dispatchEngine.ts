@@ -30,7 +30,7 @@ export const OPEN_OFFER_STATUSES = new Set<OfferStatus>([
 
 const VEHICLE_CAPACITY_KG: Record<string, number> = {
   car: 0,
-  motorcycle: 15,
+  motorcycle: 20,
   cargo_motorcycle: 45,
   tricycle: 250,
   cargo_van: 800,
