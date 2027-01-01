@@ -16,7 +16,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useRovaApp } from '../context/RovaAppContext';
-import { TaxiIllustration } from '../components/TaxiIllustration';
+import { CarPicker } from '../components/CarPicker';
+import { saveCar } from '../lib/cars';
 import { VehicleIllustration } from '../components/VehicleIllustration';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { RovaWordmark } from '../components/RovaSplashScreen';
@@ -32,11 +33,6 @@ import {
 interface RovaHomeViewProps {
   onNavigateTab: (tab: PrimaryTab, accountSection?: string) => void;
 }
-
-const RIDE_OPTIONS = [
-  { id: 'solo', title: 'Seul', subFr: 'La voiture pour vous', subEn: 'The car to yourself', riders: 1 },
-  { id: 'shared', title: 'Partagé', subFr: 'Bientôt disponible', subEn: 'Coming soon', riders: 2 },
-] as const;
 
 export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
   const { firebaseUser, profile } = useAuth();
@@ -141,7 +137,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
         <div className="rounded-[28px] bg-[var(--rova-ink)] text-white p-5 sm:p-7 space-y-5">
           <div className="space-y-2">
             <p className="text-xs font-medium text-white/75 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[var(--rova-accent)]" />
+              <MapPin className="w-3.5 h-3.5 text-white" />
               {region.city}
               {firstName ? ` · ${t('Bonjour', 'Hello')} ${firstName}` : ''}
             </p>
@@ -188,28 +184,19 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
       {/* ================================================================== */}
       {/* 4. SERVICES PRINCIPAUX — ILLUSTRATED 1-CLICK SERVICE CARDS         */}
       {/* ================================================================== */}
-      <section aria-label={t('Votre course', 'Your ride')} className="space-y-3.5">
-        <h2 className="font-display text-base sm:text-lg font-bold text-[var(--rova-ink)]">
-          {t('Votre course', 'Your ride')}
-        </h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4">
-          {RIDE_OPTIONS.map((ride) => (
-            <motion.button
-              key={ride.id}
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              disabled={ride.id === 'shared'}
-              onClick={() => openComposer('single')}
-              className="rounded-[26px] bg-[var(--rova-surface)] hover:bg-[var(--rova-surface-2)] p-4 text-left transition-colors cursor-pointer disabled:cursor-default disabled:hover:bg-[var(--rova-surface)]"
-            >
-              <TaxiIllustration riders={ride.riders} className="w-full h-auto" />
-              <p className="mt-3 font-display text-[17px] font-bold text-[var(--rova-ink)]">{ride.title}</p>
-              <p className="text-xs text-[var(--rova-muted)] mt-0.5">
-                {lang === 'fr' ? ride.subFr : ride.subEn}
-              </p>
-            </motion.button>
-          ))}
+      <section aria-label={t('Nos voitures', 'Our cars')} className="space-y-3">
+        <div>
+          <h2 className="font-display text-lg font-bold text-[var(--rova-ink)]">{t('Une seule formule', 'One simple offer')}</h2>
+          <p className="text-sm text-[var(--rova-muted)] mt-0.5">
+            {t('Climatisation, 4 places, même prix pour chaque voiture.', 'Air-conditioned, 4 seats, same price for every car.')}
+          </p>
         </div>
+        <CarPicker
+          onSelect={(car) => {
+            saveCar(car);
+            openComposer('single');
+          }}
+        />
       </section>
 
       {/* ================================================================== */}

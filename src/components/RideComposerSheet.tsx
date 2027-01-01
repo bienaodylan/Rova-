@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { APIProvider, useMapsLibrary } from '@vis.gl/react-google-maps';
-import { ArrowLeft, Banknote, CalendarClock, Crosshair, Loader2, MapPin, Smartphone, X } from 'lucide-react';
+import { ArrowLeft, Banknote, CalendarClock, ChevronRight, Clock, Crosshair, Loader2, MapPin, Search, Smartphone, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { GOOGLE_MAPS_LIBRARIES, useMapsRuntime } from '../context/MapsContext';
 import { markGoogleMapsAuthFailed } from '../lib/mapsConfig';
 import { useRovaApp } from '../context/RovaAppContext';
 import { GeoPlace, PaymentMethod } from '../types/rova';
-import { formatFare } from '../lib/logistics';
+import { CarModel, CARS, loadCar, loadRecentPlaces, RecentPlace, rememberPlace, saveCar } from '../lib/cars';
+import { formatFare, haversineDistanceKm } from '../lib/logistics';
+import { CarPicker } from './CarPicker';
 import { RovaMap, MapMarkerItem } from './RovaMap';
 import { TaxiIllustration } from './TaxiIllustration';
 
@@ -47,7 +49,13 @@ export function RideComposerSheet() {
   const { composerOpen, closeComposer, draft, setDraft, submitDelivery, recipients, busy } = useRovaApp();
 
   const [field, setField] = useState<Field>('destination');
-  const [editing, setEditing] = useState(true);
+  const [phase, setPhase] = useState<'map' | 'search' | 'fare'>('map');
+  const editing = phase === 'search';
+  const [car, setCar] = useState<CarModel>(loadCar);
+  const [recents, setRecents] = useState<RecentPlace[]>(loadRecentPlaces);
+  const mapTouched = useRef(false);
+  const pickupPoint = useRef(draft.pickup);
+  pickupPoint.current = draft.pickup;
   const [query, setQuery] = useState<Record<Field, string>>({ pickup: '', destination: '' });
   const [results, setResults] = useState<PlaceOption[]>([]);
   const { googleMapsAvailable, browserApiKey } = useMapsRuntime();
@@ -62,6 +70,7 @@ export function RideComposerSheet() {
   const [quoteAttempt, setQuoteAttempt] = useState(0);
   const [route, setRoute] = useState<[number, number][]>([]);
   const destinationRef = useRef<HTMLInputElement>(null);
+  const pickupRef = useRef<HTMLInputElement>(null);
   // Annule une position GPS arrivée après que le client a écrit son départ.
   const locateRun = useRef(0);
 
@@ -84,6 +93,7 @@ export function RideComposerSheet() {
       return;
     }
     const run = ++locateRun.current;
+    mapTouched.current = false;
     setLocating(true);
     setNote('');
     navigator.geolocation.getCurrentPosition(
@@ -114,24 +124,33 @@ export function RideComposerSheet() {
     if (!composerOpen) return;
     const hasBoth = Boolean(draft.pickup.address && draft.stops[0]?.address);
     setQuery({ pickup: draft.pickup.address, destination: draft.stops[0]?.address || '' });
-    setEditing(!hasBoth);
+    setPhase(hasBoth ? 'fare' : 'map');
+    pickCar(loadCar());
+    setRecents(loadRecentPlaces());
+    mapTouched.current = false;
     setField('destination');
     setQuote(null);
     setQuoteError('');
     setNote('');
     if (!draft.pickup.address) locate();
-    const focus = window.setTimeout(() => destinationRef.current?.focus(), 250);
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeComposer();
     window.addEventListener('keydown', onKey);
     return () => {
-      window.clearTimeout(focus);
       document.body.style.overflow = previous;
       window.removeEventListener('keydown', onKey);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [composerOpen]);
+
+  useEffect(() => {
+    if (phase !== 'search') return;
+    const input = field === 'pickup' ? pickupRef.current : destinationRef.current;
+    input?.focus();
+    // Le curseur ne se place qu'à l'ouverture de la recherche.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   // Recherche d'adresse
   const text = query[field].trim();
@@ -265,7 +284,7 @@ export function RideComposerSheet() {
 
   if (!composerOpen) return null;
 
-  const choose = (place: { address: string; lat: number; lng: number }) => {
+  const choose = (place: { address: string; detail?: string; lat: number; lng: number }) => {
     if (field === 'pickup') {
       locateRun.current += 1;
       setLocating(false);
@@ -273,8 +292,9 @@ export function RideComposerSheet() {
     }
     setPlace(field, place.address, place.lat, place.lng);
     setResults([]);
+    if (field === 'destination') setRecents(rememberPlace({ address: place.address, detail: place.detail, lat: place.lat, lng: place.lng }));
     const other = field === 'pickup' ? stop?.address : draft.pickup.address;
-    if (other) setEditing(false);
+    if (other) setPhase('fare');
     else setField(field === 'pickup' ? 'destination' : 'pickup');
   };
 
@@ -296,7 +316,43 @@ export function RideComposerSheet() {
       return;
     }
     setNote('');
-    choose({ address: option.title, lat, lng });
+    choose({ address: option.title, detail: option.detail, lat, lng });
+  };
+
+  const openSearch = (target: Field) => {
+    setField(target);
+    setPhase('search');
+  };
+
+  const goTo = (place: RecentPlace) => {
+    setPlace('destination', place.address, place.lat, place.lng);
+    setRecents(rememberPlace(place));
+    if (draft.pickup.address) setPhase('fare');
+    else openSearch('pickup');
+  };
+
+  // Le client déplace la carte sous le repère : le départ suit.
+  const movePickup = async (lat: number, lng: number) => {
+    if (!mapTouched.current || haversineDistanceKm(lat, lng, pickupPoint.current.lat, pickupPoint.current.lng) < 0.015) return;
+    const run = ++locateRun.current;
+    setLocating(false);
+    setNote('');
+    let address = t('Point choisi sur la carte', 'Point on the map');
+    try {
+      const res = await fetch(`/api/geo/reverse?lat=${lat}&lng=${lng}`);
+      const data = await res.json();
+      address = data.shortName || data.displayName || address;
+    } catch {
+      // Le point suffit.
+    }
+    if (run === locateRun.current) setPlace('pickup', address, lat, lng);
+  };
+
+  const pickCar = (next: CarModel) => {
+    setCar(next);
+    saveCar(next);
+    const label = CARS.find((c) => c.id === next)?.fr;
+    setDraft((prev) => ({ ...prev, specialHandling: `Voiture souhaitée : ${label}` }));
   };
 
   const confirm = () => {
@@ -322,7 +378,7 @@ export function RideComposerSheet() {
         className={target === 'pickup' ? 'w-3 h-3 rounded-full bg-[var(--rova-ink)]' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)]'}
       />
       <input
-        ref={target === 'destination' ? destinationRef : undefined}
+        ref={target === 'destination' ? destinationRef : pickupRef}
         value={query[target]}
         aria-label={target === 'pickup' ? t('Départ', 'Pickup') : t('Destination', 'Destination')}
         placeholder={
@@ -355,6 +411,81 @@ export function RideComposerSheet() {
     </label>
   );
 
+  const mapScreen = (
+    <>
+      <div
+        className="relative isolate flex-1 min-h-[200px] overflow-hidden bg-[var(--rova-surface)]"
+        onPointerDownCapture={() => {
+          mapTouched.current = true;
+        }}
+      >
+        <div className="absolute inset-0">
+          <RovaMap
+            center={[draft.pickup.lat, draft.pickup.lng]}
+            zoom={16}
+            heightClass="h-full"
+            className="h-full !rounded-none !border-0"
+            onMapCenterChanged={(lat, lng) => void movePickup(lat, lng)}
+          />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 z-[500] -translate-x-1/2 -translate-y-full flex flex-col items-center">
+          <span className="w-11 h-11 rounded-[14px] bg-[var(--rova-ink)] border-2 border-white shadow-lg flex items-center justify-center">
+            <span className="w-3 h-3 rounded-full bg-white" />
+          </span>
+          <span className="w-[3px] h-4 bg-[var(--rova-ink)]" />
+        </div>
+        <button
+          type="button"
+          onClick={() => openSearch('pickup')}
+          className="absolute z-[1000] left-1/2 -translate-x-1/2 bottom-[calc(50%+76px)] max-w-[calc(100%-7rem)] rounded-2xl bg-white shadow-lg pl-4 pr-2.5 py-2 flex items-center gap-2 text-left cursor-pointer"
+        >
+          <span className="min-w-0">
+            <span className="block text-xs text-[var(--rova-muted)]">{t('Départ', 'Pickup')}</span>
+            <span className="block text-[15px] font-semibold truncate">
+              {draft.pickup.address || (locating ? t('Recherche de votre position…', 'Finding your location…') : t('Indiquez votre départ', 'Set your pickup'))}
+            </span>
+          </span>
+          <ChevronRight className="w-4 h-4 shrink-0" />
+        </button>
+        <button type="button" onClick={closeComposer} aria-label={t('Fermer', 'Close')} className="absolute top-3 left-3 z-[1000] w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
+          <X className="w-5 h-5" />
+        </button>
+        <button type="button" onClick={locate} aria-label={t('Utiliser ma position', 'Use my location')} className="absolute bottom-10 left-3 z-[1000] w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
+          {locating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Crosshair className="w-5 h-5" />}
+        </button>
+      </div>
+
+      <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[62dvh] overflow-y-auto">
+        <CarPicker value={car} onSelect={pickCar} />
+        <p className="text-center text-[13px] text-[var(--rova-muted)]">{t('Climatisation, 4 places, même prix', 'Air-conditioned, 4 seats, same price')}</p>
+        <button
+          type="button"
+          onClick={() => openSearch('destination')}
+          className="w-full min-h-[60px] rounded-[20px] bg-[var(--rova-ink)] text-white px-5 flex items-center gap-3.5 font-display text-lg font-bold text-left cursor-pointer"
+        >
+          <Search className="w-5 h-5 shrink-0" />
+          {t('Où allez-vous ?', 'Where to?')}
+        </button>
+        {note && <p role="status" className="text-sm text-[var(--rova-muted)]">{note}</p>}
+        {recents.length > 0 && (
+          <ul>
+            {recents.map((place) => (
+              <li key={place.address}>
+                <button type="button" onClick={() => goTo(place)} className="w-full min-h-[60px] py-2 flex items-center gap-4 text-left cursor-pointer">
+                  <Clock className="w-5 h-5 shrink-0 text-[var(--rova-muted)]" />
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-semibold truncate">{place.address}</span>
+                    {place.detail && <span className="block text-xs text-[var(--rova-muted)] truncate">{place.detail}</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <div role="dialog" aria-modal="true" aria-label={t('Commander une course', 'Book a ride')} className="fixed inset-0 z-[55] bg-white flex flex-col sm:items-center">
       {googleMapsAvailable && browserApiKey && (
@@ -370,11 +501,11 @@ export function RideComposerSheet() {
         </APIProvider>
       )}
       <div className="w-full sm:max-w-xl flex-1 min-h-0 flex flex-col">
-        {editing ? (
+        {phase === 'map' ? mapScreen : editing ? (
           <>
             <div className="px-4 pt-3 pb-4 space-y-3">
               <div className="flex items-center gap-2 min-h-[44px]">
-                <button type="button" onClick={closeComposer} aria-label={t('Retour', 'Back')} className="w-11 h-11 -ml-2 rounded-full flex items-center justify-center cursor-pointer">
+                <button type="button" onClick={() => setPhase('map')} aria-label={t('Retour', 'Back')} className="w-11 h-11 -ml-2 rounded-full flex items-center justify-center cursor-pointer">
                   <ArrowLeft className="w-5 h-5" />
                 </button>
                 <h2 className="font-display text-lg font-bold">{later ? t('Réserver une course', 'Book ahead') : t('Votre trajet', 'Your trip')}</h2>
@@ -433,12 +564,12 @@ export function RideComposerSheet() {
               <div className="absolute inset-0">
               <RovaMap center={[draft.pickup.lat, draft.pickup.lng]} markers={markers} routeCoordinates={route} heightClass="h-full" className="h-full !rounded-none !border-0" />
               </div>
-              <button type="button" onClick={closeComposer} aria-label={t('Fermer', 'Close')} className="absolute top-3 left-3 z-[1000] w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
-                <X className="w-5 h-5" />
+              <button type="button" onClick={() => setPhase('map')} aria-label={t('Retour', 'Back')} className="absolute top-3 left-3 z-[1000] w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center cursor-pointer">
+                <ArrowLeft className="w-5 h-5" />
               </button>
             </div>
             <div className="relative z-10 -mt-6 rounded-t-[28px] bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[76dvh] overflow-y-auto">
-              <button type="button" onClick={() => setEditing(true)} className="w-full text-left cursor-pointer space-y-2">
+              <button type="button" onClick={() => openSearch('destination')} className="w-full text-left cursor-pointer space-y-2">
                 {[draft.pickup.address, stop.address].map((address, i) => (
                   <span key={i} className="flex items-center gap-3 text-[15px] font-semibold">
                     <span aria-hidden="true" className={i === 0 ? 'w-3 h-3 rounded-full bg-[var(--rova-ink)] shrink-0' : 'w-3 h-3 rounded-[3px] bg-[var(--rova-accent)] shrink-0'} />
@@ -448,20 +579,20 @@ export function RideComposerSheet() {
                 ))}
               </button>
 
-              <div aria-live="polite" className="rounded-[24px] bg-[var(--rova-ink)] text-white p-5">
+              <div aria-live="polite" className="rounded-[24px] bg-[var(--rova-surface)] text-[var(--rova-ink)] p-5">
                 {quote ? (
                   <>
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-display text-[40px] leading-none font-bold tracking-tight tabular-nums">{formatFare(quote.total)}</p>
-                      <TaxiIllustration className="w-24 shrink-0 h-auto" />
+                      <TaxiIllustration car={car} className="w-32 shrink-0 h-auto -my-3 -mr-2" />
                     </div>
-                    <p className="mt-2 text-sm text-white/85">
+                    <p className="mt-2 text-sm text-[var(--rova-muted)]">
                       {quote.distanceKm.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: 1 })} km · {quote.durationMin} min
                       {quote.estimated ? ` ${t('(estimation)', '(estimate)')}` : ''}
                     </p>
-                    <p className="mt-3 pt-3 border-t border-white/20 text-sm leading-snug">
+                    <p className="mt-3 pt-3 border-t border-[var(--rova-border)] text-sm leading-snug">
                       {t('Gros embouteillage : ', 'Heavy traffic: ')}
-                      <strong className="text-white">{formatFare(quote.maximum)} {t('maximum', 'maximum')}</strong>
+                      <strong>{formatFare(quote.maximum)} {t('maximum', 'maximum')}</strong>
                       {t('. Péage en plus s’il y en a un.', '. Any toll is extra.')}
                     </p>
                   </>

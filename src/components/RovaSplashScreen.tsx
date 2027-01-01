@@ -23,7 +23,7 @@ export function RovaWordmark({ size = 'md', className = '' }: RovaWordmarkProps)
     <span
       className={`font-display font-extrabold text-[var(--rova-ink)] select-none inline-flex items-baseline leading-none ${SIZE_MAP[size]} ${className}`}
     >
-      Rovia<span className="text-[var(--rova-accent-text)] tracking-normal">.</span>
+      Rovia<span className="text-[var(--rova-dot)] tracking-normal">.</span>
     </span>
   );
 }

@@ -683,7 +683,8 @@ function GoogleRovaMap({
           mapTypeControl={false}
           streetViewControl={false}
           fullscreenControl={false}
-          zoomControl={true}
+          zoomControl={false}
+          cameraControl={false}
           clickableIcons={false}
           internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
           onClick={handleMapClick}
