@@ -852,7 +852,7 @@ export function createApiApp(): express.Express {
       const city = addr.city || addr.town || addr.village || addr.state || '';
       const shortName = [road || landmark, area, city].filter(Boolean).join(', ') || data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 
-      const poi = data.name && data.name !== road && data.name !== area ? data.name : undefined;
+      const poi = data.name && data.name !== addr.neighbourhood && data.name !== addr.suburb && data.name !== addr.quarter && data.name !== road && data.name !== area ? data.name : undefined;
       const payload = {
         displayName: data.display_name || shortName,
         shortName,

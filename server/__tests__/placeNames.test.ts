@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { bestStreet, describePoint, exactPlace, isMergedZone, streetName } from '../../src/lib/placeNames.ts';
+
+test('Vraies rues gardées, codes écartés', () => {
+  assert.equal(streetName('1-758 Bd de la Republique'), 'Boulevard de la Republique');
+  assert.equal(streetName('Av. Kone Tiemoko Meyliet'), 'Avenue Kone Tiemoko Meyliet');
+  assert.equal(streetName('Rue Docteur Laurent Cowppli-Bony'), 'Rue Docteur Laurent Cowppli-Bony');
+  for (const code of ['Rue L127', 'L 84', 'BP 1320', '002-14', 'E 59', 'Est 53', 'P 134', 'Unnamed Road', 'ETAGE']) assert.equal(streetName(code), null, code);
+});
+
+test('Deux tranches collées ne sont jamais une adresse', () => {
+  assert.ok(isMergedZone('8e et 9e tranche'));
+  assert.ok(isMergedZone('7ème - 8ème Tranche'));
+  assert.ok(!isMergedZone('Angré 8e tranche') && !isMergedZone('9e tranche') && !isMergedZone('Pharmacie du 8e, Angré'));
+  assert.deepEqual(describePoint({ area: '8e et 9e tranche' }, 'Ma position'), { title: 'Ma position', detail: '' });
+});
+
+test('Aura Lounge : le lieu exact, puis la rue quand le lieu est loin', () => {
+  const here = { lat: 5.40039, lng: -3.94763 };
+  const list = [
+    { name: 'FERINOX', type: 'manufacturer', lat: 5.4004, lng: -3.94763 },
+    { name: 'Aura Lounge', type: 'lounge_bar', lat: 5.40038, lng: -3.94764 },
+    { name: 'Wassa shop djorobité', type: 'market', lat: 5.40013, lng: -3.9476 },
+  ];
+  assert.equal(exactPlace(here, list)!.name, 'Aura Lounge');
+  assert.equal(exactPlace({ lat: 5.4016, lng: -3.9476 }, list), null);
+  const streets = [{ name: "Rue N'Guessan Laurent Dogoh", lat: 5.40038, lng: -3.94753 }, { name: 'Rue Justin Léon Maxime Ékra', lat: 5.40051, lng: -3.94774 }];
+  assert.equal(bestStreet(here, streets), "Rue N'Guessan Laurent Dogoh");
+  assert.deepEqual(describePoint({ place: 'Aura Lounge', street: bestStreet(here, streets), area: 'Cocody' }, ''), { title: 'Aura Lounge', detail: "Rue N'Guessan Laurent Dogoh, Cocody" });
+  assert.deepEqual(describePoint({ street: 'Avenue Koné Tiemoko Meyliet', landmark: 'PHARMACIE LES ARUMS', area: 'Angré' }, ''), { title: 'Avenue Koné Tiemoko Meyliet', detail: 'Près de Pharmacie les Arums, Angré' });
+});

@@ -8,9 +8,9 @@ import { useRovaApp } from '../context/RovaAppContext';
 import { GeoPlace, PaymentMethod } from '../types/rova';
 import { loadVisits, rememberVisit, saveLastPickup } from '../lib/recentPlaces';
 import { distanceKm, matchKnown, Suggestion } from '../lib/suggestions';
-import { Fix, followPosition, locationState, recentFix, trackPosition } from '../lib/geolocation';
+import { Fix, followPosition, locationState, recentFix, trackPosition, zoomFor } from '../lib/geolocation';
 import { CollapsibleSheet } from './CollapsibleSheet';
-import { namePoint, tidyName } from '../lib/placeNames';
+import { isMergedZone, namePlace, namePoint, streetName, tidyName } from '../lib/placeNames';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { formatFare, haversineDistanceKm } from '../lib/logistics';
 import { useAuth } from '../context/AuthContext';
@@ -87,9 +87,10 @@ export function RideComposerSheet() {
   const [refused, setRefused] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(true);
   const [me, setMe] = useState<Fix | null>(null);
+  const [focus, setFocus] = useState<{ zoom: number } | undefined>();
+  /** Précision du GPS qui a placé le départ ; null dès que la personne le choisit elle-même. */
+  const gpsPin = useRef<number | null>(null);
   const stopTracking = useRef<() => void>(() => {});
-  const placesRef = useRef(places);
-  placesRef.current = places;
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const hasDestination = useRef(false);
@@ -108,11 +109,11 @@ export function RideComposerSheet() {
   const ready = Boolean(draft.pickup.address.trim() && stop?.address.trim());
   const later = draft.timingType === 'scheduled';
 
-  const setPlace = (target: Field, address: string, lat: number, lng: number) => {
+  const setPlace = (target: Field, address: string, lat: number, lng: number, landmark = '') => {
     if (target === 'pickup' && address) saveLastPickup({ lat, lng });
     setDraft((prev) =>
       target === 'pickup'
-        ? { ...prev, pickup: { ...prev.pickup, address, lat, lng } }
+        ? { ...prev, pickup: { ...prev.pickup, address, landmark, lat, lng } }
         : { ...prev, stops: [{ ...prev.stops[0], address, lat, lng }] }
     );
     setQuery((prev) => ({ ...prev, [target]: address }));
@@ -120,15 +121,15 @@ export function RideComposerSheet() {
 
   const cancelLocate = () => {
     locateRun.current += 1;
+    gpsPin.current = null;
     stopTracking.current();
     setLocating(false);
   };
 
   /** Place le départ tout de suite, puis lui donne un nom que l'on comprend. */
-  const pinPickup = async (run: number, point: { lat: number; lng: number }) => {
-    const waiting = t('Ma position', 'My location');
-    const address = await namePoint(point, placesRef.current, waiting);
-    if (run === locateRun.current) setPlace('pickup', address, point.lat, point.lng);
+  const pinPickup = async (run: number, point: { lat: number; lng: number }, accuracy = 0) => {
+    const { title, detail } = await namePoint(point, { google: googleMapsAvailable, fallback: t('Ma position', 'My location'), accuracy });
+    if (run === locateRun.current) setPlace('pickup', title, point.lat, point.lng, detail);
   };
 
   const locate = () => {
@@ -141,7 +142,9 @@ export function RideComposerSheet() {
     const known = recentFix();
     if (known && known.accuracy <= 60 && distanceKm(known, ABIDJAN) <= FAR_KM) {
       setPlace('pickup', t('Ma position', 'My location'), known.lat, known.lng);
-      void pinPickup(run, known);
+      setFocus({ zoom: zoomFor(known) });
+      gpsPin.current = known.accuracy;
+      void pinPickup(run, known, known.accuracy);
       if (phaseRef.current === 'search' && hasDestination.current) setPhase('fare');
       return;
     }
@@ -160,6 +163,7 @@ export function RideComposerSheet() {
     stopTracking.current = trackPosition({
       onFix: (fix) => {
         setMe(fix);
+        setFocus({ zoom: zoomFor(fix) });
         if (run !== locateRun.current || distanceKm(fix, ABIDJAN) > FAR_KM) return;
         setPlace('pickup', t('Ma position', 'My location'), fix.lat, fix.lng);
       },
@@ -171,7 +175,8 @@ export function RideComposerSheet() {
         }
         setLocating(false);
         if (fix.accuracy > 120) setNote(t('Position approximative. Bougez la carte pour préciser.', 'Approximate location. Move the map to adjust.'));
-        void pinPickup(run, fix);
+        gpsPin.current = fix.accuracy;
+        void pinPickup(run, fix, fix.accuracy);
         if (phaseRef.current === 'search' && hasDestination.current) setPhase('fare');
       },
       onError: (reason) => {
@@ -189,7 +194,14 @@ export function RideComposerSheet() {
     let stop = () => {};
     let gone = false;
     const start = () => {
-      stop = followPosition(setMe);
+      stop = followPosition((fix) => {
+        setMe(fix);
+        // Le GPS s'est affiné depuis : le départ suit, tant que la personne n'y a pas touché.
+        if (gpsPin.current === null || mapTouched.current || fix.accuracy > gpsPin.current * 0.6) return;
+        gpsPin.current = fix.accuracy;
+        setFocus({ zoom: zoomFor(fix) });
+        void pinPickup(locateRun.current, fix, fix.accuracy);
+      });
     };
     if (located) start();
     else void locationState().then((state) => !gone && state === 'granted' && start());
@@ -371,7 +383,7 @@ export function RideComposerSheet() {
     ? matchKnown(text, { visits: loadVisits(), saved: recipients }).map((p) => ({ id: `k:${p.lat},${p.lng}`, ...p, km: distanceKm(draft.pickup, p) }))
     : [];
   const sameName = (a: string, b: string) => a.localeCompare(b, 'fr', { sensitivity: 'base' }) === 0;
-  const options = [...instant, ...results.filter((place) => !instant.some((known) => sameName(known.title, place.title)))].slice(0, 7);
+  const options = [...instant, ...results.filter((place) => !instant.some((known) => sameName(known.title, place.title)))].slice(0, 7).filter((place) => !isMergedZone(place.title));
 
   const choose = (place: { address: string; detail?: string; lat: number; lng: number }) => {
     if (field === 'pickup') {
@@ -426,6 +438,18 @@ export function RideComposerSheet() {
     setRefused(false);
     setNote('');
     await pinPickup(locateRun.current, { lat, lng });
+  };
+
+  // Un lieu touché sur la carte devient le départ, avec son vrai nom.
+  const pickOnMap = async (placeId: string, lat: number, lng: number) => {
+    cancelLocate();
+    setRefused(false);
+    setNote('');
+    mapTouched.current = false;
+    const run = locateRun.current;
+    const [name, label] = await Promise.all([namePlace(placeId), namePoint({ lat, lng }, { google: googleMapsAvailable, fallback: t('Point choisi', 'Chosen point') })]);
+    if (run !== locateRun.current) return;
+    setPlace('pickup', name || label.title, lat, lng, name && label.title !== name && streetName(label.title) ? [label.title, label.detail.split(', ').pop()].filter(Boolean).join(', ') : label.detail);
   };
 
   const confirm = () => {
@@ -513,7 +537,9 @@ export function RideComposerSheet() {
         <div className="absolute inset-x-0 top-0 bottom-6">
           <RovaMap
             center={[draft.pickup.lat, draft.pickup.lng]}
-            zoom={16}
+            zoom={17}
+            focus={focus}
+            onPlaceTapped={(id, lat, lng) => void pickOnMap(id, lat, lng)}
             heightClass="h-full"
             className="h-full !rounded-none !border-0"
             me={me}
@@ -536,6 +562,7 @@ export function RideComposerSheet() {
             <span className="block text-[15px] font-semibold truncate">
               {draft.pickup.address || (locating ? t('On vous localise…', 'Locating you…') : t('Indiquez votre départ', 'Set your pickup'))}
             </span>
+            {draft.pickup.address && draft.pickup.landmark && <span className="block text-xs text-[var(--rova-muted)] truncate">{draft.pickup.landmark}</span>}
           </span>
           <ChevronRight className="w-4 h-4 shrink-0" />
         </button>

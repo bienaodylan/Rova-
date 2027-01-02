@@ -57,6 +57,10 @@ interface RovaMapProps {
   className?: string;
   centerMarker?: boolean;
   onMapCenterChanged?: (lat: number, lng: number) => void;
+  /** Zoom à prendre quand le centre est placé par l'application (GPS, adresse choisie). */
+  focus?: { zoom: number };
+  /** Lieu Google touché sur la carte. */
+  onPlaceTapped?: (placeId: string, lat: number, lng: number) => void;
 }
 
 const COORD_OR_DIGITAL_RE = /^(-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?|[A-Z]{2}-\d{3,4}-\d{4})$/i;
@@ -183,12 +187,14 @@ function GoogleMapCameraAndRoute({
   markers,
   routeCoordinates,
   panTarget,
+  focus,
   followDriver = false,
 }: {
   center: [number, number];
   markers: MapMarkerItem[];
   routeCoordinates: [number, number][];
   panTarget: { lat: number; lng: number; zoom: number; nonce: number } | null;
+  focus?: { zoom: number };
   followDriver?: boolean;
 }) {
   const map = useMap();
@@ -299,11 +305,18 @@ function GoogleMapCameraAndRoute({
     if (!map || markers.length > 0 || routeCoordinates.length >= 2) return;
     const [lat, lng] = center;
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-    const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+    const key = `${lat.toFixed(5)},${lng.toFixed(5)}`;
     if (key === lastCenterKeyRef.current) return;
     lastCenterKeyRef.current = key;
+    const here = map.getCenter();
+    // Le départ posé au doigt est déjà au centre : on ne touche à rien.
+    if (here && Math.abs(here.lat() - lat) < 0.00003 && Math.abs(here.lng() - lng) < 0.00003) return;
     map.panTo({ lat, lng });
   }, [map, center, markers.length, routeCoordinates.length]);
+
+  useEffect(() => {
+    if (map && focus) map.setZoom(focus.zoom);
+  }, [map, focus]);
 
   // Explicit pan/zoom when user selects an autocomplete place or clicks GPS
   useEffect(() => {
@@ -339,9 +352,13 @@ function GoogleRovaMap({
   className = '',
   centerMarker = false,
   onMapCenterChanged,
+  focus,
+  onPlaceTapped,
   me,
 }: RovaMapProps) {
   const { t, region } = useLanguage();
+  const dragged = useRef(false);
+  const closer = useRef(0);
   const loadingStatus = useApiLoadingStatus();
   const placesLib = useMapsLibrary('places');
 
@@ -614,6 +631,7 @@ function GoogleRovaMap({
         followDriver={followDriver}
         centerMarker={centerMarker}
         onMapCenterChanged={onMapCenterChanged}
+        focus={focus}
         me={me}
         heightClass={heightClass}
         className={className}
@@ -724,12 +742,30 @@ function GoogleRovaMap({
           fullscreenControl={false}
           zoomControl={false}
           cameraControl={false}
-          clickableIcons={false}
+          clickableIcons={Boolean(onPlaceTapped)}
+          onDragstart={() => {
+            dragged.current = true;
+            window.clearTimeout(closer.current);
+          }}
+          onZoomChanged={() => window.clearTimeout(closer.current)}
           internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
-          onClick={handleMapClick}
+          onClick={(event) => {
+            const { placeId, latLng } = event.detail;
+            if (onPlaceTapped && placeId && latLng) {
+              event.stop();
+              onPlaceTapped(placeId, latLng.lat, latLng.lng);
+            } else handleMapClick(event);
+          }}
           onIdle={(event) => {
             const point = event.map.getCenter();
             if (point) onMapCenterChanged?.(point.lat(), point.lng());
+            // Repère posé de loin : la carte se rapproche pour montrer la rue et les lieux autour.
+            if (onMapCenterChanged && dragged.current) {
+              dragged.current = false;
+              const { map } = event;
+              window.clearTimeout(closer.current);
+              closer.current = window.setTimeout(() => (map.getZoom() ?? 18) < 17 && map.setZoom(17.5), 1100);
+            }
           }}
           style={{ width: '100%', height: '100%', minHeight: 220 }}
         >
@@ -738,6 +774,7 @@ function GoogleRovaMap({
             markers={validMarkers}
             routeCoordinates={routeCoordinates}
             panTarget={panTarget}
+            focus={focus}
             followDriver={followDriver}
           />
           {me && <GoogleMyPosition me={me} label={t('Vous êtes ici', 'You are here')} />}
@@ -820,6 +857,8 @@ function LeafletRovaMap({
   className = '',
   centerMarker = false,
   onMapCenterChanged,
+  focus,
+  onPlaceTapped,
   me,
 }: RovaMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -980,6 +1019,10 @@ function LeafletRovaMap({
       map.off('click', handler);
     };
   }, [interactivePick]);
+
+  useEffect(() => {
+    if (focus) mapRef.current?.setZoom(focus.zoom);
+  }, [focus]);
 
   const meLayer = useRef<{ dot: L.Marker; circle: L.Circle } | null>(null);
   useEffect(() => {

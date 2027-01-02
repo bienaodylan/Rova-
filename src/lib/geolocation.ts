@@ -1,7 +1,7 @@
 export interface Fix { lat: number; lng: number; accuracy: number; at: number }
 export type LocationState = 'granted' | 'prompt' | 'denied' | 'unknown';
 
-const GOOD_ENOUGH_M = 35;
+const GOOD_ENOUGH_M = 20;
 const SETTLE_MS = 3500;
 const GIVE_UP_MS = 12000;
 let lastFix: Fix | null = null;
@@ -104,4 +104,11 @@ export function followPosition(onMove: (fix: Fix) => void): () => void {
     { enableHighAccuracy: true, maximumAge: 5_000 }
   );
   return () => navigator.geolocation.clearWatch(watch);
+}
+
+/** Zoom adapté à la précision : au ras de la rue quand le GPS est sûr, plus large quand il hésite. */
+export function zoomFor({ lat, accuracy }: Pick<Fix, 'lat' | 'accuracy'>): number {
+  const metresPerPixel = Math.max(accuracy, 15) / 90;
+  const zoom = Math.log2((156543 * Math.cos((lat * Math.PI) / 180)) / metresPerPixel);
+  return Math.round(Math.min(18.5, Math.max(15, zoom)) * 2) / 2;
 }
