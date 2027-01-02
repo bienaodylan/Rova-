@@ -133,13 +133,13 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
               <h1 className="shrink-0 pt-1 text-center font-display text-[36px] leading-[48px] font-bold">{title}</h1>
               <div className="flex-1 min-h-0 py-1 flex items-center justify-center">
                 <motion.img
-                  initial={{ x: '70%', opacity: 0 }}
+                  initial={{ x: '-70%', opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
                   src={berline}
                   alt=""
                   width={720}
-                  height={360}
+                  height={338}
                   className="w-auto h-auto max-w-full max-h-full sm:max-w-[460px] object-contain"
                 />
               </div>
