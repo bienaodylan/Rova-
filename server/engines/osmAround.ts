@@ -112,12 +112,17 @@ async function askOpenStreetMap(row: number, col: number): Promise<Tile | null> 
         method: 'POST', body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(45_000),
         headers: { 'User-Agent': 'Rovia/1.0 (https://rovia-taxi.vercel.app)', Accept: 'application/json' },
       });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        console.warn('OpenStreetMap', new URL(server).host, res.status, (await res.text()).replace(/<[^>]+>|\s+/g, ' ').slice(0, 160));
+        continue;
+      }
       const data = (await res.json()) as { elements?: OsmElement[]; remark?: string };
       // Serveur débordé : il répond « tout va bien » avec une liste vide et une remarque.
       if (data.elements && !data.remark) return readTile(data.elements);
-    } catch {
+      console.warn('OpenStreetMap', new URL(server).host, data.remark);
+    } catch (err) {
       // On essaie le serveur suivant.
+      console.warn('OpenStreetMap', new URL(server).host, err instanceof Error ? err.message : err);
     }
   }
   return null;
