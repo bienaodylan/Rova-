@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { lookAround, nearestOnLine, readTile } from '../engines/osmAround.ts';
+import { lookAround, nearestOnLine, osmType } from '../engines/osmAround.ts';
 import { bestStreet, describePoint, exactPlace, isMergedZone, streetName } from '../../src/lib/placeNames.ts';
 
 test('Vraies rues gardées, codes écartés', () => {
@@ -54,15 +54,13 @@ test('Une commune seule n’est jamais un départ', () => {
 test('OpenStreetMap : la rue se mesure à son point le plus proche', () => {
   const line = [{ lat: 5.35, lon: -4 }, { lat: 5.37, lon: -4 }];
   assert.ok(Math.abs(nearestOnLine(5.36, -3.9999, line.map((p) => [p.lat, p.lon])).metres - 11) < 1);
-  const tile = readTile([
-    { type: 'way', geometry: line, tags: { highway: 'residential', name: 'Rue L127' } },
-    { type: 'way', geometry: line, tags: { highway: 'primary', name: 'Boulevard André Latrille' } },
-    { type: 'node', lat: 5.3601, lon: -3.9998, tags: { amenity: 'pharmacy', name: 'Pharmacie du Test' } },
-    { type: 'node', lat: 5.3601, lon: -3.9998, tags: { amenity: 'bench', name: 'Banc' } },
-    { type: 'node', lat: 5.361, lon: -3.999, tags: { place: 'neighbourhood', name: 'Angré' } },
-  ]);
-  assert.equal(tile.streets.length, 1);
-  const around = lookAround(5.36, -3.9999, [tile]);
+  const around = lookAround(5.36, -3.9999, [{
+    streets: [['Boulevard Latrille', [[5.35, -4], [5.37, -4]]], ['Rue Trop Loin', [[5.4, -4], [5.41, -4]]]],
+    places: [['Pharmacie du Test', 'pharmacy', 5.3601, -3.9998]],
+    areas: [['Angré', 5.361, -3.999]],
+  }]);
+  assert.equal(around.streets.length, 1);
+  assert.deepEqual([osmType('place_of_worship', 'muslim'), osmType('hospital', 'clinic'), osmType('park', 'bench')], ['mosque', 'hospital', null]);
   assert.deepEqual([around.places.length, around.places[0].type, around.area], [1, 'pharmacy', 'Angré']);
   assert.equal(bestStreet({ lat: 5.36, lng: -3.9999 }, around.streets), 'Boulevard Latrille');
 });
