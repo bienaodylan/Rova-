@@ -56,6 +56,14 @@ export const isMergedZone = (name: string) => /\d+\s*(?:e|è|er|ère|ème|eme)\s
 const readable = (name: string) =>
   name.length <= 42 && /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}\p{S}]+$/u.test(name) && /\p{L}{2}/u.test(name) && !name.includes('--') && !isMergedZone(name);
 
+/** Nouveaux noms officiels que peu de gens utilisent encore : on garde le nom que dit tout le monde. */
+const USUAL_NAMES: Record<string, string> = {
+  'avenue kablan duncan': 'Rue des Jardins',
+  'boulevard des martyrs': 'Boulevard Latrille',
+  'boulevard felix houphouet boigny': 'Boulevard VGE',
+};
+const plainText = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/-/g, ' ').toLowerCase();
+
 /** Garde les vraies rues (« Avenue Koné Tiemoko Meyliet »), pas les codes (« Rue L127 », « BP 1320 »). */
 export function streetName(raw: string): string | null {
   const name = raw
@@ -64,11 +72,12 @@ export function streetName(raw: string): string | null {
     .replace(/^Ave?\.?\s/i, 'Avenue ')
     .trim();
   const parts = name.match(/^(rue|avenue|boulevard|impasse|allée|voie|route|passage|place|autoroute|pont|carrefour|rond-point|corniche)\s+(.+)$/i);
-  return parts && !/\d/.test(parts[2]) && /\p{L}{3}/u.test(parts[2]) ? name[0].toUpperCase() + name.slice(1) : null;
+  if (!parts || /\d/.test(parts[2]) || !/\p{L}{3}/u.test(parts[2])) return null;
+  return USUAL_NAMES[plainText(name)] ?? name[0].toUpperCase() + name.slice(1);
 }
 
 export interface PlaceLabel { title: string; detail: string }
-interface Street extends Point { name: string }
+interface Street extends Point { name: string; main?: boolean }
 
 const metresTo = (a: Point, b: Point) => distanceKm(a, b) * 1000;
 
@@ -100,7 +109,7 @@ export function bestStreet(point: Point, list: Street[]): string | null {
   for (const street of list) {
     const name = streetName(street.name);
     if (!name) continue;
-    const metres = metresTo(point, street) * (/^(avenue|boulevard|autoroute)/i.test(name) ? 0.6 : 1);
+    const metres = metresTo(point, street) * (/^(avenue|boulevard|autoroute)/i.test(name) ? 0.6 : 1) * (street.main ? 0.5 : 1);
     if (metres < near) {
       near = metres;
       best = name;
@@ -152,10 +161,12 @@ async function fromGoogle(point: Point, accuracy: number, fallback: string): Pro
   const part = (result: google.maps.GeocoderResult, ...types: string[]) => result.address_components.find((c) => types.some((type) => c.types.includes(type)))?.long_name;
   const streets = address.flatMap((r) => {
     const name = part(r, 'route');
-    return name ? [{ name, lat: r.geometry.location.lat(), lng: r.geometry.location.lng() }] : [];
+    return name ? [{ name, lat: r.geometry.location.lat(), lng: r.geometry.location.lng(), main: r.types.includes('route') }] : [];
   });
   const pick = (...types: string[]) => address.map((r) => part(r, ...types)).find(Boolean);
-  const area = pick('neighborhood', 'sublocality_level_2') || pick('sublocality_level_1') || pick('locality');
+  const commune = pick('sublocality_level_1');
+  // Au Plateau, la commune parle plus que ses petits quartiers.
+  const area = (commune === 'Le Plateau' ? null : pick('neighborhood', 'sublocality_level_2')) || commune || pick('locality');
   const place = sure ? exactPlace(point, around, known)?.name : null;
   const landmark = place ? null : bestLandmark(point, known)?.name;
   const street = bestStreet(point, streets);

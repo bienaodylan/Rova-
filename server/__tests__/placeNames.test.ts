@@ -38,3 +38,9 @@ test('Un lieu célèbre à 20 m passe avant une petite enseigne à 5 m', () => {
   assert.equal(exactPlace(here, [hayat, casino], [casino])!.name, 'Casino 2 Plateaux');
   assert.equal(exactPlace(here, [hayat], [])!.name, 'Hayat');
 });
+
+test('Le nom d’usage remplace le nouveau nom officiel', () => {
+  assert.equal(streetName('Bd des Martyrs'), 'Boulevard Latrille');
+  assert.equal(streetName('Avenue Kablan Duncan'), 'Rue des Jardins');
+  assert.equal(streetName('Boulevard Félix Houphouët Boigny'), 'Boulevard VGE');
+});
