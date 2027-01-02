@@ -30,3 +30,11 @@ test('Aura Lounge : le lieu exact, puis la rue quand le lieu est loin', () => {
   assert.deepEqual(describePoint({ place: 'Aura Lounge', street: bestStreet(here, streets), area: 'Cocody' }, ''), { title: 'Aura Lounge', detail: "Rue N'Guessan Laurent Dogoh, Cocody" });
   assert.deepEqual(describePoint({ street: 'Avenue Koné Tiemoko Meyliet', landmark: 'PHARMACIE LES ARUMS', area: 'Angré' }, ''), { title: 'Avenue Koné Tiemoko Meyliet', detail: 'Près de Pharmacie les Arums, Angré' });
 });
+
+test('Un lieu célèbre à 20 m passe avant une petite enseigne à 5 m', () => {
+  const here = { lat: 5.358015, lng: -3.990268 };
+  const casino = { name: 'Casino 2 Plateaux', type: 'supermarket', lat: 5.35815, lng: -3.99015 };
+  const hayat = { name: 'Hayat', type: 'restaurant', lat: 5.35805, lng: -3.9903 };
+  assert.equal(exactPlace(here, [hayat, casino], [casino])!.name, 'Casino 2 Plateaux');
+  assert.equal(exactPlace(here, [hayat], [])!.name, 'Hayat');
+});

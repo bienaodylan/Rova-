@@ -437,7 +437,10 @@ export function RideComposerSheet() {
     cancelLocate();
     setRefused(false);
     setNote('');
-    await pinPickup(locateRun.current, { lat, lng });
+    // Plusieurs petits gestes de suite ne comptent que pour un.
+    const run = locateRun.current;
+    await new Promise((done) => window.setTimeout(done, 350));
+    if (run === locateRun.current) await pinPickup(run, { lat, lng });
   };
 
   // Un lieu touché sur la carte devient le départ, avec son vrai nom.

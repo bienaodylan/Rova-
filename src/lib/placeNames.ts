@@ -72,19 +72,24 @@ interface Street extends Point { name: string }
 
 const metresTo = (a: Point, b: Point) => distanceKm(a, b) * 1000;
 
-/** Le lieu public où se trouve le point, s'il y en a un à quelques pas. */
-export function exactPlace(point: Point, list: Landmark[], within = EXACT_M): Landmark | null {
+/**
+ * Le lieu public où se trouve le point, s'il y en a un à quelques pas. `known` arrive du plus
+ * connu au moins connu : un supermarché célèbre à 25 m vaut mieux qu'une petite enseigne à 5 m.
+ */
+export function exactPlace(point: Point, around: Landmark[], known: Landmark[] = []): Landmark | null {
   let best: Landmark | null = null;
   let top = 0;
-  for (const place of list) {
+  const consider = (place: Landmark, fame: number, within: number) => {
     const metres = metresTo(point, place);
-    if (metres > within || !readable(place.name) || !PUBLIC_PLACE.test(place.type)) continue;
-    const score = (0.5 + (LANDMARKS[place.type] ?? 0.3) / 2) * Math.exp(-metres / 15);
+    if (metres > within || !readable(place.name) || !PUBLIC_PLACE.test(place.type)) return;
+    const score = fame * (0.5 + (LANDMARKS[place.type] ?? 0.3) / 2) * Math.exp(-metres / 20);
     if (score > top) {
       top = score;
       best = place;
     }
-  }
+  };
+  known.forEach((place, rank) => consider(place, 1 - rank / 40, EXACT_M * 1.5));
+  around.forEach((place) => consider(place, 0.35, EXACT_M));
   return best;
 }
 
@@ -139,8 +144,9 @@ async function fromGoogle(point: Point, accuracy: number, fallback: string): Pro
   };
   // Position trop vague pour affirmer dans quel lieu se trouve la personne.
   const sure = accuracy <= EXACT_M;
-  const [around, address] = await Promise.all([
+  const [around, known, address] = await Promise.all([
     sure ? search({ rankPreference: lib.SearchNearbyRankPreference.DISTANCE }, 60).catch(() => []) : Promise.resolve([]),
+    search({ rankPreference: lib.SearchNearbyRankPreference.POPULARITY, includedPrimaryTypes: Object.keys(LANDMARKS) }, 250).catch(() => []),
     new geocoding.Geocoder().geocode({ location: point, language: 'fr', region: 'ci' }).then((r) => r.results).catch(() => []),
   ]);
   const part = (result: google.maps.GeocoderResult, ...types: string[]) => result.address_components.find((c) => types.some((type) => c.types.includes(type)))?.long_name;
@@ -150,8 +156,8 @@ async function fromGoogle(point: Point, accuracy: number, fallback: string): Pro
   });
   const pick = (...types: string[]) => address.map((r) => part(r, ...types)).find(Boolean);
   const area = pick('neighborhood', 'sublocality_level_2') || pick('sublocality_level_1') || pick('locality');
-  const place = exactPlace(point, around)?.name;
-  const landmark = place ? null : bestLandmark(point, await search({ rankPreference: lib.SearchNearbyRankPreference.POPULARITY, includedPrimaryTypes: Object.keys(LANDMARKS) }, 250).catch(() => []))?.name;
+  const place = sure ? exactPlace(point, around, known)?.name : null;
+  const landmark = place ? null : bestLandmark(point, known)?.name;
   const street = bestStreet(point, streets);
   return place || street || landmark ? describePoint({ place, street, landmark, area }, fallback) : null;
 }
