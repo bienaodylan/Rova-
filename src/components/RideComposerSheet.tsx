@@ -438,7 +438,11 @@ export function RideComposerSheet() {
 
   // Le client déplace la carte sous le repère : le départ suit.
   const movePickup = async (lat: number, lng: number) => {
-    if (!mapTouched.current || haversineDistanceKm(lat, lng, pickupPoint.current.lat, pickupPoint.current.lng) < 0.015) return;
+    if (!mapTouched.current) return;
+    if (haversineDistanceKm(lat, lng, pickupPoint.current.lat, pickupPoint.current.lng) < 0.015 && draft.pickup.address) {
+      setNaming(null);
+      return;
+    }
     cancelLocate();
     setRefused(false);
     setNote('');
@@ -550,6 +554,10 @@ export function RideComposerSheet() {
             center={[draft.pickup.lat, draft.pickup.lng]}
             zoom={16}
             focus={focus}
+            onMoveStart={() => {
+              cancelLocate();
+              setNaming(locateRun.current);
+            }}
             onPlaceTapped={(id, lat, lng) => void pickOnMap(id, lat, lng)}
             heightClass="h-full"
             className="h-full !rounded-none !border-0"

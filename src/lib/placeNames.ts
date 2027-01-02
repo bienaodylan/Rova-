@@ -124,6 +124,15 @@ export function bestStreet(point: Point, list: Street[]): string | null {
   return best;
 }
 
+/** « près de la Pharmacie », « près du Collège », « près de l'École », « près de Casino ». */
+export function nearTo(name: string): string {
+  const first = plainText(name).split(/[\s']/)[0];
+  if (/^(ecole|eglise|hotel|ambassade|universite|hopital|agence|institut|immeuble|espace)$/.test(first)) return `Près de l’${name}`;
+  if (/^(pharmacie|mosquee|clinique|gare|banque|station|residence|boulangerie|galerie|cite|paroisse|cathedrale|mairie|maternite|polyclinique|villa|librairie|patisserie)$/.test(first)) return `Près de la ${name}`;
+  if (/^(college|lycee|marche|supermarche|centre|groupe|stade|cinema|restaurant|maquis|carrefour|commissariat|chu|petit|foyer|temple|palais|parc)$/.test(first)) return `Près du ${name}`;
+  return `Près de ${name}`;
+}
+
 /** Une commune entière n'aide personne à se retrouver : elle n'est jamais affichée. */
 const COMMUNES = new Set(['abidjan', 'abobo', 'adjame', 'anyama', 'attecoube', 'bingerville', 'cocody', 'koumassi', 'marcory', 'plateau', 'le plateau', 'port bouet', 'songon', 'treichville', 'yopougon']);
 const district = (name?: string | null) => (name && !isMergedZone(name) && !COMMUNES.has(plainText(name.trim())) ? name.trim() : '');
@@ -131,7 +140,7 @@ const district = (name?: string | null) => (name && !isMergedZone(name) && !COMM
 /** Un nom principal que le chauffeur reconnaît, et de quoi le situer. */
 export function describePoint(found: { place?: string | null; street?: string | null; landmark?: string | null; area?: string | null }, fallback: string): PlaceLabel {
   const area = district(found.area);
-  const near = found.landmark ? `Près de ${tidyName(found.landmark)}` : '';
+  const near = found.landmark ? nearTo(tidyName(found.landmark)) : '';
   const join = (...parts: Array<string | null | undefined>) => parts.filter(Boolean).join(', ');
   if (found.place) return { title: tidyName(found.place), detail: join(found.street, area) };
   if (found.street) return { title: found.street, detail: join(near, area) };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { lookAround, nearestOnLine, osmType } from '../engines/osmAround.ts';
-import { bestStreet, describePoint, exactPlace, isMergedZone, streetName } from '../../src/lib/placeNames.ts';
+import { bestStreet, describePoint, exactPlace, isMergedZone, nearTo, streetName } from '../../src/lib/placeNames.ts';
 
 test('Vraies rues gardées, codes écartés', () => {
   assert.equal(streetName('1-758 Bd de la Republique'), 'Boulevard de la Republique');
@@ -29,7 +29,7 @@ test('Aura Lounge : le lieu exact, puis la rue quand le lieu est loin', () => {
   const streets = [{ name: "Rue N'Guessan Laurent Dogoh", lat: 5.40038, lng: -3.94753 }, { name: 'Rue Justin Léon Maxime Ékra', lat: 5.40051, lng: -3.94774 }];
   assert.equal(bestStreet(here, streets), "Rue N'Guessan Laurent Dogoh");
   assert.deepEqual(describePoint({ place: 'Aura Lounge', street: bestStreet(here, streets), area: 'Cocody' }, ''), { title: 'Aura Lounge', detail: "Rue N'Guessan Laurent Dogoh" });
-  assert.deepEqual(describePoint({ street: 'Avenue Koné Tiemoko Meyliet', landmark: 'PHARMACIE LES ARUMS', area: 'Angré' }, ''), { title: 'Avenue Koné Tiemoko Meyliet', detail: 'Près de Pharmacie les Arums, Angré' });
+  assert.deepEqual(describePoint({ street: 'Avenue Koné Tiemoko Meyliet', landmark: 'PHARMACIE LES ARUMS', area: 'Angré' }, ''), { title: 'Avenue Koné Tiemoko Meyliet', detail: 'Près de la Pharmacie les Arums, Angré' });
 });
 
 test('Un lieu célèbre à 20 m passe avant une petite enseigne à 5 m', () => {
@@ -73,4 +73,8 @@ test('Les noms communs ne servent pas de repère', () => {
   for (const name of ['Maquis Les délices du Virage', 'Pharmacie Des Jardins', 'Casino 2 Plateaux', 'Café des Jardins']) {
     assert.equal(exactPlace(at, [{ name, type: 'store', ...at }])?.name, name);
   }
+});
+
+test('Français correct devant un repère', () => {
+  assert.deepEqual(['École Le Fleuron', 'Collège Kema', 'Mosquée Salam', 'Casino 2 Plateaux'].map(nearTo), ['Près de l’École Le Fleuron', 'Près du Collège Kema', 'Près de la Mosquée Salam', 'Près de Casino 2 Plateaux']);
 });

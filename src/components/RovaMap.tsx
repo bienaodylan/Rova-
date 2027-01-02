@@ -59,6 +59,8 @@ interface RovaMapProps {
   onMapCenterChanged?: (lat: number, lng: number) => void;
   /** Zoom à prendre quand le centre est placé par l'application (GPS, adresse choisie). */
   focus?: { zoom: number };
+  /** La personne commence à déplacer la carte. */
+  onMoveStart?: () => void;
   /** Lieu Google touché sur la carte. */
   onPlaceTapped?: (placeId: string, lat: number, lng: number) => void;
 }
@@ -354,6 +356,7 @@ function GoogleRovaMap({
   onMapCenterChanged,
   focus,
   onPlaceTapped,
+  onMoveStart,
   me,
 }: RovaMapProps) {
   const { t, region } = useLanguage();
@@ -745,6 +748,7 @@ function GoogleRovaMap({
           clickableIcons={Boolean(onPlaceTapped)}
           onDragstart={() => {
             dragged.current = true;
+            onMoveStart?.();
             window.clearTimeout(closer.current);
           }}
           onZoomChanged={() => window.clearTimeout(closer.current)}
@@ -859,6 +863,7 @@ function LeafletRovaMap({
   onMapCenterChanged,
   focus,
   onPlaceTapped,
+  onMoveStart,
   me,
 }: RovaMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
