@@ -48,7 +48,7 @@ export function bestLandmark(point: Point, list: Landmark[]): (Landmark & { metr
 /** Lieux ouverts au public : on peut dire « je suis au… ». Les bureaux et fournisseurs n'aident personne. */
 const PUBLIC_PLACE = /restaurant|bar|lounge|club|cafe|coffee|bakery|food|shop|store|market|mall|salon|spa|gym|fitness|stadium|park|cinema|theater|museum|hotel|church|mosque|worship|school|university|college|hospital|clinic|medical|dentist|pharmacy|bank|gas_station|station|police|embassy|city_hall|library|complex|apartment_building|event_venue|beach|marina/;
 const EXACT_M = 30;
-const STREET_M = 80;
+const STREET_M = 120;
 
 /** « 8e et 9e tranche » : plusieurs zones collées par la carte, aucune adresse ne s'écrit ainsi. */
 export const isMergedZone = (name: string) => /\d+\s*(?:e|è|er|ère|ème|eme)\s*(?:et|&|\/|,|-)\s*\d+/i.test(name);
