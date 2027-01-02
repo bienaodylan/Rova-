@@ -139,7 +139,7 @@ export function RovaHomeView({ onNavigateTab }: RovaHomeViewProps) {
                   src={berline}
                   alt=""
                   width={720}
-                  height={342}
+                  height={360}
                   className="w-auto h-auto max-w-full max-h-full sm:max-w-[460px] object-contain"
                 />
               </div>

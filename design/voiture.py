@@ -24,7 +24,7 @@ def mat(n,col,rough=.4,metal=0,coat=0,emit=None,es=0,trans=0):
     b.inputs['Coat Weight'].default_value=coat; b.inputs['Coat Roughness'].default_value=.04
     if emit: b.inputs['Emission Color'].default_value=(*emit,1); b.inputs['Emission Strength'].default_value=es
     return m
-paint=mat('paint',P['paint'],.32,.25,1); glass=mat('glass',(.012,.014,.017),.06,0,1); black=mat('black',(.012,.012,.013),.55)
+green=mat('green',(.005,.045,.055),.3,0,1); paint=mat('paint',(.80,.80,.79),.48,0,.15); glass=mat('glass',(.014,.022,.026),.22,0,.4); black=mat('black',(.012,.012,.013),.55)
 tire=mat('tire',(.016,.016,.017),.75); rim=mat('rim',(.78,.79,.80),.28,.75); gloss=mat('gloss',(.008,.009,.01),.08,0,1); lamp=mat('lamp',(.9,.95,1),.1,0,1,(.93,.97,1),3.2); tail=mat('tail',(.4,.005,.01),.15,0,1,(1,.02,.02),.6); line=mat('line',(.01,.01,.01),.8); chrome=mat('chrome',(.7,.7,.72),.15,1)
 def sm(pts):
     xs=[p[0] for p in pts]; ys=[p[1] for p in pts]; 
@@ -120,14 +120,10 @@ def tube(pts,r,m,flat=1,cyc=False):
 doors=[1.0,-.06,-1.02] if name!='electrique' else [.90,-.10,-1.0]
 z0=P['sill']+.09
 for s in (1,-1):
-    for x in doors:
-        tube([side(x+.06*math.sin((z-z0)*3),z,s,-.001) for z in np.linspace(z0,belt(x)-.03,30)],.0045,line)
-    tube([side(x,z0,s,-.001) for x in np.linspace(doors[0],doors[2],40)],.0045,line)
     for x in (doors[1]+.20,doors[2]+.20):   # poignees
         z=belt(x)-.17; tube([side(x+k,z,s,.008) for k in np.linspace(-.075,.075,8)],.0075,line)
     # jonc de vitre et montant central
     tube([side(x,belt(x)+.012,s,.004,(H,)) for x in np.linspace(gx0+.28,gx1-.28,50)],.008,black)
-    x=doors[1]-.02; tube([side(x-.05*k,belt(x)+.02+k*(roof(x)-belt(x)-.11),s,.001,(H,)) for k in np.linspace(0,1,14)],.021,black)
     # bas de caisse
     # retroviseur
     xm=gx1-.42; p=side(xm,belt(xm)+.05,s,.0,(H,B))
@@ -155,7 +151,6 @@ for s in (1,-1):
 zg=P['sill']+.16
 if name=='suv':
     for zz in np.linspace(zg+.19,zg+.31,3): tube([front(y,zz,1,.0) for y in np.linspace(-.46,.46,24)],.016,black)
-p=front(0,zg+.09,1,.012); bpy.ops.mesh.primitive_cube_add(size=1,location=p); o=bpy.context.object; o.scale=(.012,.42,.085); o.data.materials.append(mat('pl',(.85,.85,.85),.4)); o.rotation_euler=(0,-.12,0)
 # --- roues
 def lathe(prof,x,y,s,m,N=128):
     V=[];F=[];n=len(prof)
@@ -170,18 +165,8 @@ def wheel(x,s):
     lathe([(q,-.1),(q,.09),(q+.012,.108),(R-.03,.112),(R-.010,.100),(R,.075),(R,-.1)],x,y,s,tire)
     lathe([(q+.004,.085),(q+.002,.104),(q-.014,.106),(q-.020,.085),(q-.022,.0)],x,y,s,rim)
     lathe([(0,.03),(q-.01,.03)],x,y,s,gloss)
-    K=5
-    for k in range(K):
-        a0=2*math.pi*k/K+.35
-        for sg in (1,-1):   # branche double : deux lames qui s'ouvrent vers la jante
-            pr=[(.055,.00),(.055,.30),(q-.012,.40),(q-.012,.17)]
-            P2=[(rr*math.cos(a0+sg*t),rr*math.sin(a0+sg*t)) for rr,t in pr]
-            V=[(x+u,y+s*d,R+v) for d in (.096,.045) for u,v in P2]
-            F=[(0,1,2,3),(7,6,5,4)]+[(i,(i+1)%4,(i+1)%4+4,i+4) for i in range(4)]
-            o=mesh('sp',V,F,[rim],[0]*6)
-            for p in o.data.polygons: p.use_smooth=False
-            bv=o.modifiers.new('b','BEVEL'); bv.width=.006; bv.segments=3
-    lathe([(0,.104),(.050,.104),(.062,.096),(.062,.04)],x,y,s,rim)
+    lathe([(0,.112),(.10,.111),(.19,.107),(q-.052,.099),(q-.044,.090),(q-.044,.05)],x,y,s,paint)
+    lathe([(0,.117),(.046,.116),(.054,.108)],x,y,s,green)
 for x in (xf,xr):
     for s in (1,-1): wheel(x,s)
 # --- studio
@@ -193,7 +178,7 @@ def area(loc,size,pw,tgt=(0,0,.6),sy=None):
 area((0,0,5.5),6,760,sy=2.6); area((1,8,4.6),7,520,sy=1.1); area((8.5,2,3.4),3.2,300,sy=1.0); area((-7,4,3),2,120)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.9,.93,1,1); w.node_tree.nodes['Background'].inputs[1].default_value=.16
 cam=bpy.data.cameras.new('c'); cam.lens=92; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
-a=math.radians(54); d=14.2; co.location=(math.cos(a)*d,math.sin(a)*d,2.35); co.rotation_euler=(Vector((.02,0,.72))-co.location).to_track_quat('-Z','Y').to_euler()
+a=math.radians(50); d=14.6; co.location=(math.cos(a)*d,math.sin(a)*d,4.7); co.rotation_euler=(Vector((.02,0,.66))-co.location).to_track_quat('-Z','Y').to_euler()
 sc.render.engine='CYCLES'; sc.cycles.samples=S; sc.cycles.use_denoising=True; sc.render.film_transparent=True
 sc.render.resolution_x=1200; sc.render.resolution_y=640; sc.render.resolution_percentage=100 if S>40 else 60
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.45
