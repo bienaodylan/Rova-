@@ -1,5 +1,6 @@
+import { getSupabaseAdmin } from './supabaseAdmin.ts';
 import express from 'express';
-import { readAround } from './engines/osmAround.ts';
+import { isServed, readAround } from './engines/osmAround.ts';
 import net from 'net';
 import dotenv from 'dotenv';
 import {
@@ -707,10 +708,10 @@ export function createApiApp(): express.Express {
   app.get('/api/geo/around', async (req, res) => {
     const lat = Number(req.query.lat);
     const lng = Number(req.query.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !isServed(lat, lng)) {
       return res.status(400).json({ error: 'Valid lat and lng are required' });
     }
-    const around = await readAround(lat, lng);
+    const around = await readAround(getSupabaseAdmin(), lat, lng, req.query.copy === '1').catch(() => null);
     if (!around) return res.status(503).json({ error: 'Lieux indisponibles pour le moment.' });
     res.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
     return res.json(around);

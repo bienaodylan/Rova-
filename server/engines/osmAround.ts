@@ -1,12 +1,25 @@
-/** Lecture d'OpenStreetMap autour d'un point : rues nommées, lieux publics et quartier. */
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { streetName } from '../../src/lib/placeNames.ts';
+import { DEFAULT_CITIES } from './geospatialEngine.ts';
+
+/**
+ * Rues nommées, lieux publics et quartiers d'OpenStreetMap autour d'un point.
+ * La ville est copiée par cases dans notre base : une case se lit une fois chez
+ * OpenStreetMap, puis répond tout de suite, pour tout le monde.
+ */
 interface Spot { name: string; lat: number; lng: number }
 export interface Around { streets: Spot[]; places: Array<Spot & { type: string }>; area: string | null }
 interface OsmElement { type: string; lat?: number; lon?: number; center?: { lat: number; lon: number }; geometry?: Array<{ lat: number; lon: number }>; tags?: Record<string, string> }
 
 const RADIUS_M = 300;
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-const KEEP_MS = 24 * 3_600_000;
-const cache = new Map<string, { at: number; value: Around }>();
+const AREA_M = 1200;
+const TILE = 0.04;
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const WAIT_MS = 5000;
+type Line = Array<[number, number]>;
+export interface Tile { streets: Array<[string, Line]>; places: Array<[string, string, number, number]>; areas: Array<[string, number, number]> }
+const memory = new Map<string, Tile>();
+const loading = new Map<string, Promise<Tile | null>>();
 
 const AMENITY: Record<string, string> = {
   pharmacy: 'pharmacy', hospital: 'hospital', clinic: 'hospital', university: 'university', college: 'school', school: 'school', police: 'police',
@@ -25,70 +38,130 @@ export function osmType(tags: Record<string, string>): string | null {
 }
 
 /** Point d'une rue le plus proche : la rue passe devant la personne, pas à son milieu. */
-export function nearestOnLine(lat: number, lng: number, line: Array<{ lat: number; lon: number }>): { lat: number; lng: number; metres: number } {
+export function nearestOnLine(lat: number, lng: number, line: Line): { lat: number; lng: number; metres: number } {
   const kx = 111_320 * Math.cos((lat * Math.PI) / 180);
   const ky = 110_574;
-  let best = { lat: line[0].lat, lng: line[0].lon, metres: Infinity };
+  let best = { lat: line[0][0], lng: line[0][1], metres: Infinity };
   for (let i = 0; i < line.length; i += 1) {
     const a = line[i];
     const b = line[i + 1] ?? a;
-    const ax = (a.lon - lng) * kx, ay = (a.lat - lat) * ky, dx = (b.lon - a.lon) * kx, dy = (b.lat - a.lat) * ky;
+    const ax = (a[1] - lng) * kx, ay = (a[0] - lat) * ky, dx = (b[1] - a[1]) * kx, dy = (b[0] - a[0]) * ky;
     const size = dx * dx + dy * dy;
     const t = size ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / size)) : 0;
     const metres = Math.hypot(ax + t * dx, ay + t * dy);
-    if (metres < best.metres) best = { lat: a.lat + (b.lat - a.lat) * t, lng: a.lon + (b.lon - a.lon) * t, metres };
+    if (metres < best.metres) best = { lat: a[0] + (b[0] - a[0]) * t, lng: a[1] + (b[1] - a[1]) * t, metres };
   }
   return best;
 }
 
-export function readElements(lat: number, lng: number, elements: OsmElement[]): Around {
-  const streets = new Map<string, Spot & { metres: number }>();
-  const places: Around['places'] = [];
-  let area: { name: string; metres: number } | null = null;
+const round = (n: number) => Math.round(n * 1e5) / 1e5;
+
+/** Ne garde que l'utile : les codes comme « Rue L127 » n'entrent pas dans la base. */
+export function readTile(elements: OsmElement[]): Tile {
+  const tile: Tile = { streets: [], places: [], areas: [] };
   for (const el of elements) {
     const tags = el.tags || {};
     const name = tags['name:fr'] || tags.name;
     if (!name) continue;
-    const at = el.center ? { lat: el.center.lat, lng: el.center.lon } : el.lat !== undefined && el.lon !== undefined ? { lat: el.lat, lng: el.lon } : null;
-    if (tags.highway && el.geometry?.length) {
-      const near = nearestOnLine(lat, lng, el.geometry);
-      if (near.metres < (streets.get(name)?.metres ?? Infinity)) streets.set(name, { name, ...near });
-    } else if (tags.place && at) {
-      const { metres } = nearestOnLine(lat, lng, [{ lat: at.lat, lon: at.lng }]);
-      if (!area || metres < area.metres) area = { name, metres };
-    } else {
+    const at = el.center ?? (el.lat !== undefined && el.lon !== undefined ? { lat: el.lat, lon: el.lon } : null);
+    if (tags.highway) {
+      const clean = streetName(name);
+      if (clean && el.geometry?.length) tile.streets.push([clean, el.geometry.map((p) => [round(p.lat), round(p.lon)])]);
+    } else if (tags.place && at) tile.areas.push([name, round(at.lat), round(at.lon)]);
+    else {
       const type = osmType(tags);
-      const spot = at ?? (el.geometry?.length ? { lat: el.geometry[0].lat, lng: el.geometry[0].lon } : null);
-      if (type && spot) places.push({ name, type, ...spot });
+      if (type && at) tile.places.push([name, type, round(at.lat), round(at.lon)]);
     }
   }
+  return tile;
+}
+
+/** Ce que disent les cases autour d'un point. */
+export function lookAround(lat: number, lng: number, tiles: Tile[]): Around {
+  const streets = new Map<string, Spot & { metres: number }>();
+  const places: Array<Spot & { type: string; metres: number }> = [];
+  let area: { name: string; metres: number } | null = null;
+  for (const tile of tiles) {
+    for (const [name, line] of tile.streets) {
+      const near = nearestOnLine(lat, lng, line);
+      if (near.metres <= RADIUS_M && near.metres < (streets.get(name)?.metres ?? Infinity)) streets.set(name, { name, ...near });
+    }
+    for (const [name, type, y, x] of tile.places) {
+      const { metres } = nearestOnLine(lat, lng, [[y, x]]);
+      if (metres <= RADIUS_M) places.push({ name, type, lat: y, lng: x, metres });
+    }
+    for (const [name, y, x] of tile.areas) {
+      const { metres } = nearestOnLine(lat, lng, [[y, x]]);
+      if (metres <= AREA_M && metres < (area?.metres ?? Infinity)) area = { name, metres };
+    }
+  }
+  const closest = <T extends { metres: number }>(list: T[], max: number) => list.sort((a, b) => a.metres - b.metres).slice(0, max);
   return {
-    streets: [...streets.values()].sort((a, b) => a.metres - b.metres).slice(0, 12).map(({ name, lat: y, lng: x }) => ({ name, lat: y, lng: x })),
-    places: places.slice(0, 80),
+    streets: closest([...streets.values()], 12).map(({ metres: _, ...spot }) => spot),
+    places: closest(places, 60).map(({ metres: _, ...spot }) => spot),
     area: area?.name ?? null,
   };
 }
 
-export async function readAround(lat: number, lng: number): Promise<Around | null> {
-  const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
-  const known = cache.get(key);
-  if (known && Date.now() - known.at < KEEP_MS) return known.value;
-  const here = `(around:${RADIUS_M},${lat.toFixed(5)},${lng.toFixed(5)})`;
-  const query = `[out:json][timeout:5];way[highway][name]${here};out tags geom;(nwr[amenity][name]${here};nwr[shop][name]${here};nwr[tourism][name]${here};nwr[leisure][name]${here};nwr[office=diplomatic][name]${here};);out tags center;node[place~"^(neighbourhood|quarter)$"][name](around:1200,${lat.toFixed(5)},${lng.toFixed(5)});out;`;
+async function askOpenStreetMap(row: number, col: number): Promise<Tile | null> {
+  const box = `(${(row * TILE).toFixed(4)},${(col * TILE).toFixed(4)},${((row + 1) * TILE).toFixed(4)},${((col + 1) * TILE).toFixed(4)})`;
+  const query = `[out:json][timeout:40];way[highway][name]${box};out tags geom;(nwr[amenity][name]${box};nwr[shop][name]${box};nwr[tourism][name]${box};nwr[leisure][name]${box};nwr[office=diplomatic][name]${box};);out tags center;node[place~"^(neighbourhood|quarter|suburb)$"][name]${box};out;`;
   for (const server of SERVERS) {
     try {
       const res = await fetch(server, {
-        method: 'POST', body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(4500),
+        method: 'POST', body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(45_000),
         headers: { 'User-Agent': 'Rovia/1.0 (https://rovia-taxi.vercel.app)', Accept: 'application/json' },
       });
       if (!res.ok) continue;
-      const value = readElements(lat, lng, ((await res.json()) as { elements: OsmElement[] }).elements || []);
-      if (cache.size > 2000) cache.clear();
-      cache.set(key, { at: Date.now(), value });
-      return value;
+      const data = (await res.json()) as { elements?: OsmElement[]; remark?: string };
+      // Serveur débordé : il répond « tout va bien » avec une liste vide et une remarque.
+      if (data.elements && !data.remark) return readTile(data.elements);
     } catch {
-      // Serveur occupé : on essaie le suivant.
+      // On essaie le serveur suivant.
     }
   }
   return null;
+}
+
+function loadTile(admin: SupabaseClient | null, row: number, col: number): Promise<Tile | null> {
+  const key = `${row}:${col}`;
+  const ready = memory.get(key);
+  if (ready) return Promise.resolve(ready);
+  const running = loading.get(key);
+  if (running) return running;
+  const task = (async () => {
+    const saved = admin ? (await admin.from('osm_tiles').select('data').eq('key', key).maybeSingle()).data : null;
+    let tile = (saved?.data as Tile | undefined) ?? null;
+    if (!tile) {
+      tile = await askOpenStreetMap(row, col);
+      if (tile && admin) {
+        const { error } = await admin.from('osm_tiles').upsert({ key, data: tile, fetched_at: new Date().toISOString() });
+        if (error) console.error('osm_tiles:', error.message);
+      }
+    }
+    if (tile) memory.set(key, tile);
+    return tile;
+  })().finally(() => loading.delete(key));
+  loading.set(key, task);
+  return task;
+}
+
+export const isServed = (lat: number, lng: number) =>
+  DEFAULT_CITIES.some(({ bounds: b }) => lat >= b.minLat && lat <= b.maxLat && lng >= b.minLng && lng <= b.maxLng);
+
+/** `patient` : attend la fin de la copie d'une case nouvelle, au lieu de répondre sans elle. */
+export async function readAround(admin: SupabaseClient | null, lat: number, lng: number, patient = false): Promise<Around | null> {
+  const reach = AREA_M / 111_000;
+  const index = (n: number) => Math.floor(n / TILE);
+  const wanted = new Map<string, [number, number]>();
+  for (const y of [lat - reach, lat, lat + reach]) for (const x of [lng - reach, lng, lng + reach]) wanted.set(`${index(y)}:${index(x)}`, [index(y), index(x)]);
+  const late = new Promise<null>((done) => setTimeout(() => done(null), WAIT_MS));
+  const tiles = await Promise.all([...wanted.values()].map(([row, col]) => {
+    const own = row === index(lat) && col === index(lng);
+    // En copie, une seule case à la fois ; sinon, tout ce qui arrive à temps.
+    if (patient) return own ? loadTile(admin, row, col) : null;
+    return Promise.race([loadTile(admin, row, col), late]);
+  }));
+  const found = tiles.filter((tile): tile is Tile => Boolean(tile));
+  return memory.has(`${index(lat)}:${index(lng)}`) || found.length > 0 ? lookAround(lat, lng, found) : null;
 }
