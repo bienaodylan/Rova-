@@ -14,7 +14,7 @@ interface OsmElement { type: string; lat?: number; lon?: number; center?: { lat:
 const RADIUS_M = 300;
 const AREA_M = 1200;
 const TILE = 0.04;
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const SERVERS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 const WAIT_MS = 5000;
 type Line = Array<[number, number]>;
 export interface Tile { streets: Array<[string, Line]>; places: Array<[string, string, number, number]>; areas: Array<[string, number, number]> }
@@ -67,7 +67,7 @@ export function readTile(elements: OsmElement[]): Tile {
     if (tags.highway) {
       const clean = streetName(name);
       if (clean && el.geometry?.length) tile.streets.push([clean, el.geometry.map((p) => [round(p.lat), round(p.lon)])]);
-    } else if (tags.place && at) tile.areas.push([name, round(at.lat), round(at.lon)]);
+    } else if (/^(neighbourhood|quarter|suburb)$/.test(tags.place || '') && at) tile.areas.push([name, round(at.lat), round(at.lon)]);
     else {
       const type = osmType(tags);
       if (type && at) tile.places.push([name, type, round(at.lat), round(at.lon)]);
@@ -103,29 +103,50 @@ export function lookAround(lat: number, lng: number, tiles: Tile[]): Around {
   };
 }
 
-async function askOpenStreetMap(row: number, col: number): Promise<Tile | null> {
-  const box = `(${(row * TILE).toFixed(4)},${(col * TILE).toFixed(4)},${((row + 1) * TILE).toFixed(4)},${((col + 1) * TILE).toFixed(4)})`;
-  const query = `[out:json][timeout:40];way[highway][name]${box};out tags geom;(nwr[amenity][name]${box};nwr[shop][name]${box};nwr[tourism][name]${box};nwr[leisure][name]${box};nwr[office=diplomatic][name]${box};);out tags center;node[place~"^(neighbourhood|quarter|suburb)$"][name]${box};out;`;
-  for (const server of SERVERS) {
-    try {
-      const res = await fetch(server, {
-        method: 'POST', body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(45_000),
-        headers: { 'User-Agent': 'Rovia/1.0 (https://rovia-taxi.vercel.app)', Accept: 'application/json' },
-      });
-      if (!res.ok) {
-        console.warn('OpenStreetMap', new URL(server).host, res.status, (await res.text()).replace(/<[^>]+>|\s+/g, ' ').slice(0, 160));
-        continue;
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+async function ask(body: string): Promise<OsmElement[] | null> {
+  const query = `[out:json][timeout:25];${body}`;
+  for (let turn = 0; turn < 3; turn += 1) {
+    for (const server of SERVERS) {
+      const { host } = new URL(server);
+      try {
+        const res = await fetch(server, {
+          method: 'POST', body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(28_000),
+          headers: { 'User-Agent': 'Rovia/1.0 (+https://rovia-taxi.vercel.app)', Accept: '*/*' },
+        });
+        const text = await res.text();
+        if (!res.ok) {
+          console.warn('OpenStreetMap', host, res.status, text.replace(/<[^>]+>|\s+/g, ' ').slice(-220));
+          continue;
+        }
+        const data = JSON.parse(text) as { elements?: OsmElement[]; remark?: string };
+        // Serveur débordé : il répond « tout va bien » avec une liste vide et une remarque.
+        if (data.elements && !data.remark) return data.elements;
+        console.warn('OpenStreetMap', host, data.remark);
+      } catch (err) {
+        console.warn('OpenStreetMap', host, err instanceof Error ? err.message : err);
       }
-      const data = (await res.json()) as { elements?: OsmElement[]; remark?: string };
-      // Serveur débordé : il répond « tout va bien » avec une liste vide et une remarque.
-      if (data.elements && !data.remark) return readTile(data.elements);
-      console.warn('OpenStreetMap', new URL(server).host, data.remark);
-    } catch (err) {
-      // On essaie le serveur suivant.
-      console.warn('OpenStreetMap', new URL(server).host, err instanceof Error ? err.message : err);
     }
+    await pause(2000 * (turn + 1));
   }
   return null;
+}
+
+/** Trois petites demandes passent là où une grosse est refusée. */
+async function askOpenStreetMap(row: number, col: number): Promise<Tile | null> {
+  const box = `(${(row * TILE).toFixed(4)},${(col * TILE).toFixed(4)},${((row + 1) * TILE).toFixed(4)},${((col + 1) * TILE).toFixed(4)})`;
+  const all: OsmElement[] = [];
+  for (const body of [
+    `way[highway][name]${box};out tags geom;`,
+    `(nwr[amenity][name]${box};nwr[shop][name]${box};);out tags center;`,
+    `(nwr[tourism][name]${box};nwr[leisure][name]${box};nwr[office=diplomatic][name]${box};node[place][name]${box};);out tags center;`,
+  ]) {
+    const part = await ask(body);
+    if (!part) return null;
+    all.push(...part);
+  }
+  return readTile(all);
 }
 
 function loadTile(admin: SupabaseClient | null, row: number, col: number): Promise<Tile | null> {
