@@ -53,7 +53,11 @@ const STREET_M = 120;
 /** « 8e et 9e tranche » : plusieurs zones collées par la carte, aucune adresse ne s'écrit ainsi. */
 export const isMergedZone = (name: string) => /\d+\s*(?:e|è|er|ère|ème|eme)\s*(?:et|&|\/|,|-)\s*\d+/i.test(name);
 
+/** « Kiosque », « Boutique », « Buvette traditionnelle » : il y en a à chaque coin de rue. */
+const GENERIC = /^(?:mini |petit |petite |grande? )?(?:kiosque|boutique|quincaillerie|buvette|garbadrome|cave|maquis|restaurant|bar|supérette|superette|superm?arch[ée]|pharmacie|église|eglise|mosquée|mosquee|école|ecole|hôtel|hotel|résidence|residence|salon de coiffure|coiffure|pressing|atelier|magasin|marché|marche|banque|station|garage|boulangerie|café|cafe|alimentation|immeuble|appartement)(?: (?:à café|traditionnelle|générale?|chinoise?|africain|express|moderne))?$/i;
+
 const readable = (name: string) =>
+  !GENERIC.test(name.trim()) &&
   name.length <= 42 && /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}\p{S}]+$/u.test(name) && /\p{L}{2}/u.test(name) && !name.includes('--') && !isMergedZone(name);
 
 /** Nouveaux noms officiels que peu de gens utilisent encore : on garde le nom que dit tout le monde. */

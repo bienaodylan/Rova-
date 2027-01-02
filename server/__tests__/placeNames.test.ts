@@ -64,3 +64,13 @@ test('OpenStreetMap : la rue se mesure à son point le plus proche', () => {
   assert.deepEqual([around.places.length, around.places[0].type, around.area], [1, 'pharmacy', 'Angré']);
   assert.equal(bestStreet({ lat: 5.36, lng: -3.9999 }, around.streets), 'Boulevard Latrille');
 });
+
+test('Les noms communs ne servent pas de repère', () => {
+  const at = { lat: 5.36, lng: -4 };
+  for (const name of ['Kiosque', 'Boutique', 'Buvette Traditionnelle', 'Kiosque à café', 'Mini restaurant', 'Quincaillerie Générale', 'Pharmacie']) {
+    assert.equal(exactPlace(at, [{ name, type: 'store', ...at }]), null, name);
+  }
+  for (const name of ['Maquis Les délices du Virage', 'Pharmacie Des Jardins', 'Casino 2 Plateaux', 'Café des Jardins']) {
+    assert.equal(exactPlace(at, [{ name, type: 'store', ...at }])?.name, name);
+  }
+});

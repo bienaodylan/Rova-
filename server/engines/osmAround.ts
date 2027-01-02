@@ -102,7 +102,8 @@ export function lookAround(lat: number, lng: number, tiles: Tile[]): Around {
     }
     for (const [name, type, y, x] of tile.places) {
       const { metres } = nearestOnLine(lat, lng, [[y, x]]);
-      if (metres <= RADIUS_M) places.push({ name, type, lat: y, lng: x, metres });
+      // Les cases se chevauchent un peu : le même lieu peut revenir deux fois.
+      if (metres <= RADIUS_M && !places.some((p) => p.name === name && p.lat === y && p.lng === x)) places.push({ name, type, lat: y, lng: x, metres });
     }
     for (const [name, y, x] of tile.areas) {
       const { metres } = nearestOnLine(lat, lng, [[y, x]]);
