@@ -140,7 +140,7 @@ async function googleReady(): Promise<boolean> {
   return false;
 }
 
-async function fromGoogle(point: Point, accuracy: number, fallback: string): Promise<PlaceLabel | null> {
+async function fromGoogle(point: Point, accuracy: number, fallback: string): Promise<{ label: PlaceLabel; complete: boolean } | null> {
   const [lib, geocoding] = await Promise.all([
     google.maps.importLibrary('places') as Promise<google.maps.PlacesLibrary>,
     google.maps.importLibrary('geocoding') as Promise<google.maps.GeocodingLibrary>,
@@ -153,11 +153,19 @@ async function fromGoogle(point: Point, accuracy: number, fallback: string): Pro
   };
   // Position trop vague pour affirmer dans quel lieu se trouve la personne.
   const sure = accuracy <= EXACT_M;
-  const [around, known, address] = await Promise.all([
-    sure ? search({ rankPreference: lib.SearchNearbyRankPreference.DISTANCE }, 60).catch(() => []) : Promise.resolve([]),
-    search({ rankPreference: lib.SearchNearbyRankPreference.POPULARITY, includedPrimaryTypes: Object.keys(LANDMARKS) }, 250).catch(() => []),
+  let complete = true;
+  const missed = (err: unknown): Landmark[] => {
+    complete = false;
+    console.warn('Google Places:', err instanceof Error ? err.message : err);
+    return [];
+  };
+  const [known, address] = await Promise.all([
+    search({ rankPreference: lib.SearchNearbyRankPreference.POPULARITY, includedPrimaryTypes: Object.keys(LANDMARKS) }, 250).catch(missed),
     new geocoding.Geocoder().geocode({ location: point, language: 'fr', region: 'ci' }).then((r) => r.results).catch(() => []),
   ]);
+  // Les lieux connus suffisent souvent ; les petites enseignes ne sont cherchées que s'il le faut.
+  let place = sure ? exactPlace(point, [], known)?.name : null;
+  if (sure && !place && complete) place = exactPlace(point, await search({ rankPreference: lib.SearchNearbyRankPreference.DISTANCE }, 60).catch(missed), known)?.name;
   const part = (result: google.maps.GeocoderResult, ...types: string[]) => result.address_components.find((c) => types.some((type) => c.types.includes(type)))?.long_name;
   const streets = address.flatMap((r) => {
     const name = part(r, 'route');
@@ -167,17 +175,18 @@ async function fromGoogle(point: Point, accuracy: number, fallback: string): Pro
   const commune = pick('sublocality_level_1');
   // Au Plateau, la commune parle plus que ses petits quartiers.
   const area = (commune === 'Le Plateau' ? null : pick('neighborhood', 'sublocality_level_2')) || commune || pick('locality');
-  const place = sure ? exactPlace(point, around, known)?.name : null;
-  const landmark = place ? null : bestLandmark(point, known)?.name;
+  let landmark = place ? null : bestLandmark(point, known)?.name;
+  // Google n'a pas répondu : la carte libre donne au moins un repère.
+  if (!place && !landmark && !complete) landmark = (await serverPlace(point).catch(() => null))?.landmark;
   const street = bestStreet(point, streets);
-  return place || street || landmark ? describePoint({ place, street, landmark, area }, fallback) : null;
+  return place || street || landmark ? { label: describePoint({ place, street, landmark, area }, fallback), complete } : null;
 }
 
-async function fromServer(point: Point, fallback: string): Promise<PlaceLabel> {
+async function serverPlace(point: Point): Promise<{ street: string | null; landmark: string | null; area: string }> {
   const res = await fetch(`/api/geo/reverse?lat=${point.lat}&lng=${point.lng}`);
   if (!res.ok) throw new Error('reverse');
   const data = await res.json();
-  return describePoint({ street: data.road ? streetName(data.road) : null, landmark: data.poi && readable(data.poi) ? data.poi : null, area: data.area }, fallback);
+  return { street: data.road ? streetName(data.road) : null, landmark: data.poi && readable(data.poi) ? data.poi : null, area: data.area };
 }
 
 /** Nom d'un point de la carte. `accuracy` : précision du GPS en mètres, 0 quand la personne a placé le repère elle-même. */
@@ -188,17 +197,17 @@ export async function namePoint(point: Point, options: { google: boolean; fallba
   if (known) return known;
   if (options.google && (await googleReady())) {
     try {
-      const label = await fromGoogle(point, accuracy, fallback);
-      if (label) {
+      const found = await fromGoogle(point, accuracy, fallback);
+      if (found) {
         // Seuls les noms complets sont gardés : un nom de secours se redemande.
-        cache.set(key, label);
-        return label;
+        if (found.complete) cache.set(key, found.label);
+        return found.label;
       }
     } catch (err) {
       console.warn('Google Places:', err instanceof Error ? err.message : err);
     }
   }
-  return fromServer(point, fallback).catch(() => ({ title: fallback, detail: '' }));
+  return serverPlace(point).then((found) => describePoint(found, fallback)).catch(() => ({ title: fallback, detail: '' }));
 }
 
 /** Nom du lieu touché sur la carte Google. */
