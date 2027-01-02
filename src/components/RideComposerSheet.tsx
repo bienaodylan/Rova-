@@ -87,6 +87,8 @@ export function RideComposerSheet() {
   const [refused, setRefused] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(true);
   const [me, setMe] = useState<Fix | null>(null);
+  /** Recherche du nom en cours : on le dit, au lieu d'afficher un nom vague. */
+  const [naming, setNaming] = useState<number | null>(null);
   const [focus, setFocus] = useState<{ zoom: number } | undefined>();
   /** Précision du GPS qui a placé le départ ; null dès que la personne le choisit elle-même. */
   const gpsPin = useRef<number | null>(null);
@@ -122,13 +124,16 @@ export function RideComposerSheet() {
   const cancelLocate = () => {
     locateRun.current += 1;
     gpsPin.current = null;
+    setNaming(null);
     stopTracking.current();
     setLocating(false);
   };
 
   /** Place le départ tout de suite, puis lui donne un nom que l'on comprend. */
   const pinPickup = async (run: number, point: { lat: number; lng: number }, accuracy = 0) => {
-    const { title, detail } = await namePoint(point, { google: googleMapsAvailable, fallback: t('Ma position', 'My location'), accuracy });
+    setNaming(run);
+    const { title, detail } = await namePoint(point, { google: googleMapsAvailable, fallback: accuracy ? t('Ma position', 'My location') : t('Point sur la carte', 'Point on the map'), accuracy });
+    setNaming((current) => (current === run ? null : current));
     if (run === locateRun.current) setPlace('pickup', title, point.lat, point.lng, detail);
   };
 
@@ -439,6 +444,7 @@ export function RideComposerSheet() {
     setNote('');
     // Plusieurs petits gestes de suite ne comptent que pour un.
     const run = locateRun.current;
+    setNaming(run);
     await new Promise((done) => window.setTimeout(done, 350));
     if (run === locateRun.current) await pinPickup(run, { lat, lng });
   };
@@ -450,7 +456,9 @@ export function RideComposerSheet() {
     setNote('');
     mapTouched.current = false;
     const run = locateRun.current;
-    const [name, label] = await Promise.all([namePlace(placeId), namePoint({ lat, lng }, { google: googleMapsAvailable, fallback: t('Point choisi', 'Chosen point') })]);
+    setNaming(run);
+    const [name, label] = await Promise.all([namePlace(placeId), namePoint({ lat, lng }, { google: googleMapsAvailable, fallback: t('Point sur la carte', 'Point on the map') })]);
+    setNaming(null);
     if (run !== locateRun.current) return;
     setPlace('pickup', name || label.title, lat, lng, name && label.title !== name && streetName(label.title) ? [label.title, label.detail.split(', ').pop()].filter(Boolean).join(', ') : label.detail);
   };
@@ -540,7 +548,7 @@ export function RideComposerSheet() {
         <div className="absolute inset-x-0 top-0 bottom-6">
           <RovaMap
             center={[draft.pickup.lat, draft.pickup.lng]}
-            zoom={17}
+            zoom={16}
             focus={focus}
             onPlaceTapped={(id, lat, lng) => void pickOnMap(id, lat, lng)}
             heightClass="h-full"
@@ -563,9 +571,9 @@ export function RideComposerSheet() {
           <span className="min-w-0">
             <span className="block text-xs text-[var(--rova-muted)]">{t('Départ', 'Pickup')}</span>
             <span className="block text-[15px] font-semibold truncate">
-              {draft.pickup.address || (locating ? t('On vous localise…', 'Locating you…') : t('Indiquez votre départ', 'Set your pickup'))}
+              {locating ? t('On vous localise…', 'Locating you…') : naming !== null ? t('On cherche l’adresse…', 'Finding the address…') : draft.pickup.address || t('Indiquez votre départ', 'Set your pickup')}
             </span>
-            {draft.pickup.address && draft.pickup.landmark && <span className="block text-xs text-[var(--rova-muted)] truncate">{draft.pickup.landmark}</span>}
+            {!locating && naming === null && draft.pickup.address && draft.pickup.landmark && <span className="block text-xs text-[var(--rova-muted)] truncate">{draft.pickup.landmark}</span>}
           </span>
           <ChevronRight className="w-4 h-4 shrink-0" />
         </button>
@@ -681,7 +689,7 @@ export function RideComposerSheet() {
             </div>
             <div className="relative z-10 -mt-6 rounded-none bg-white px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[calc(var(--app-h)-var(--safe-top)-11rem)] overflow-y-auto">
               <button type="button" onClick={() => openSearch('destination')} className="w-full text-left cursor-pointer space-y-2">
-                {[draft.pickup.address || t('On vous localise…', 'Locating you…'), stop.address].map((address, i) => (
+                {[naming !== null ? t('On cherche l’adresse…', 'Finding the address…') : draft.pickup.address || t('On vous localise…', 'Locating you…'), stop.address].map((address, i) => (
                   <span key={i} className="flex items-center gap-3 text-[15px] font-semibold">
                     <span aria-hidden="true" className={i === 0 ? 'w-3 h-3 rounded-full bg-[var(--rova-accent)] shrink-0' : 'w-3 h-3 rounded-none bg-[var(--rova-accent)] shrink-0'} />
                     <span className="truncate flex-1">{address}</span>

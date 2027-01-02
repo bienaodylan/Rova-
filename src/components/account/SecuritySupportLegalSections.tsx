@@ -577,6 +577,7 @@ export function LegalSection({
                   'Fixed-fare taxis in Abidjan.'
                 )}
               </p>
+              <p>{t('Carte : Google Maps. Noms de rues et de lieux : Google et © les contributeurs d’OpenStreetMap.', 'Map: Google Maps. Street and place names: Google and © OpenStreetMap contributors.')}</p>
               <p className="font-mono text-[11px] text-neutral-500">
                 {t('Région active :', 'Active region:')} {region.city}, {region.countryName} ({region.countryCode})
               </p>

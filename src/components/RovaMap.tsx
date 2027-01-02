@@ -764,7 +764,7 @@ function GoogleRovaMap({
               dragged.current = false;
               const { map } = event;
               window.clearTimeout(closer.current);
-              closer.current = window.setTimeout(() => (map.getZoom() ?? 18) < 17 && map.setZoom(17.5), 1100);
+              closer.current = window.setTimeout(() => (map.getZoom() ?? 18) < 15 && map.setZoom(16), 1100);
             }
           }}
           style={{ width: '100%', height: '100%', minHeight: 220 }}

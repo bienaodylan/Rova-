@@ -60,6 +60,8 @@ const readable = (name: string) =>
 const USUAL_NAMES: Record<string, string> = {
   'avenue kablan duncan': 'Rue des Jardins',
   'boulevard des martyrs': 'Boulevard Latrille',
+  'boulevard andre latrille': 'Boulevard Latrille',
+  "boulevard valery giscard d'estaing": 'Boulevard VGE',
   'boulevard felix houphouet boigny': 'Boulevard VGE',
 };
 const plainText = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/-/g, ' ').toLowerCase();
@@ -118,15 +120,19 @@ export function bestStreet(point: Point, list: Street[]): string | null {
   return best;
 }
 
+/** Une commune entière n'aide personne à se retrouver : elle n'est jamais affichée. */
+const COMMUNES = new Set(['abidjan', 'abobo', 'adjame', 'anyama', 'attecoube', 'bingerville', 'cocody', 'koumassi', 'marcory', 'plateau', 'le plateau', 'port bouet', 'songon', 'treichville', 'yopougon']);
+const district = (name?: string | null) => (name && !isMergedZone(name) && !COMMUNES.has(plainText(name.trim())) ? name.trim() : '');
+
 /** Un nom principal que le chauffeur reconnaît, et de quoi le situer. */
 export function describePoint(found: { place?: string | null; street?: string | null; landmark?: string | null; area?: string | null }, fallback: string): PlaceLabel {
-  const area = found.area && !isMergedZone(found.area) ? found.area.replace(/^Le Plateau$/, 'Plateau') : '';
+  const area = district(found.area);
   const near = found.landmark ? `Près de ${tidyName(found.landmark)}` : '';
   const join = (...parts: Array<string | null | undefined>) => parts.filter(Boolean).join(', ');
   if (found.place) return { title: tidyName(found.place), detail: join(found.street, area) };
   if (found.street) return { title: found.street, detail: join(near, area) };
   if (near) return { title: near, detail: area };
-  return area ? { title: area, detail: '' } : { title: fallback, detail: '' };
+  return { title: fallback, detail: area };
 }
 
 const pause = (ms: number) => new Promise((done) => window.setTimeout(done, ms));
@@ -140,75 +146,81 @@ async function googleReady(): Promise<boolean> {
   return false;
 }
 
-async function fromGoogle(point: Point, accuracy: number, fallback: string): Promise<{ label: PlaceLabel; complete: boolean } | null> {
+interface Around { streets: Street[]; places: Landmark[]; area: string | null }
+
+/** OpenStreetMap, lu en arrière-plan : ses rues portent souvent le nom que tout le monde dit. */
+async function fromOpenMap(point: Point): Promise<Around | null> {
+  const res = await fetch(`/api/geo/around?lat=${point.lat.toFixed(5)}&lng=${point.lng.toFixed(5)}`);
+  return res.ok ? ((await res.json()) as Around) : null;
+}
+
+async function fromGoogle(point: Point, sure: boolean): Promise<{ known: Landmark[]; around: () => Promise<Landmark[]>; streets: Street[]; area?: string; failed: () => boolean }> {
   const [lib, geocoding] = await Promise.all([
     google.maps.importLibrary('places') as Promise<google.maps.PlacesLibrary>,
     google.maps.importLibrary('geocoding') as Promise<google.maps.GeocodingLibrary>,
   ]);
+  let failed = false;
   const search = async (options: Partial<google.maps.places.SearchNearbyRequest>, radius: number): Promise<Landmark[]> => {
-    const { places } = await lib.Place.searchNearby({
-      fields: ['displayName', 'location', 'primaryType'], locationRestriction: { center: point, radius }, maxResultCount: 20, language: 'fr', region: 'ci', ...options,
-    });
-    return places.flatMap((p) => (p.displayName && p.location ? [{ name: p.displayName, type: p.primaryType || '', lat: p.location.lat(), lng: p.location.lng() }] : []));
-  };
-  // Position trop vague pour affirmer dans quel lieu se trouve la personne.
-  const sure = accuracy <= EXACT_M;
-  let complete = true;
-  const missed = (err: unknown): Landmark[] => {
-    complete = false;
-    console.warn('Google Places:', err instanceof Error ? err.message : err);
-    return [];
+    try {
+      const { places } = await lib.Place.searchNearby({
+        fields: ['displayName', 'location', 'primaryType'], locationRestriction: { center: point, radius }, maxResultCount: 20, language: 'fr', region: 'ci', ...options,
+      });
+      return places.flatMap((p) => (p.displayName && p.location ? [{ name: p.displayName, type: p.primaryType || '', lat: p.location.lat(), lng: p.location.lng() }] : []));
+    } catch (err) {
+      failed = true;
+      console.warn('Google Places:', err instanceof Error ? err.message : err);
+      return [];
+    }
   };
   const [known, address] = await Promise.all([
-    search({ rankPreference: lib.SearchNearbyRankPreference.POPULARITY, includedPrimaryTypes: Object.keys(LANDMARKS) }, 250).catch(missed),
+    search({ rankPreference: lib.SearchNearbyRankPreference.POPULARITY, includedPrimaryTypes: Object.keys(LANDMARKS) }, 300),
     new geocoding.Geocoder().geocode({ location: point, language: 'fr', region: 'ci' }).then((r) => r.results).catch(() => []),
   ]);
-  // Les lieux connus suffisent souvent ; les petites enseignes ne sont cherchées que s'il le faut.
-  let place = sure ? exactPlace(point, [], known)?.name : null;
-  if (sure && !place && complete) place = exactPlace(point, await search({ rankPreference: lib.SearchNearbyRankPreference.DISTANCE }, 60).catch(missed), known)?.name;
   const part = (result: google.maps.GeocoderResult, ...types: string[]) => result.address_components.find((c) => types.some((type) => c.types.includes(type)))?.long_name;
-  const streets = address.flatMap((r) => {
-    const name = part(r, 'route');
-    return name ? [{ name, lat: r.geometry.location.lat(), lng: r.geometry.location.lng(), main: r.types.includes('route') }] : [];
-  });
-  const pick = (...types: string[]) => address.map((r) => part(r, ...types)).find(Boolean);
-  const commune = pick('sublocality_level_1');
-  // Au Plateau, la commune parle plus que ses petits quartiers.
-  const area = (commune === 'Le Plateau' ? null : pick('neighborhood', 'sublocality_level_2')) || commune || pick('locality');
-  let landmark = place ? null : bestLandmark(point, known)?.name;
-  // Google n'a pas répondu : la carte libre donne au moins un repère.
-  if (!place && !landmark && !complete) landmark = (await serverPlace(point).catch(() => null))?.landmark;
-  const street = bestStreet(point, streets);
-  return place || street || landmark ? { label: describePoint({ place, street, landmark, area }, fallback), complete } : null;
+  return {
+    known,
+    around: () => (sure && !failed ? search({ rankPreference: lib.SearchNearbyRankPreference.DISTANCE }, 60) : Promise.resolve([])),
+    streets: address.flatMap((r) => {
+      const name = part(r, 'route');
+      return name ? [{ name, lat: r.geometry.location.lat(), lng: r.geometry.location.lng(), main: r.types.includes('route') }] : [];
+    }),
+    area: address.map((r) => part(r, 'neighborhood', 'sublocality_level_2')).find(Boolean),
+    failed: () => failed,
+  };
 }
 
-async function serverPlace(point: Point): Promise<{ street: string | null; landmark: string | null; area: string }> {
-  const res = await fetch(`/api/geo/reverse?lat=${point.lat}&lng=${point.lng}`);
-  if (!res.ok) throw new Error('reverse');
-  const data = await res.json();
-  return { street: data.road ? streetName(data.road) : null, landmark: data.poi && readable(data.poi) ? data.poi : null, area: data.area };
-}
-
-/** Nom d'un point de la carte. `accuracy` : précision du GPS en mètres, 0 quand la personne a placé le repère elle-même. */
+/**
+ * Nom d'un point de la carte, en croisant Google et OpenStreetMap. Mieux vaut chercher deux
+ * secondes de plus que répondre vite un nom qui n'aide pas.
+ * `accuracy` : précision du GPS en mètres, 0 quand la personne a placé le repère elle-même.
+ */
 export async function namePoint(point: Point, options: { google: boolean; fallback: string; accuracy?: number }): Promise<PlaceLabel> {
   const { fallback, accuracy = 0 } = options;
-  const key = `${point.lat.toFixed(4)},${point.lng.toFixed(4)},${accuracy <= EXACT_M}`;
-  const known = cache.get(key);
-  if (known) return known;
-  if (options.google && (await googleReady())) {
-    try {
-      const found = await fromGoogle(point, accuracy, fallback);
-      if (found) {
-        // Seuls les noms complets sont gardés : un nom de secours se redemande.
-        if (found.complete) cache.set(key, found.label);
-        return found.label;
-      }
-    } catch (err) {
-      console.warn('Google Places:', err instanceof Error ? err.message : err);
-    }
-  }
-  return serverPlace(point).then((found) => describePoint(found, fallback)).catch(() => ({ title: fallback, detail: '' }));
+  const sure = accuracy <= EXACT_M;
+  const key = `${point.lat.toFixed(4)},${point.lng.toFixed(4)},${sure}`;
+  const saved = cache.get(key);
+  if (saved) return saved;
+
+  const [main, open] = await Promise.all([
+    options.google ? googleReady().then((ready) => (ready ? fromGoogle(point, sure) : null)).catch(() => null) : null,
+    fromOpenMap(point).catch(() => null),
+  ]);
+  const extra = open?.places ?? [];
+  const known = main?.known ?? [];
+  let place = sure ? exactPlace(point, extra, known) : null;
+  if (sure && !place && main) place = exactPlace(point, await main.around(), known);
+  const landmark = place ? null : bestLandmark(point, known) ?? bestLandmark(point, nearestFirst(point, extra));
+  const label = describePoint(
+    { place: place?.name, street: bestStreet(point, [...(main?.streets ?? []), ...(open?.streets ?? [])]), landmark: landmark?.name, area: district(main?.area) || open?.area },
+    fallback
+  );
+  // Seuls les noms complets sont gardés : un nom de secours se redemande.
+  if (main && open && !main.failed() && label.title !== fallback) cache.set(key, label);
+  return label;
 }
+
+/** OpenStreetMap ne dit pas ce qui est connu : on part du plus proche. */
+const nearestFirst = (point: Point, list: Landmark[]) => [...list].sort((a, b) => metresTo(point, a) - metresTo(point, b)).slice(0, 25);
 
 /** Nom du lieu touché sur la carte Google. */
 export async function namePlace(id: string): Promise<string | null> {

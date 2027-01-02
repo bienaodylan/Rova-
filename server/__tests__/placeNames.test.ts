@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { nearestOnLine, readElements } from '../engines/osmAround.ts';
 import { bestStreet, describePoint, exactPlace, isMergedZone, streetName } from '../../src/lib/placeNames.ts';
 
 test('Vraies rues gardées, codes écartés', () => {
@@ -27,7 +28,7 @@ test('Aura Lounge : le lieu exact, puis la rue quand le lieu est loin', () => {
   assert.equal(exactPlace({ lat: 5.4016, lng: -3.9476 }, list), null);
   const streets = [{ name: "Rue N'Guessan Laurent Dogoh", lat: 5.40038, lng: -3.94753 }, { name: 'Rue Justin Léon Maxime Ékra', lat: 5.40051, lng: -3.94774 }];
   assert.equal(bestStreet(here, streets), "Rue N'Guessan Laurent Dogoh");
-  assert.deepEqual(describePoint({ place: 'Aura Lounge', street: bestStreet(here, streets), area: 'Cocody' }, ''), { title: 'Aura Lounge', detail: "Rue N'Guessan Laurent Dogoh, Cocody" });
+  assert.deepEqual(describePoint({ place: 'Aura Lounge', street: bestStreet(here, streets), area: 'Cocody' }, ''), { title: 'Aura Lounge', detail: "Rue N'Guessan Laurent Dogoh" });
   assert.deepEqual(describePoint({ street: 'Avenue Koné Tiemoko Meyliet', landmark: 'PHARMACIE LES ARUMS', area: 'Angré' }, ''), { title: 'Avenue Koné Tiemoko Meyliet', detail: 'Près de Pharmacie les Arums, Angré' });
 });
 
@@ -43,4 +44,22 @@ test('Le nom d’usage remplace le nouveau nom officiel', () => {
   assert.equal(streetName('Bd des Martyrs'), 'Boulevard Latrille');
   assert.equal(streetName('Avenue Kablan Duncan'), 'Rue des Jardins');
   assert.equal(streetName('Boulevard Félix Houphouët Boigny'), 'Boulevard VGE');
+});
+
+test('Une commune seule n’est jamais un départ', () => {
+  for (const area of ['Cocody', 'Yopougon', 'Port-Bouët', 'Abidjan', 'Le Plateau']) assert.deepEqual(describePoint({ area }, 'Ma position'), { title: 'Ma position', detail: '' });
+  assert.deepEqual(describePoint({ area: 'Angré' }, 'Ma position'), { title: 'Ma position', detail: 'Angré' });
+});
+
+test('OpenStreetMap : la rue se mesure à son point le plus proche', () => {
+  const line = [{ lat: 5.35, lon: -4 }, { lat: 5.37, lon: -4 }];
+  assert.ok(Math.abs(nearestOnLine(5.36, -3.9999, line).metres - 11) < 1);
+  const around = readElements(5.36, -3.9999, [
+    { type: 'way', geometry: line, tags: { highway: 'primary', name: 'Boulevard André Latrille' } },
+    { type: 'node', lat: 5.3601, lon: -3.9998, tags: { amenity: 'pharmacy', name: 'Pharmacie du Test' } },
+    { type: 'node', lat: 5.3601, lon: -3.9998, tags: { amenity: 'bench', name: 'Banc' } },
+    { type: 'node', lat: 5.361, lon: -3.999, tags: { place: 'neighbourhood', name: 'Angré' } },
+  ]);
+  assert.deepEqual([around.places.length, around.places[0].type, around.area], [1, 'pharmacy', 'Angré']);
+  assert.equal(bestStreet({ lat: 5.36, lng: -3.9999 }, around.streets), 'Boulevard Latrille');
 });
