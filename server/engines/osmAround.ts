@@ -1,4 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { VectorTile } from '@mapbox/vector-tile';
+import { PbfReader } from 'pbf';
 import { streetName } from '../../src/lib/placeNames.ts';
 import { DEFAULT_CITIES } from './geospatialEngine.ts';
 
@@ -9,12 +11,11 @@ import { DEFAULT_CITIES } from './geospatialEngine.ts';
  */
 interface Spot { name: string; lat: number; lng: number }
 export interface Around { streets: Spot[]; places: Array<Spot & { type: string }>; area: string | null }
-interface OsmElement { type: string; lat?: number; lon?: number; center?: { lat: number; lon: number }; geometry?: Array<{ lat: number; lon: number }>; tags?: Record<string, string> }
-
 const RADIUS_M = 300;
 const AREA_M = 1200;
-const TILE = 0.04;
-const SERVERS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+/** Découpage standard des cartes : à 14, une case fait environ 2,4 km. */
+const ZOOM = 14;
+const SOURCE = 'https://tiles.openfreemap.org/planet';
 const WAIT_MS = 5000;
 type Line = Array<[number, number]>;
 export interface Tile { streets: Array<[string, Line]>; places: Array<[string, string, number, number]>; areas: Array<[string, number, number]> }
@@ -27,13 +28,16 @@ const AMENITY: Record<string, string> = {
   marketplace: 'market', townhall: 'city_hall', bus_station: 'bus_station', cinema: 'cinema', theatre: 'theater', embassy: 'embassy',
 };
 
-export function osmType(tags: Record<string, string>): string | null {
-  if (tags.amenity === 'place_of_worship') return tags.religion === 'muslim' ? 'mosque' : 'church';
-  if (tags.amenity && AMENITY[tags.amenity]) return AMENITY[tags.amenity];
-  if (tags.shop) return tags.shop === 'supermarket' ? 'supermarket' : tags.shop === 'mall' ? 'shopping_mall' : tags.shop === 'bakery' ? 'bakery' : 'store';
-  if (/^(hotel|guest_house|motel)$/.test(tags.tourism || '')) return 'hotel';
-  if (/^(stadium|sports_centre|park)$/.test(tags.leisure || '')) return tags.leisure === 'park' ? 'park' : 'stadium';
-  if (tags.office === 'diplomatic') return 'embassy';
+export function osmType(group: string, kind: string): string | null {
+  if (group === 'place_of_worship') return /muslim|mosque/.test(kind) ? 'mosque' : 'church';
+  if (AMENITY[kind]) return AMENITY[kind];
+  if (kind === 'supermarket') return 'supermarket';
+  if (kind === 'mall') return 'shopping_mall';
+  if (kind === 'bakery') return 'bakery';
+  if (/^(hotel|guest_house|motel)$/.test(kind) || group === 'lodging') return 'hotel';
+  if (/^(stadium|sports_centre)$/.test(kind)) return 'stadium';
+  if (kind === 'park') return 'park';
+  if (/^(shop|grocery|clothing_store)$/.test(group)) return 'store';
   return null;
 }
 
@@ -56,23 +60,33 @@ export function nearestOnLine(lat: number, lng: number, line: Line): { lat: numb
 
 const round = (n: number) => Math.round(n * 1e5) / 1e5;
 
+const latin = (props: Record<string, unknown>) => String(props['name:fr'] || props['name:latin'] || props.name || '').trim();
+
 /** Ne garde que l'utile : les codes comme « Rue L127 » n'entrent pas dans la base. */
-export function readTile(elements: OsmElement[]): Tile {
+export function readTile(buffer: Uint8Array, x: number, y: number): Tile {
+  const { layers } = new VectorTile(new PbfReader(buffer));
   const tile: Tile = { streets: [], places: [], areas: [] };
-  for (const el of elements) {
-    const tags = el.tags || {};
-    const name = tags['name:fr'] || tags.name;
-    if (!name) continue;
-    const at = el.center ?? (el.lat !== undefined && el.lon !== undefined ? { lat: el.lat, lon: el.lon } : null);
-    if (tags.highway) {
-      const clean = streetName(name);
-      if (clean && el.geometry?.length) tile.streets.push([clean, el.geometry.map((p) => [round(p.lat), round(p.lon)])]);
-    } else if (/^(neighbourhood|quarter|suburb)$/.test(tags.place || '') && at) tile.areas.push([name, round(at.lat), round(at.lon)]);
-    else {
-      const type = osmType(tags);
-      if (type && at) tile.places.push([name, type, round(at.lat), round(at.lon)]);
+  const each = (layer: string, read: (props: Record<string, unknown>, geometry: GeoJSON.Geometry) => void) => {
+    for (let i = 0; i < (layers[layer]?.length ?? 0); i += 1) {
+      const { properties, geometry } = layers[layer].feature(i).toGeoJSON(x, y, ZOOM);
+      read(properties || {}, geometry);
     }
-  }
+  };
+  each('transportation_name', (props, geometry) => {
+    const name = streetName(latin(props));
+    if (!name) return;
+    const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.type === 'MultiLineString' ? geometry.coordinates : [];
+    for (const line of lines) tile.streets.push([name, line.map(([lng, lat]) => [round(lat), round(lng)])]);
+  });
+  each('poi', (props, geometry) => {
+    const name = latin(props);
+    const type = osmType(String(props.class || ''), String(props.subclass || ''));
+    if (name && type && geometry.type === 'Point') tile.places.push([name, type, round(geometry.coordinates[1]), round(geometry.coordinates[0])]);
+  });
+  each('place', (props, geometry) => {
+    const name = latin(props);
+    if (name && /^(neighbourhood|quarter|suburb)$/.test(String(props.class)) && geometry.type === 'Point') tile.areas.push([name, round(geometry.coordinates[1]), round(geometry.coordinates[0])]);
+  });
   return tile;
 }
 
@@ -103,54 +117,30 @@ export function lookAround(lat: number, lng: number, tiles: Tile[]): Around {
   };
 }
 
-const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+/** L'adresse des cartes change à chaque mise à jour : la source donne celle du moment. */
+let template: Promise<string> | null = null;
+const tileUrl = () =>
+  (template ||= fetch(SOURCE, { signal: AbortSignal.timeout(8000) })
+    .then(async (res) => ((await res.json()) as { tiles: string[] }).tiles[0])
+    .catch((err) => {
+      template = null;
+      throw err;
+    }));
 
-async function ask(body: string): Promise<OsmElement[] | null> {
-  const query = `[out:json][timeout:25];${body}`;
-  for (let turn = 0; turn < 3; turn += 1) {
-    for (const server of SERVERS) {
-      const { host } = new URL(server);
-      try {
-        const res = await fetch(server, {
-          method: 'POST', body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(28_000),
-          headers: { 'User-Agent': 'Rovia/1.0 (+https://rovia-taxi.vercel.app)', Accept: '*/*' },
-        });
-        const text = await res.text();
-        if (!res.ok) {
-          console.warn('OpenStreetMap', host, res.status, text.replace(/<[^>]+>|\s+/g, ' ').slice(-220));
-          continue;
-        }
-        const data = JSON.parse(text) as { elements?: OsmElement[]; remark?: string };
-        // Serveur débordé : il répond « tout va bien » avec une liste vide et une remarque.
-        if (data.elements && !data.remark) return data.elements;
-        console.warn('OpenStreetMap', host, data.remark);
-      } catch (err) {
-        console.warn('OpenStreetMap', host, err instanceof Error ? err.message : err);
-      }
-    }
-    await pause(2000 * (turn + 1));
+async function askOpenStreetMap(x: number, y: number): Promise<Tile | null> {
+  try {
+    const url = (await tileUrl()).replace('{z}', String(ZOOM)).replace('{x}', String(x)).replace('{y}', String(y));
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return readTile(new Uint8Array(await res.arrayBuffer()), x, y);
+  } catch (err) {
+    console.warn('OpenStreetMap:', err instanceof Error ? err.message : err);
+    return null;
   }
-  return null;
 }
 
-/** Trois petites demandes passent là où une grosse est refusée. */
-async function askOpenStreetMap(row: number, col: number): Promise<Tile | null> {
-  const box = `(${(row * TILE).toFixed(4)},${(col * TILE).toFixed(4)},${((row + 1) * TILE).toFixed(4)},${((col + 1) * TILE).toFixed(4)})`;
-  const all: OsmElement[] = [];
-  for (const body of [
-    `way[highway][name]${box};out tags geom;`,
-    `(nwr[amenity][name]${box};nwr[shop][name]${box};);out tags center;`,
-    `(nwr[tourism][name]${box};nwr[leisure][name]${box};nwr[office=diplomatic][name]${box};node[place][name]${box};);out tags center;`,
-  ]) {
-    const part = await ask(body);
-    if (!part) return null;
-    all.push(...part);
-  }
-  return readTile(all);
-}
-
-function loadTile(admin: SupabaseClient | null, row: number, col: number): Promise<Tile | null> {
-  const key = `${row}:${col}`;
+function loadTile(admin: SupabaseClient | null, x: number, y: number): Promise<Tile | null> {
+  const key = `${ZOOM}/${x}/${y}`;
   const ready = memory.get(key);
   if (ready) return Promise.resolve(ready);
   const running = loading.get(key);
@@ -159,7 +149,7 @@ function loadTile(admin: SupabaseClient | null, row: number, col: number): Promi
     const saved = admin ? (await admin.from('osm_tiles').select('data').eq('key', key).maybeSingle()).data : null;
     let tile = (saved?.data as Tile | undefined) ?? null;
     if (!tile) {
-      tile = await askOpenStreetMap(row, col);
+      tile = await askOpenStreetMap(x, y);
       if (tile && admin) {
         const { error } = await admin.from('osm_tiles').upsert({ key, data: tile, fetched_at: new Date().toISOString() });
         if (error) console.error('osm_tiles:', error.message);
@@ -175,19 +165,18 @@ function loadTile(admin: SupabaseClient | null, row: number, col: number): Promi
 export const isServed = (lat: number, lng: number) =>
   DEFAULT_CITIES.some(({ bounds: b }) => lat >= b.minLat && lat <= b.maxLat && lng >= b.minLng && lng <= b.maxLng);
 
-/** `patient` : attend la fin de la copie d'une case nouvelle, au lieu de répondre sans elle. */
-export async function readAround(admin: SupabaseClient | null, lat: number, lng: number, patient = false): Promise<Around | null> {
+const column = (lng: number) => Math.floor(((lng + 180) / 360) * 2 ** ZOOM);
+const line = (lat: number) => {
+  const rad = (lat * Math.PI) / 180;
+  return Math.floor(((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * 2 ** ZOOM);
+};
+
+export async function readAround(admin: SupabaseClient | null, lat: number, lng: number): Promise<Around | null> {
   const reach = AREA_M / 111_000;
-  const index = (n: number) => Math.floor(n / TILE);
   const wanted = new Map<string, [number, number]>();
-  for (const y of [lat - reach, lat, lat + reach]) for (const x of [lng - reach, lng, lng + reach]) wanted.set(`${index(y)}:${index(x)}`, [index(y), index(x)]);
+  for (const y of [lat - reach, lat, lat + reach]) for (const x of [lng - reach, lng, lng + reach]) wanted.set(`${column(x)}/${line(y)}`, [column(x), line(y)]);
   const late = new Promise<null>((done) => setTimeout(() => done(null), WAIT_MS));
-  const tiles = await Promise.all([...wanted.values()].map(([row, col]) => {
-    const own = row === index(lat) && col === index(lng);
-    // En copie, une seule case à la fois ; sinon, tout ce qui arrive à temps.
-    if (patient) return own ? loadTile(admin, row, col) : null;
-    return Promise.race([loadTile(admin, row, col), late]);
-  }));
+  const tiles = await Promise.all([...wanted.values()].map(([x, y]) => Promise.race([loadTile(admin, x, y), late])));
   const found = tiles.filter((tile): tile is Tile => Boolean(tile));
-  return memory.has(`${index(lat)}:${index(lng)}`) || found.length > 0 ? lookAround(lat, lng, found) : null;
+  return found.length > 0 ? lookAround(lat, lng, found) : null;
 }

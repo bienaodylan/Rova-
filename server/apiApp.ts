@@ -711,7 +711,7 @@ export function createApiApp(): express.Express {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || !isServed(lat, lng)) {
       return res.status(400).json({ error: 'Valid lat and lng are required' });
     }
-    const around = await readAround(getSupabaseAdmin(), lat, lng, req.query.copy === '1').catch(() => null);
+    const around = await readAround(getSupabaseAdmin(), lat, lng).catch(() => null);
     if (!around) return res.status(503).json({ error: 'Lieux indisponibles pour le moment.' });
     res.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
     return res.json(around);
